@@ -18,9 +18,6 @@ jobs:
     name: Engine and staged runtime
     runs-on: macos-latest
     timeout-minutes: 30
-    env:
-      # Match pnpm-workspace.yaml's exact exception for automatic dependency checks.
-      PNPM_CONFIG_MINIMUM_RELEASE_AGE_EXCLUDE: '["gentle-pi@4.7.0"]'
     defaults:
       run:
         shell: bash
