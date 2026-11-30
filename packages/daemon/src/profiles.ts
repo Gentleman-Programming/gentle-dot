@@ -48,6 +48,8 @@ const LOCK_ATTEMPTS = 250;
 
 export interface ProfileWorkflow {
 	orchestratorMode: "organic" | "full-delegation";
+	/** The engine's Controlled Engineering opt-in; only a stored `true` is preserved. */
+	controlledEngineering?: boolean;
 }
 
 export interface ProfilesFile {
@@ -122,6 +124,13 @@ function normalizeRoles(value: unknown): ProfileRoles | undefined {
 	return roles;
 }
 
+/** The engine's stored shape of a workflow entry: the option travels only while it is on. */
+function persistWorkflow(entry: ProfileWorkflow): ProfileWorkflow {
+	return entry.controlledEngineering === true
+		? { orchestratorMode: entry.orchestratorMode, controlledEngineering: true }
+		: { orchestratorMode: entry.orchestratorMode };
+}
+
 /** Keeps the engine's declared, non-default workflow opt-ins for surviving profiles. */
 function normalizeWorkflow(
 	value: unknown,
@@ -130,14 +139,16 @@ function normalizeWorkflow(
 	if (!isRecord(value)) return undefined;
 	const workflow: Record<string, ProfileWorkflow> = {};
 	for (const [name, entry] of Object.entries(value)) {
-		if (
-			Object.hasOwn(profiles, name) &&
-			isValidProfileName(name) &&
-			isRecord(entry) &&
-			entry.orchestratorMode === "full-delegation"
-		) {
-			workflow[name] = { orchestratorMode: "full-delegation" };
-		}
+		if (!Object.hasOwn(profiles, name) || !isValidProfileName(name) || !isRecord(entry)) continue;
+		const mode = entry.orchestratorMode;
+		if (mode !== "organic" && mode !== "full-delegation") continue;
+		const persisted = persistWorkflow({
+			orchestratorMode: mode,
+			controlledEngineering: entry.controlledEngineering === true,
+		});
+		// Only a non-default mode or the option itself makes the entry worth storing.
+		if (persisted.orchestratorMode === "organic" && persisted.controlledEngineering !== true) continue;
+		workflow[name] = persisted;
 	}
 	return Object.keys(workflow).length > 0 ? workflow : undefined;
 }
@@ -176,6 +187,14 @@ export function serializeProfilesFile(file: ProfilesFile): string {
 	const workflow = normalizeWorkflow(file.workflow, file.profiles);
 	if (workflow) payload.workflow = workflow;
 	return `${JSON.stringify(payload, null, 2)}\n`;
+}
+
+/**
+ * One profile's stored workflow entry, only when the store owns it: a profile may be named
+ * `toString` or `valueOf`, and names are looked up on a plain object.
+ */
+function ownWorkflow(file: ProfilesFile, name: string): ProfileWorkflow | undefined {
+	return file.workflow !== undefined && Object.hasOwn(file.workflow, name) ? file.workflow[name] : undefined;
 }
 
 const jsonText = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
@@ -364,7 +383,8 @@ export class ProfileStore {
 			file.profiles = Object.fromEntries(
 				Object.entries(file.profiles).map(([name, roles]) => [name === from ? to : name, roles]),
 			);
-			if (file.workflow?.[from]) {
+			const workflow = ownWorkflow(file, from);
+			if (workflow !== undefined && file.workflow !== undefined) {
 				file.workflow = Object.fromEntries(
 					Object.entries(file.workflow).map(([name, entry]) => [name === from ? to : name, entry]),
 				);
@@ -378,7 +398,9 @@ export class ProfileStore {
 			const roles = requireExisting(file, from);
 			requireFree(file, to);
 			file.profiles[to] = structuredClone(roles);
-			if (file.workflow?.[from]) file.workflow[to] = structuredClone(file.workflow[from]);
+			const workflow = ownWorkflow(file, from);
+			if (workflow !== undefined && file.workflow !== undefined)
+				file.workflow[to] = structuredClone(workflow);
 		});
 	}
 
@@ -486,7 +508,7 @@ export class ProfileStore {
 			const imported: ImportResult["imported"] = [];
 			const used = new Set<string>();
 			for (const [name, roles] of Object.entries(source.profiles)) {
-				const workflow = source.workflow?.[name];
+				const workflow = ownWorkflow(source, name);
 				const target = importName(file, name, roles, workflow);
 				if (!target) continue;
 				file.profiles[target] = roles;
@@ -605,7 +627,8 @@ function importName(
 ): string | undefined {
 	const same = (other: string) =>
 		JSON.stringify(file.profiles[other]) === JSON.stringify(roles) &&
-		(file.workflow?.[other]?.orchestratorMode ?? "organic") === (workflow?.orchestratorMode ?? "organic");
+		(ownWorkflow(file, other)?.orchestratorMode ?? "organic") === (workflow?.orchestratorMode ?? "organic") &&
+		(ownWorkflow(file, other)?.controlledEngineering === true) === (workflow?.controlledEngineering === true);
 	for (let n = 0; ; n++) {
 		const suffix = n === 0 ? "" : n === 1 ? "-imported" : `-imported-${n}`;
 		const candidate = `${name.slice(0, 64 - suffix.length)}${suffix}`;

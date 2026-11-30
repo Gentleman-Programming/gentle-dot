@@ -4,7 +4,7 @@
 # next to this file, then run `updpkgsums && makepkg -si`.
 # The app carries its own Node.js, engine, and Engram under /usr/lib/Gentle Dot/runtime.
 pkgname=gentle-dot
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Always-on desktop assistant backed by Gentle Shell"
 arch=('x86_64' 'aarch64')

@@ -90,9 +90,6 @@ jobs:
   app-channel:
     name: Native app channel
     runs-on: windows-latest
-    env:
-      # Match pnpm-workspace.yaml and the macOS job's exact-version exception.
-      PNPM_CONFIG_MINIMUM_RELEASE_AGE_EXCLUDE: '["gentle-pi@4.7.0"]'
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4

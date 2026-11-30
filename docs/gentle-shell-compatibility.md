@@ -1,6 +1,8 @@
 # Gentle Shell profile compatibility
 
-Gentle Dot preserves Gentle Shell 4.7 profile workflow metadata when managing model profiles. This is format compatibility, not a new UI control or permission to enable a delegation mode.
+Gentle Dot preserves Gentle Shell 5.1 profile workflow metadata when managing model profiles. This is format compatibility, not a new UI control or permission to enable a delegation mode.
+
+Each workflow entry carries `orchestratorMode` and, since 5.1, an optional `controlledEngineering` that the engine stores only while it is on. Dot keeps both: an entry survives while its mode is non-default or the option is on, and the option is written only as `true`, exactly as the engine normalizes it.
 
 ## Stored profiles
 
