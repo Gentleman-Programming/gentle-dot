@@ -189,6 +189,14 @@ export function serializeProfilesFile(file: ProfilesFile): string {
 	return `${JSON.stringify(payload, null, 2)}\n`;
 }
 
+/**
+ * One profile's stored workflow entry, only when the store owns it: a profile may be named
+ * `toString` or `valueOf`, and names are looked up on a plain object.
+ */
+function ownWorkflow(file: ProfilesFile, name: string): ProfileWorkflow | undefined {
+	return file.workflow !== undefined && Object.hasOwn(file.workflow, name) ? file.workflow[name] : undefined;
+}
+
 const jsonText = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** Replaces a file through a sibling temp file (mode 0600 by default) and a rename, so readers never see a partial file. */
@@ -375,7 +383,8 @@ export class ProfileStore {
 			file.profiles = Object.fromEntries(
 				Object.entries(file.profiles).map(([name, roles]) => [name === from ? to : name, roles]),
 			);
-			if (file.workflow?.[from]) {
+			const workflow = ownWorkflow(file, from);
+			if (workflow !== undefined && file.workflow !== undefined) {
 				file.workflow = Object.fromEntries(
 					Object.entries(file.workflow).map(([name, entry]) => [name === from ? to : name, entry]),
 				);
@@ -389,7 +398,9 @@ export class ProfileStore {
 			const roles = requireExisting(file, from);
 			requireFree(file, to);
 			file.profiles[to] = structuredClone(roles);
-			if (file.workflow?.[from]) file.workflow[to] = structuredClone(file.workflow[from]);
+			const workflow = ownWorkflow(file, from);
+			if (workflow !== undefined && file.workflow !== undefined)
+				file.workflow[to] = structuredClone(workflow);
 		});
 	}
 
@@ -497,7 +508,7 @@ export class ProfileStore {
 			const imported: ImportResult["imported"] = [];
 			const used = new Set<string>();
 			for (const [name, roles] of Object.entries(source.profiles)) {
-				const workflow = source.workflow?.[name];
+				const workflow = ownWorkflow(source, name);
 				const target = importName(file, name, roles, workflow);
 				if (!target) continue;
 				file.profiles[target] = roles;
@@ -616,8 +627,8 @@ function importName(
 ): string | undefined {
 	const same = (other: string) =>
 		JSON.stringify(file.profiles[other]) === JSON.stringify(roles) &&
-		(file.workflow?.[other]?.orchestratorMode ?? "organic") === (workflow?.orchestratorMode ?? "organic") &&
-		(file.workflow?.[other]?.controlledEngineering === true) === (workflow?.controlledEngineering === true);
+		(ownWorkflow(file, other)?.orchestratorMode ?? "organic") === (workflow?.orchestratorMode ?? "organic") &&
+		(ownWorkflow(file, other)?.controlledEngineering === true) === (workflow?.controlledEngineering === true);
 	for (let n = 0; ; n++) {
 		const suffix = n === 0 ? "" : n === 1 ? "-imported" : `-imported-${n}`;
 		const candidate = `${name.slice(0, 64 - suffix.length)}${suffix}`;

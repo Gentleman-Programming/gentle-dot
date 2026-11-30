@@ -232,6 +232,49 @@ describe("profile store", () => {
 		expect(json(profilesPath).workflow).toEqual({ renamed: controlled });
 	});
 
+	it("imports a controlled organic profile separately from an otherwise identical profile", async () => {
+		const { store, write, json, shellHome, profilesPath } = setup();
+		const sourcePath = join(shellHome, "profiles.json");
+		const workflow = { orchestratorMode: "organic", controlledEngineering: true };
+		await store.save("same", {});
+		write(sourcePath, {
+			kind: "gentle-pi.agent_model_profiles",
+			version: 1,
+			profiles: { same: {}, toString: {} },
+			workflow: { same: { ...workflow, unknownExtra: "drop" }, toString: workflow },
+		});
+		const sourceBytes = readFileSync(sourcePath, "utf8");
+		expect(await store.import()).toEqual({
+			imported: [
+				{ from: "same", to: "same-imported" },
+				{ from: "toString", to: "toString" },
+			],
+			missingProviders: [],
+		});
+		expect(json(profilesPath).workflow).toEqual({ "same-imported": workflow, toString: workflow });
+		const importedBytes = readFileSync(profilesPath, "utf8");
+		expect(await store.import()).toEqual({ imported: [], missingProviders: [] });
+		expect(readFileSync(profilesPath, "utf8")).toBe(importedBytes);
+		expect(readFileSync(sourcePath, "utf8")).toBe(sourceBytes);
+	});
+
+	it("renames and duplicates a profile whose name shadows Object.prototype", async () => {
+		const { store, write, json, profilesPath } = setup();
+		const workflow = { orchestratorMode: "organic", controlledEngineering: true };
+		write(profilesPath, {
+			kind: "gentle-pi.agent_model_profiles",
+			version: 1,
+			profiles: { toString: {}, controlled: {} },
+			workflow: { controlled: workflow },
+		});
+		await store.duplicate("toString", "copy");
+		expect(json(profilesPath).profiles).toEqual({ toString: {}, controlled: {}, copy: {} });
+		expect(json(profilesPath).workflow).toEqual({ controlled: workflow });
+		await store.rename("copy", "valueOf");
+		expect(json(profilesPath).profiles).toEqual({ toString: {}, controlled: {}, valueOf: {} });
+		expect(json(profilesPath).workflow).toEqual({ controlled: workflow });
+	});
+
 	it("creates, updates, duplicates, renames, and deletes profiles", async () => {
 		const { store, json, profilesPath } = setup();
 		expect(store.list()).toEqual({ profiles: [] });
