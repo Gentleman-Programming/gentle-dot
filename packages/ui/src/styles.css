@@ -1992,6 +1992,10 @@ html[data-surface="glow"] body {
 	font-size: 12px;
 }
 
+.model-option-failed {
+	color: var(--nexo-warning, var(--muted));
+}
+
 .model-note,
 .model-error {
 	margin: 0;

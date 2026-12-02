@@ -190,6 +190,21 @@ export function historyFromMessages(messages: unknown[]): HistoryMessage[] {
 		const m = raw as AgentMessage;
 		if (m.role === "user") {
 			const { text, attachments } = splitAttachments(textOf(m));
+			// A model that failed without answering left an empty turn; the same message right after it
+			// is that message asked again of another model, shown once.
+			const last = history.at(-1);
+			const before = history.at(-2);
+			if (
+				last?.role === "assistant" &&
+				!last.text &&
+				last.activities.length === 0 &&
+				before?.role === "user" &&
+				before.text === text &&
+				attachments.length === 0
+			) {
+				history.pop();
+				continue;
+			}
 			history.push({
 				id: `h${++index}`,
 				role: "user",

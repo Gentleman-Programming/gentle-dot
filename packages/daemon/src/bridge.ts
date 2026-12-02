@@ -35,6 +35,7 @@ import {
 } from "./conversations.ts";
 import { directAccess, type EngineAccess } from "./engine-access.ts";
 import { DRAFT_STATUS_KEY } from "./extensions/approval-guard.ts";
+import { ModelHealth } from "./model-health.ts";
 import { describeTool, textOf } from "./presentation.ts";
 import {
 	LiveModelSwitch,
@@ -159,6 +160,7 @@ export class DotBridge {
 	/** Models that failed the current message ("provider/id"). */
 	private readonly failedModels = new Set<string>();
 	private fallbackPending = false;
+	private readonly modelHealth: ModelHealth;
 	/** The engine echoes a retried message; the chat already shows it. */
 	private hideNextUserMessage = false;
 	/** The conversation switch in progress; messages sent meanwhile wait for it. */
@@ -178,6 +180,7 @@ export class DotBridge {
 		this.options = options;
 		this.liveSwitch = new LiveModelSwitch(supervisor, (line) => this.log(line));
 		this.sessionDir = join(options.dataDir, "sessions");
+		this.modelHealth = new ModelHealth(join(options.dataDir, "model-health.json"));
 		this.features = options.features ?? { conversations: false };
 		this.rotator = new SessionRotator(supervisor, {
 			limits: options.rotation ?? DEFAULT_ROTATION,
@@ -1015,7 +1018,8 @@ export class DotBridge {
 				group = { provider: model.provider, name, models: [] };
 				groups.push(group);
 			}
-			group.models.push(model);
+			const failedAt = this.modelHealth.failedAt(`${model.provider}/${model.id}`);
+			group.models.push(failedAt ? { ...model, failedAt } : model);
 		}
 		const ref = (provider: string, id: string, thinking?: unknown): ModelRef => {
 			const choice = choices.find((m) => m.provider === provider && m.id === id);
@@ -1075,13 +1079,13 @@ export class DotBridge {
 		};
 		try {
 			const running = await this.runningModel();
-			if (running) this.failedModels.add(`${running.provider}/${running.id}`);
+			const runningKey = running ? `${running.provider}/${running.id}` : undefined;
+			if (runningKey) {
+				this.failedModels.add(runningKey);
+				this.modelHealth.failed(runningKey);
+			}
 			const available = await this.supervisor.request({ type: "get_available_models" });
-			const choices = toModelChoices(available.data);
-			const start = running
-				? choices.findIndex((m) => m.provider === running.provider && m.id === running.id) + 1
-				: 0;
-			const ordered = [...choices.slice(start), ...choices.slice(0, start)];
+			const ordered = this.modelHealth.order(toModelChoices(available.data), runningKey);
 			const next = ordered.find((m) => !this.failedModels.has(`${m.provider}/${m.id}`));
 			if (!prompt || !next) return failAll();
 			this.broadcast({
@@ -1361,6 +1365,11 @@ export class DotBridge {
 			this.broadcast({ type: "message_done", messageId, text, error: ANSWER_FAILED });
 		} else {
 			this.broadcast({ type: "message_done", messageId, text });
+			void this.runningModel()
+				.then((running) => {
+					if (running) this.modelHealth.answered(`${running.provider}/${running.id}`);
+				})
+				.catch(() => {});
 		}
 	}
 

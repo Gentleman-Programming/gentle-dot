@@ -188,6 +188,26 @@ describe("the in-chat model picker (S32)", () => {
 		expect(prompts().map((p) => p.message)).toEqual(["hola", "hola"]);
 	});
 
+	it("remembers which models failed and which answered, and tries the one that answered first", async () => {
+		const { d, prompts } = await setup({ FAKE_AGENT_FAILING_MODELS: "fake-model,fake-fast" });
+		const client = await connect(d);
+		client.send({ type: "send", text: "uno" });
+		await client.find("message_done", (m) => m.text === "Echo: uno");
+		expect(prompts()).toHaveLength(3);
+		client.send({ type: "model_set", provider: "fake", id: "fake-model" });
+		await client.find("models", (m) => m.current?.id === "fake-model");
+		client.send({ type: "send", text: "dos" });
+		await client.find("message_done", (m) => m.text === "Echo: dos");
+		// fake-model fails again; the next try is the model that answered, not fake-fast.
+		expect(prompts()).toHaveLength(5);
+		client.send({ type: "models_list" });
+		const list = await client.find("models", (m) =>
+			m.groups.some((g) => g.models.some((x) => x.id === "fake-fast" && x.failedAt !== undefined)),
+		);
+		const big = list.groups.flatMap((g) => g.models).find((x) => x.id === "big");
+		expect(big?.failedAt).toBeUndefined();
+	});
+
 	it("shows the error once every model has failed", async () => {
 		const { d } = await setup({ FAKE_AGENT_FAILING_MODELS: "fake-model,fake-fast,big" });
 		const client = await connect(d);

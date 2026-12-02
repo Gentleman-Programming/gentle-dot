@@ -432,7 +432,10 @@ describe("gateway", () => {
 		expect(shown).not.toContain("exploded");
 		for (const name of HIDDEN_NAMES) expect(shown).not.toMatch(name);
 		await find(client, "agent_state", (m) => m.state === "idle");
-		expect(client.messages.filter((m) => m.type === "toast")).toEqual([]);
+		// The only notes are the tries with the other models before giving up.
+		const toasts = client.messages.filter((m) => m.type === "toast");
+		for (const toast of toasts)
+			expect(toast).toMatchObject({ level: "info", message: /did not answer; trying/ });
 	});
 
 	it("answers a history request made while the agent restarts once it is back", async () => {

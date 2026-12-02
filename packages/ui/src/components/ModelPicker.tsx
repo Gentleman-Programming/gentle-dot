@@ -38,6 +38,14 @@ function visibleItems(models: ModelsState, query: string): Item[] {
  * the connected accounts' models and the saved profiles. Arrow keys move, Enter picks, and Esc
  * closes it without reaching the panel's own Esc (App.tsx).
  */
+/** "5 min ago", "2 h ago": how long since a model last failed to answer. */
+export function sinceText(iso: string, now: number = Date.now()): string {
+	const minutes = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
+	if (minutes < 1) return "just now";
+	if (minutes < 60) return `${minutes} min ago`;
+	return `${Math.round(minutes / 60)} h ago`;
+}
+
 export function ModelPicker({ model, models, send, dispatch, disabled }: ModelPickerProps) {
 	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState("");
@@ -144,6 +152,11 @@ export function ModelPicker({ model, models, send, dispatch, disabled }: ModelPi
 					<span className="model-option-detail">{item.pick.model}</span>
 				) : null}
 				{isCurrent ? <span className="model-option-detail">In use</span> : null}
+				{!isCurrent && item.kind === "model" && item.model.failedAt ? (
+					<span className="model-option-detail model-option-failed">
+						No answer {sinceText(item.model.failedAt)}
+					</span>
+				) : null}
 			</div>
 		);
 	};

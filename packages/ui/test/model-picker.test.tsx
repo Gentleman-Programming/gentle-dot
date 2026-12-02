@@ -55,6 +55,16 @@ async function openPicker(send = vi.fn(), initial = ready) {
 const list = () => screen.getByRole("listbox", { name: "Models" });
 const option = (name: string) => within(list()).getByRole("option", { name: new RegExp(`^${name}`) });
 
+describe("set-aside models", () => {
+	it("says how long ago a model failed to answer", async () => {
+		const { sinceText } = await import("../src/components/ModelPicker.tsx");
+		const now = Date.parse("2026-12-03T12:00:00Z");
+		expect(sinceText("2026-12-03T11:59:50Z", now)).toBe("just now");
+		expect(sinceText("2026-12-03T11:40:00Z", now)).toBe("20 min ago");
+		expect(sinceText("2026-12-03T09:00:00Z", now)).toBe("3 h ago");
+	});
+});
+
 describe("model picker (S32)", () => {
 	it("shows the current model in a compact chip and opens a list grouped by account, with profiles", async () => {
 		const { send, dialog } = await openPicker();

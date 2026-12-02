@@ -1,9 +1,27 @@
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { resolveConversation } from "../src/conversations.ts";
+import { historyFromMessages, resolveConversation } from "../src/conversations.ts";
 import { tempDir } from "./helpers.ts";
 import { canCreateFileSymlinks, symlinkDirectory } from "./support/fixture-capabilities.ts";
+
+describe("historyFromMessages", () => {
+	it("shows a message asked again of other models once, with the answer that came", () => {
+		const failed = { role: "assistant", content: [], stopReason: "error", errorMessage: "429" };
+		const history = historyFromMessages([
+			{ role: "user", content: "prueba" },
+			failed,
+			{ role: "user", content: "prueba" },
+			failed,
+			{ role: "user", content: "prueba" },
+			{ role: "assistant", content: [{ type: "text", text: "hola" }] },
+		]);
+		expect(history.map((m) => [m.role, m.text])).toEqual([
+			["user", "prueba"],
+			["assistant", "hola"],
+		]);
+	});
+});
 
 describe("resolveConversation", () => {
 	it("resolves a session file inside the sessions folder", () => {
