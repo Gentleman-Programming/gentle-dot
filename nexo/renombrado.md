@@ -122,8 +122,18 @@ Tras cada fase: `pnpm test` y arrancar la app en Windows.
   y `docs/assets/`); docs técnicos y READMEs de paquetes renombrados (los
   enlaces a issues del repo original se mantienen).
 
-**Renombrado terminado.** Pendiente fuera de esta tarea: compilar el addon
-nativo y probar la app de escritorio real en Windows (`tauri dev`), y decidir
-cuándo dejar de traer cambios de `upstream`.
-- [ ] Fases 2–5.
+**Renombrado terminado** y fusionado en `main` (PR #1). La app de escritorio
+arranca en Windows con `tauri dev` (2026-12-02): daemon en `ok`, agente `idle`.
+Pendiente: decidir cuándo dejar de traer cambios de `upstream`.
+
+### Arrancar en Windows (lo que hizo falta)
+
+- `pnpm` en el PATH (`corepack enable`): `tauri.conf.json` lo llama directamente.
+- Addon nativo: cabeceras y `node.lib` de Node en `D:\NexoWorld\tools\node-v24.21.0`;
+  compilar desde un entorno MSVC (`vcvars64.bat`) con
+  `node packages/daemon/scripts/build-windows-stop.mjs --compiler <cl.exe>
+  --headers <...\include\node> --node-lib <...\node.lib>`.
+- `gentle-ai`: en Windows se compila con Go (portable en `D:\NexoWorld\tools\go`):
+  con Go en el PATH, `node scripts/install-gentle-ai.mjs` dentro del paquete gentle-pi.
+- Tras mover la carpeta: reinstalar dependencias y `cargo clean` (rutas antiguas en caché).
 - [ ] Decidir backend: Node actual vs Java/Spring (ver ecosistema.md).
