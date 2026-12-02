@@ -215,8 +215,8 @@ textarea:focus {
 .dot {
 	position: relative;
 	display: block;
-	width: 72px;
-	height: 72px;
+	width: 68px;
+	height: 68px;
 	padding: 0;
 	border: none;
 	border-radius: 50%;
@@ -531,13 +531,21 @@ textarea:focus {
 	position: relative;
 }
 
+/* Translucent panel (Nexo World rule 9): the OS blurs the desktop behind the window
+   (Acrylic on Windows 11) and the page only tints it. */
 .chat-panel {
-	background: rgba(26, 18, 24, 0.94);
-	border: 1px solid var(--line);
+	background: var(--nexo-glass-window);
+	border: 1px solid var(--nexo-glass-line);
 	border-radius: var(--radius);
 	overflow: hidden;
-	backdrop-filter: blur(24px) saturate(1.3);
-	-webkit-backdrop-filter: blur(24px) saturate(1.3);
+	backdrop-filter: blur(var(--nexo-glass-blur)) saturate(1.3);
+	-webkit-backdrop-filter: blur(var(--nexo-glass-blur)) saturate(1.3);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.chat-panel {
+		background: var(--bg);
+	}
 }
 
 /* No vibrancy behind the window (Linux): nothing to blur, so the panel is opaque. */
@@ -545,6 +553,12 @@ html[data-effects="none"] .chat-panel {
 	background: var(--bg);
 	backdrop-filter: none;
 	-webkit-backdrop-filter: none;
+}
+
+/* Windows 11 rounds the window itself (8px); match it so the window edge and the panel's
+   border are one line instead of two at the corners. */
+html[data-os="windows"][data-surface="panel"] .chat-panel {
+	border-radius: 8px;
 }
 
 .chat-web {
@@ -561,8 +575,8 @@ html[data-effects="none"] .chat-panel {
 	align-items: center;
 	gap: 4px;
 	padding: 10px 10px 10px 16px;
-	background: var(--bg-glass);
-	border-bottom: 1px solid var(--line);
+	background: var(--nexo-glass-panel);
+	border-bottom: 1px solid var(--nexo-glass-line);
 	backdrop-filter: blur(12px);
 	-webkit-backdrop-filter: blur(12px);
 }
@@ -582,6 +596,13 @@ html[data-effects="none"] .chat-panel {
 	display: flex;
 	align-items: center;
 	gap: 8px;
+	flex: 1 0 auto;
+}
+
+/* The name never shrinks, and a little room keeps the clipped gradient over the last letter. */
+.assistant-name .gradient-text {
+	flex: none;
+	padding-right: 0.15em;
 }
 
 .dot-glyph {

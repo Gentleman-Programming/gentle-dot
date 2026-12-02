@@ -9,7 +9,9 @@ import {
 	type ShortcutInfo,
 	saveShortcut,
 } from "../shortcut.ts";
+import { chosenVoice, setChosenVoice } from "../speech.ts";
 import { setVoiceLanguage, VOICE_LANGUAGES, voiceLanguage } from "../voice-language.ts";
+import { OPACITY_MAX, OPACITY_MIN, setWindowOpacity, windowOpacity } from "../window-opacity.ts";
 import "../settings.css";
 
 type Status =
@@ -28,6 +30,28 @@ function reasonOf(error: unknown, fallback = "Nexo Dot could not change the shor
 /** The desktop panel's settings (S33.1): the panel shortcut, the memory mode, and the voice language. */
 export function SettingsPanel({ close }: { close: () => void }) {
 	const [language, setLanguage] = useState(() => voiceLanguage() ?? "");
+	const [opacity, setOpacity] = useState(windowOpacity);
+	const [voiceName, setVoiceName] = useState(chosenVoice);
+	const [systemVoices, setSystemVoices] = useState<SpeechSynthesisVoice[]>([]);
+	useEffect(() => {
+		const synth = globalThis.speechSynthesis;
+		if (!synth) return;
+		const load = () => setSystemVoices(synth.getVoices());
+		load();
+		synth.addEventListener?.("voiceschanged", load);
+		return () => synth.removeEventListener?.("voiceschanged", load);
+	}, []);
+	const tryVoice = (name: string) => {
+		const synth = globalThis.speechSynthesis;
+		const voice = systemVoices.find((v) => v.name === name);
+		if (!synth || !voice || typeof SpeechSynthesisUtterance === "undefined") return;
+		synth.cancel();
+		const sample = new SpeechSynthesisUtterance(
+			voice.lang.startsWith("es") ? "Hola, soy Nexo Dot." : "Hi, I'm Nexo Dot.",
+		);
+		sample.voice = voice;
+		synth.speak(sample);
+	};
 	const mac = isMac();
 	const show = (accelerator: string) => formatShortcut(accelerator, mac);
 	const [info, setInfo] = useState<ShortcutInfo | undefined>(undefined);
@@ -182,6 +206,60 @@ export function SettingsPanel({ close }: { close: () => void }) {
 				>
 					Reset to default
 				</button>
+			</section>
+
+			<section className="provider-section" aria-labelledby="settings-opacity">
+				<h3 id="settings-opacity">Window opacity</h3>
+				<p className="muted">How much the panel covers the desktop behind it.</p>
+				<label className="shortcut-row">
+					<input
+						type="range"
+						aria-label="Window opacity"
+						min={OPACITY_MIN}
+						max={OPACITY_MAX}
+						step={5}
+						value={opacity}
+						onChange={(event) => {
+							const next = Number(event.target.value);
+							setOpacity(next);
+							setWindowOpacity(next);
+						}}
+					/>
+					<span>{opacity}%</span>
+				</label>
+			</section>
+
+			<section
+				className="provider-section"
+				aria-labelledby="settings-voice"
+				hidden={systemVoices.length === 0}
+			>
+				<h3 id="settings-voice">Spoken replies voice</h3>
+				<p className="muted">
+					The voice that reads replies aloud. Natural voices sound less robotic; Automatic picks one for the
+					reply's language.
+				</p>
+				<div className="shortcut-row">
+					<select
+						aria-label="Spoken replies voice"
+						value={voiceName}
+						onChange={(event) => {
+							setVoiceName(event.target.value);
+							setChosenVoice(event.target.value);
+							tryVoice(event.target.value);
+						}}
+					>
+						<option value="">Automatic</option>
+						{systemVoices.map((v) => (
+							<option key={v.name} value={v.name}>
+								{v.name} ({v.lang})
+							</option>
+						))}
+					</select>
+					<button type="button" disabled={!voiceName} onClick={() => tryVoice(voiceName)}>
+						Try
+					</button>
+				</div>
 			</section>
 
 			<section className="provider-section" aria-labelledby="settings-memory">

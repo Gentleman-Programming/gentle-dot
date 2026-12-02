@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, resolve, sep } from "node:path";
@@ -240,6 +240,7 @@ async function startClaimedDaemon(
 		// The engine also writes under the home folder; it gets one of its own.
 		agentEnv = isolatedAgentEnv(agentEnv, options.dataDir, access, (line) => log(`[agent] ${line}`));
 		agentEnv.GENTLE_PI_CONFIG_HOME = join(options.dataDir, "gentle-ai");
+		ensureNeutralPersona(agentEnv.GENTLE_PI_CONFIG_HOME, log);
 	}
 	const agentHome = options.agentHome ?? resolveAgentHome(process.env, options.dataDir);
 	const app = earlyWindowsApp ?? openApp();
@@ -574,6 +575,21 @@ async function appRequest(
 			return {};
 		default:
 			throw new Error(`Unknown request: ${method}`);
+	}
+}
+
+/**
+ * The engine's persona defaults to a Rioplatense voice; Nexo Dot speaks neutral Spanish. Written
+ * only when no persona is saved, so a choice made later is kept.
+ */
+export function ensureNeutralPersona(configHome: string, log: (line: string) => void): void {
+	const path = join(configHome, "persona.json");
+	if (existsSync(path)) return;
+	try {
+		mkdirSync(configHome, { recursive: true });
+		writeFileSync(path, `${JSON.stringify({ mode: "neutral" }, null, 2)}\n`);
+	} catch (error) {
+		log(`could not set the neutral persona: ${error instanceof Error ? error.message : String(error)}`);
 	}
 }
 

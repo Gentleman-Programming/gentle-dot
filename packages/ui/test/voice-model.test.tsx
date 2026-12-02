@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConnectorsPanel } from "../src/components/ConnectorsPanel.tsx";
 import { VoiceModelEntry } from "../src/components/VoiceModel.tsx";
 
-const TOTAL = 487_170_055;
+const TOTAL = 487_211_443;
 
 const h = vi.hoisted(() => ({
 	status: {} as Record<string, unknown>,

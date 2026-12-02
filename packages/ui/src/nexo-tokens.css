@@ -14,6 +14,13 @@
 	--nexo-surface-2: #241822;
 	--nexo-line: #342230;
 
+	/* Transparencia (estilo gentle-shell): la ventana deja ver el escritorio.
+	   El desenfoque lo pone el sistema (Acrylic/Mica en Windows); el CSS solo tiñe. */
+	--nexo-glass-window: rgba(26, 18, 24, 0.42); /* fondo de la ventana (Acrylic ya oscurece) */
+	--nexo-glass-panel: rgba(32, 22, 30, 0.3); /* paneles y tarjetas encima */
+	--nexo-glass-line: rgba(246, 239, 243, 0.08); /* borde fino que separa capas de cristal */
+	--nexo-glass-blur: 24px; /* backdrop-filter para capas internas */
+
 	/* Texto */
 	--nexo-text: #f6eff3;
 	--nexo-text-muted: #a78e9b;
@@ -22,9 +29,9 @@
 	--nexo-app-world: #46d9ff; /* Nexo World (logo) */
 	--nexo-app-world-neon: #1fc8ff;
 	--nexo-app-world-core: #d4f6ff;
-	--nexo-app-dot: #f5a524; /* Nexo Dot */
-	--nexo-app-dot-neon: #ffae1a;
-	--nexo-app-dot-core: #ffe7b8;
+	--nexo-app-dot: #f7b733; /* Nexo Dot */
+	--nexo-app-dot-neon: #ffc94d;
+	--nexo-app-dot-core: #fff0c2;
 	--nexo-app-forge: #4ade80; /* Nexo Forge */
 	--nexo-app-forge-neon: #22e36b;
 	--nexo-app-forge-core: #d3fbe0;
@@ -79,4 +86,17 @@
 	--nexo-accent: var(--nexo-app-dot);
 	--nexo-neon: var(--nexo-app-dot-neon);
 	--nexo-core: var(--nexo-app-dot-core);
+
+	/* Paleta «Miel»: fondos cálidos sin el tono rosado de la base común. */
+	--nexo-bg: #1a150c;
+	--nexo-surface: #241d10;
+	--nexo-surface-2: #2a2214;
+	--nexo-line: #3d3018;
+	--nexo-text: #f7f1e6;
+	--nexo-text-muted: #a89a80;
+	--nexo-accent-ink: #1a150c;
+	--nexo-bg-glass: color-mix(in srgb, var(--nexo-bg) 82%, transparent);
+	--nexo-glass-window: color-mix(in srgb, var(--nexo-bg) 42%, transparent);
+	--nexo-glass-panel: color-mix(in srgb, var(--nexo-surface) 30%, transparent);
+	--nexo-glass-line: color-mix(in srgb, var(--nexo-app-dot) 14%, transparent);
 }

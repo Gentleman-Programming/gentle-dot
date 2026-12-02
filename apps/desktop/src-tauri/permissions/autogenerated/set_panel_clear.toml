@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-panel-clear"
+description = "Enables the set_panel_clear command without any pre-configured scope."
+commands.allow = ["set_panel_clear"]
+
+[[permission]]
+identifier = "deny-set-panel-clear"
+description = "Denies the set_panel_clear command without any pre-configured scope."
+commands.deny = ["set_panel_clear"]

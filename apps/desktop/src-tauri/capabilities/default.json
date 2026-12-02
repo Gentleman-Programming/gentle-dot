@@ -44,7 +44,13 @@
 			"identifier": "settings",
 			"description": "The panel's Settings screen (S33, SW9): read and change the shortcut that opens the panel and the assistant's memory mode; the Dot never changes either.",
 			"windows": ["panel"],
-			"permissions": ["allow-shortcut-get", "allow-shortcut-set", "allow-memory-get", "allow-memory-set"]
+			"permissions": [
+				"allow-shortcut-get",
+				"allow-shortcut-set",
+				"allow-memory-get",
+				"allow-memory-set",
+				"allow-set-panel-clear"
+			]
 		},
 		{
 			"identifier": "connectors",

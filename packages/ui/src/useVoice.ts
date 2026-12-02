@@ -2,7 +2,7 @@ import { MAX_VOICE_AUDIO, MAX_VOICE_TEXT } from "@nexo-dot/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { newRequestId, type Send } from "./components/types.ts";
 import { inDesktop } from "./desktop.ts";
-import { guessLanguage, pickVoice, speakableText } from "./speech.ts";
+import { chosenVoice, guessLanguage, pickVoice, speakableText } from "./speech.ts";
 import { type DotState, isBusy } from "./store.ts";
 import { voiceLanguage } from "./voice-language.ts";
 import {
@@ -163,7 +163,7 @@ export function useVoice(state: DotState, send: Send): VoiceControls {
 		const utterance = new SpeechSynthesisUtterance(text);
 		const language = guessLanguage(text) ?? navigator.language.slice(0, 2).toLowerCase();
 		utterance.lang = language;
-		const voice = pickVoice(synth.getVoices(), language, navigator.language);
+		const voice = pickVoice(synth.getVoices(), language, navigator.language, chosenVoice());
 		if (voice) utterance.voice = voice;
 		utterance.onend = () => setSpeaking(false);
 		synth.speak(utterance);

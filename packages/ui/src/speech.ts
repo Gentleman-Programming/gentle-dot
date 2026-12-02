@@ -29,12 +29,46 @@ export function guessLanguage(text: string): string | undefined {
 	return spanish > english ? "es" : "en";
 }
 
-/** A system voice for the language, preferring the user's own region. */
-export function pickVoice<V extends { lang: string }>(
+/** Natural (neural) voices sound far less robotic than the classic ones. */
+const NATURAL = /natural|neural|online/i;
+
+/**
+ * A system voice for the language: the one the user chose in Settings when it speaks that
+ * language, else a natural voice of the user's region, else any voice of the language.
+ */
+export function pickVoice<V extends { lang: string; name: string }>(
 	voices: readonly V[],
 	language: string,
 	preferred = "",
+	chosen = "",
 ): V | undefined {
 	const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(language));
-	return matching.find((v) => v.lang.toLowerCase() === preferred.toLowerCase()) ?? matching[0];
+	const region = (v: V) => v.lang.toLowerCase() === preferred.toLowerCase();
+	return (
+		matching.find((v) => v.name === chosen) ??
+		matching.find((v) => region(v) && NATURAL.test(v.name)) ??
+		matching.find((v) => NATURAL.test(v.name)) ??
+		matching.find(region) ??
+		matching[0]
+	);
+}
+
+const VOICE_KEY = "nexo-dot-voice-name";
+
+/** The voice chosen in Settings, by name; empty means automatic. */
+export function chosenVoice(): string {
+	try {
+		return localStorage.getItem(VOICE_KEY) ?? "";
+	} catch {
+		return "";
+	}
+}
+
+export function setChosenVoice(name: string): void {
+	try {
+		if (name) localStorage.setItem(VOICE_KEY, name);
+		else localStorage.removeItem(VOICE_KEY);
+	} catch {
+		// Private browsing: the choice lasts for this window only.
+	}
 }

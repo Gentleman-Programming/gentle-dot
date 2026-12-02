@@ -19,20 +19,20 @@ pub enum Os {
 
 /// The backdrop the panel asks the window system for. macOS blurs with the `HudWindow` material.
 /// Linux gets nothing, because neither X11 nor Wayland can be relied on to composite a
-/// translucent panel. Windows asks for `Mica` only when every fact that makes it real holds —
+/// translucent panel. Windows asks for `Acrylic` only when every fact that makes it real holds —
 /// Windows 11 (build ≥ 22000), transparency effects on, a local session, and DWM composition on —
 /// and otherwise asks for nothing (see [`windows_panel_effect`] and [`WindowsBackdrop`]).
 ///
 /// The gate is the mitigation, not a proof. Tauri applies at most one Windows material and throws
 /// the result away (`tauri/src/vibrancy/windows.rs` scans the effect list with `find` and drops the
 /// `window_vibrancy` result), so there is no `Acrylic` fallback and no way to read back whether
-/// `Mica` landed. On a machine where the facts hold but the material is still silently dropped, the
+/// `Acrylic` landed. On a machine where the facts hold but the material is still silently dropped, the
 /// panel keeps `effects=none` and paints its own background, so it stays readable; whether the blur
 /// actually appears is only confirmable by eye.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WindowEffect {
     HudWindow,
-    Mica,
+    Clear,
     None,
 }
 
@@ -109,7 +109,7 @@ pub fn home_dir(os: Os, env: impl Fn(&str) -> Option<OsString>) -> Option<PathBu
     }
 }
 
-/// The Windows facts that decide whether `Mica` is real, injected so the decision is pure and
+/// The Windows facts that decide whether `Acrylic` is real, injected so the decision is pure and
 /// tested on every OS. All four must hold: the material needs Windows 11 (build ≥ 22000), the
 /// user's transparency setting, a local session (not Remote Desktop), and DWM composition.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -124,11 +124,11 @@ pub struct WindowsBackdrop {
     pub composition: bool,
 }
 
-/// The first Windows build that has `Mica` at all (Windows 11).
-pub const MICA_MIN_BUILD: u32 = 22000;
+/// The first Windows build where `Acrylic` is smooth (Windows 11; on Windows 10 it lags when dragged).
+pub const ACRYLIC_MIN_BUILD: u32 = 22000;
 
 impl WindowsBackdrop {
-    /// The fail-closed default: no facts means no `Mica`, so the panel is opaque and readable. A
+    /// The fail-closed default: no facts means no `Acrylic`, so the panel is opaque and readable. A
     /// caller that cannot read the facts uses this rather than guessing.
     pub const fn unknown() -> Self {
         Self { build: 0, transparency: false, remote_session: false, composition: false }
@@ -147,14 +147,15 @@ impl WindowsBackdrop {
     }
 }
 
-/// `Mica` only when every fact holds; anything else is [`WindowEffect::None`]. This is the whole
+/// `Acrylic` only when every fact holds; anything else is [`WindowEffect::None`]. This is the whole
 /// decision (L36): asking is not proof, because Tauri gives no readback, so the gate uses the facts
 /// that make the material real and otherwise keeps the panel opaque.
 pub fn windows_panel_effect(facts: WindowsBackdrop) -> WindowEffect {
-    let mica =
-        facts.build >= MICA_MIN_BUILD && facts.transparency && !facts.remote_session && facts.composition;
-    if mica {
-        WindowEffect::Mica
+    // Clear glass needs no OS material, so the Windows "transparency effects" switch does not
+    // matter; a remote session or no composition still keeps the panel opaque.
+    let acrylic = facts.build >= ACRYLIC_MIN_BUILD && !facts.remote_session && facts.composition;
+    if acrylic {
+        WindowEffect::Clear
     } else {
         WindowEffect::None
     }
@@ -418,7 +419,7 @@ mod tests {
         assert_eq!(launch_request(&[]), LaunchRequest::Show);
     }
 
-    /// Windows 11 with every fact that makes `Mica` real: build 26100, transparency on, a local
+    /// Windows 11 with every fact that makes `Acrylic` real: build 26100, transparency on, a local
     /// session, composition on.
     const WINDOWS_11: WindowsBackdrop =
         WindowsBackdrop { build: 26100, transparency: true, remote_session: false, composition: true };
@@ -428,30 +429,31 @@ mod tests {
         // macOS always blurs; Linux never gets an effect; Windows asks only when its facts allow it.
         assert_eq!(Os::MacOs.panel_effect(WindowsBackdrop::unknown()), WindowEffect::HudWindow);
         assert_eq!(Os::Windows.panel_effect(WindowsBackdrop::unknown()), WindowEffect::None);
-        assert_eq!(Os::Windows.panel_effect(WINDOWS_11), WindowEffect::Mica);
+        assert_eq!(Os::Windows.panel_effect(WINDOWS_11), WindowEffect::Clear);
         assert_eq!(Os::Linux.panel_effect(WINDOWS_11), WindowEffect::None);
         // The URL follows the resolved effect, not the OS.
         assert_eq!(panel_url(WindowEffect::HudWindow), "index.html?surface=panel");
-        assert_eq!(panel_url(WindowEffect::Mica), "index.html?surface=panel");
+        assert_eq!(panel_url(WindowEffect::Clear), "index.html?surface=panel");
         assert_eq!(panel_url(WindowEffect::None), "index.html?surface=panel&effects=none");
     }
 
     #[test]
-    fn mica_is_asked_for_only_when_every_window_fact_holds() {
-        assert_eq!(windows_panel_effect(WINDOWS_11), WindowEffect::Mica);
+    fn acrylic_is_asked_for_only_when_every_window_fact_holds() {
+        assert_eq!(windows_panel_effect(WINDOWS_11), WindowEffect::Clear);
         // At the Windows 11 threshold the material exists; one build below it does not.
         assert_eq!(
-            windows_panel_effect(WindowsBackdrop { build: MICA_MIN_BUILD, ..WINDOWS_11 }),
-            WindowEffect::Mica
+            windows_panel_effect(WindowsBackdrop { build: ACRYLIC_MIN_BUILD, ..WINDOWS_11 }),
+            WindowEffect::Clear
         );
         assert_eq!(
-            windows_panel_effect(WindowsBackdrop { build: MICA_MIN_BUILD - 1, ..WINDOWS_11 }),
+            windows_panel_effect(WindowsBackdrop { build: ACRYLIC_MIN_BUILD - 1, ..WINDOWS_11 }),
             WindowEffect::None
         );
         // Each fact on its own turns the request off.
+        // The Windows transparency switch does not matter for clear glass.
         assert_eq!(
             windows_panel_effect(WindowsBackdrop { transparency: false, ..WINDOWS_11 }),
-            WindowEffect::None
+            WindowEffect::Clear
         );
         assert_eq!(
             windows_panel_effect(WindowsBackdrop { remote_session: true, ..WINDOWS_11 }),
@@ -466,14 +468,13 @@ mod tests {
     }
 
     #[test]
-    fn a_windows_backdrop_that_is_not_mica_leaves_the_panel_opaque() {
+    fn a_windows_backdrop_that_is_not_acrylic_leaves_the_panel_opaque() {
         // The defect this guards (L8): a translucent panel whose requested material was ignored is
         // unreadable, and Tauri cannot report whether the effect applied. The material and the URL
         // come from one resolved value, so they cannot disagree.
         let cases = [
             WindowsBackdrop { build: 21999, ..WINDOWS_11 },
             WindowsBackdrop { build: 0, transparency: false, remote_session: false, composition: false },
-            WindowsBackdrop { transparency: false, ..WINDOWS_11 },
             WindowsBackdrop { remote_session: true, ..WINDOWS_11 },
             WindowsBackdrop { composition: false, ..WINDOWS_11 },
         ];
@@ -483,9 +484,9 @@ mod tests {
             assert!(!Os::Windows.has_panel_effect(facts), "{facts:?}");
             assert!(panel_url(effect).ends_with("effects=none"), "{facts:?}");
         }
-        // With every fact holding it asks for `Mica`, and the URL leaves the background to the UI.
+        // With every fact holding it asks for `Acrylic`, and the URL leaves the background to the UI.
         let effect = Os::Windows.panel_effect(WINDOWS_11);
-        assert_eq!(effect, WindowEffect::Mica);
+        assert_eq!(effect, WindowEffect::Clear);
         assert!(Os::Windows.has_panel_effect(WINDOWS_11));
         assert!(!panel_url(effect).ends_with("effects=none"));
     }

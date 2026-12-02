@@ -43,7 +43,7 @@ pub(crate) const PANEL: &str = "panel";
 const TRAY: &str = "main";
 /// The Dot window, in points: a 66 pt black disc with the glyph, plus a 3 pt
 /// ring for its shadow. About the screen area of the earlier 64 × 84 glyph.
-const DOT_SIZE: (f64, f64) = (72.0, 72.0);
+const DOT_SIZE: (f64, f64) = (68.0, 68.0);
 const PANEL_SIZE: (f64, f64) = (420.0, 640.0);
 /// All placement runs in points (see `geometry`), so margins never depend on a scale factor.
 const EDGE_MARGIN: i32 = 12;
@@ -656,7 +656,7 @@ fn spawn_snapper(app: AppHandle) -> mpsc::Sender<()> {
 
 /// The material the panel asks the window system for, as a pure decision so every OS can test it
 /// without opening a window: the effect the panel resolved, mapped to the tauri material and the
-/// corner radius it goes with (`HudWindow` takes 20.0; `Mica` uses the builder's default).
+/// corner radius it goes with (`HudWindow` takes 20.0; `Acrylic` uses the builder's default).
 /// `None` means the OS gets no material, which is Linux and Windows whenever the backdrop facts
 /// do not hold.
 ///
@@ -667,23 +667,38 @@ fn spawn_snapper(app: AppHandle) -> mpsc::Sender<()> {
 fn panel_material(effect: WindowEffect) -> Option<(Effect, Option<f64>)> {
     match effect {
         WindowEffect::HudWindow => Some((Effect::HudWindow, Some(20.0))),
-        WindowEffect::Mica => Some((Effect::Mica, None)),
-        WindowEffect::None => None,
+        // Clear glass: the transparent window shows the desktop as is, with no OS blur (Acrylic
+        // fought the Windows transparency setting and frosted the panel); the page tints it.
+        WindowEffect::Clear | WindowEffect::None => None,
     }
+}
+
+fn panel_effects(effect: WindowEffect) -> Option<tauri::utils::config::WindowEffectsConfig> {
+    let (material, radius) = panel_material(effect)?;
+    let mut effects = EffectsBuilder::new().effect(material).state(EffectState::Active);
+    if let Some(radius) = radius {
+        effects = effects.radius(radius);
+    }
+    Some(effects.build())
 }
 
 fn with_panel_effects<'a, R: tauri::Runtime, M: tauri::Manager<R>>(
     panel: WebviewWindowBuilder<'a, R, M>,
     effect: WindowEffect,
 ) -> WebviewWindowBuilder<'a, R, M> {
-    let Some((material, radius)) = panel_material(effect) else {
-        return panel;
-    };
-    let mut effects = EffectsBuilder::new().effect(material).state(EffectState::Active);
-    if let Some(radius) = radius {
-        effects = effects.radius(radius);
+    match panel_effects(effect) {
+        Some(effects) => panel.effects(effects),
+        None => panel,
     }
-    panel.effects(effects.build())
+}
+
+/// Turns the OS blur behind the panel off (fully clear glass, the opacity setting at its minimum)
+/// or back on. Without a backdrop effect on this machine there is nothing to change.
+#[tauri::command]
+fn set_panel_clear(app: AppHandle, clear: bool) -> CommandResult<()> {
+    let effect = Os::CURRENT.panel_effect(platform::WindowsBackdrop::current());
+    let effects = if clear { None } else { panel_effects(effect) };
+    window(&app, PANEL)?.set_effects(effects).map_err(err)
 }
 
 fn build_windows(
@@ -1004,6 +1019,7 @@ pub fn run() {
             glyph_hidden,
             set_glyph_hidden,
             set_panel_fullscreen,
+            set_panel_clear,
             shortcut_get,
             shortcut_set,
             memory_get,
@@ -1234,7 +1250,7 @@ mod tests {
             panel_material(WindowEffect::HudWindow),
             Some((Effect::HudWindow, Some(radius))) if radius == 20.0
         ));
-        assert!(matches!(panel_material(WindowEffect::Mica), Some((Effect::Mica, None))));
+        assert!(panel_material(WindowEffect::Clear).is_none());
         assert!(panel_material(WindowEffect::None).is_none());
     }
 
@@ -1243,8 +1259,9 @@ mod tests {
         // The doc on `panel_material` promises that the material and the URL "cannot disagree", and
         // each side is asserted alone — the mapping here, the URL in `platform` — so the pair is
         // what this checks: a window asking for a backdrop exactly when the page does not paint its
-        // own background.
-        for effect in [WindowEffect::HudWindow, WindowEffect::Mica, WindowEffect::None] {
+        // own background. Clear glass is the exception: no OS material, yet the page paints a
+        // translucent tint rather than an opaque one.
+        for effect in [WindowEffect::HudWindow, WindowEffect::None] {
             let url = platform::panel_url(effect);
             let page_paints_its_own = url.ends_with("effects=none");
             assert_eq!(panel_material(effect).is_none(), page_paints_its_own, "{effect:?} gives {url}");

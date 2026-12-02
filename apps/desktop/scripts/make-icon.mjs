@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 // Renders the Nexo Dot icons with Playwright's Chromium (glyph: docs/brand/nexo-dot-glyph.svg, app icon: nexo-dot-source.png):
 //   src-tauri/icons/tray/<glyph>.png, <glyph>@2x.png  menu bar template images, 18 and 36 px
 //   src-tauri/icons/tray/linux/<glyph>.png             Linux tray glyphs, 32 px, for light and dark panels
@@ -53,7 +53,7 @@ function linuxGlyph(options) {
 		.replaceAll('id="m"', 'id="m2"')
 		.replace("url(#m)", "url(#m2)")
 		.replace('stroke="#000"', 'stroke="#ececec"')
-		.replace('fill="#000"', 'fill="#f5a524"');
+		.replace('fill="#000"', 'fill="#f7b733"');
 	return `<g opacity="0.85">${outline}</g>${face}`;
 }
 
@@ -64,7 +64,7 @@ const linuxGlyphs = {
 	unavailable: linuxGlyph({ opacity: 0.45 }),
 };
 
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><title>Nexo Dot</title>${glyph({}).replaceAll("#000", "#f5a524")}</svg>\n`;
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><title>Nexo Dot</title>${glyph({}).replaceAll("#000", "#f7b733")}</svg>\n`;
 
 // ---------- App icon ----------
 // The Nexo Dot icon (Nexo World, by Jenpay) already carries its own frame, so it fills the canvas.

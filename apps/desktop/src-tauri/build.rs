@@ -10,6 +10,7 @@ const COMMANDS: &[&str] = &[
     "glyph_hidden",
     "set_glyph_hidden",
     "set_panel_fullscreen",
+    "set_panel_clear",
     "computer_endpoint",
     "computer_permissions",
     "computer_request_permission",

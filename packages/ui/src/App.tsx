@@ -16,10 +16,12 @@ import {
 	startDragging,
 	togglePanel,
 } from "./desktop.ts";
+import { isWindows } from "./shortcut.ts";
 import { createUploader } from "./uploads.ts";
 import { useComputerAvailable, useComputerState } from "./useComputer.ts";
 import { useDot } from "./useDot.ts";
 import { usePanelWindow } from "./usePanelWindow.ts";
+import { applyWindowOpacity, windowOpacity } from "./window-opacity.ts";
 
 type Surface = "dot" | "panel" | "web";
 
@@ -175,6 +177,8 @@ function Assistant({ surface }: { surface: Surface }) {
 	useEffect(() => {
 		document.documentElement.dataset.surface = surface;
 		document.documentElement.dataset.effects = windowEffects(window.location.search);
+		if (isWindows()) document.documentElement.dataset.os = "windows";
+		applyWindowOpacity(windowOpacity());
 	}, [surface]);
 
 	if (surface === "dot") {
