@@ -111,6 +111,11 @@ Tras cada fase: `pnpm test` y arrancar la app en Windows.
   Tests: Rust 622/622, JS solo los 23 conocidos, biome y tsc limpios.
   Ojo: el addon nativo C++ no se compila aquí (falta Go/toolchain); su nombre
   de tubería y versión cambiaron a la par que el TS y el Rust.
-- [ ] Fase 4: el neón del Dot pasa del rosa de Gentle al ámbar del icono.
+- [x] Fase 4: `packages/ui/src/nexo-tokens.css` (copia de
+  `D:\NexoWorld\diseno\tokens.css` + acento de Nexo Dot) importado en
+  `styles.css`; las variables de la UI apuntan a `--nexo-*` y los rosas fijos
+  pasan a `color-mix()` sobre `--accent`/`--neon`. Dot, acento y brillo en
+  ámbar. Comprobado en el navegador.
+- [x] «Te necesita» (borde y insignia) en el cian de Nexo World (`--call`).
 - [ ] Fases 2–5.
 - [ ] Decidir backend: Node actual vs Java/Spring (ver ecosistema.md).
