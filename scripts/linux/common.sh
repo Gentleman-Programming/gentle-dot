@@ -20,7 +20,7 @@ for arg in "$@"; do
 	--help | -h)
 		echo "Usage: $0 [--yes] [--no-launch]"
 		echo "  --yes        answer yes to every question (sudo may still ask for your password)"
-		echo "  --no-launch  do not offer to start Gentle Dot at the end"
+		echo "  --no-launch  do not offer to start Nexo Dot at the end"
 		exit 0
 		;;
 	*)
@@ -197,7 +197,7 @@ install_launcher() {
 	cat >"$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Gentle Dot
+Name=Nexo Dot
 Comment=Your always-on assistant
 Exec=$BIN_DIR/gentle-dot
 Icon=$REPO_ROOT/apps/desktop/src-tauri/icons/128x128.png
@@ -245,10 +245,10 @@ print_next_steps() {
 launch_app() {
 	[ "$LAUNCH" = 1 ] || return 0
 	if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${DISPLAY:-}" ]; then
-		info "No graphical session here; start Gentle Dot from your desktop's app menu."
+		info "No graphical session here; start Nexo Dot from your desktop's app menu."
 		return 0
 	fi
-	if confirm "Start Gentle Dot now?"; then
+	if confirm "Start Nexo Dot now?"; then
 		nohup "$BIN_DIR/gentle-dot" >/dev/null 2>&1 &
 		info "Started. The rose appears at the right edge of the screen."
 	fi

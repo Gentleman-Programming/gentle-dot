@@ -65,7 +65,7 @@ const linuxGlyphs = {
 	unavailable: linuxGlyph({ opacity: 0.45 }),
 };
 
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><title>Gentle Dot</title>${glyph({}).replaceAll("#000", "#ff2d7a")}</svg>\n`;
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><title>Nexo Dot</title>${glyph({}).replaceAll("#000", "#ff2d7a")}</svg>\n`;
 
 // ---------- App icon ----------
 // macOS icon grid: an 824 px squircle centered in 1024, leaving room for its shadow.

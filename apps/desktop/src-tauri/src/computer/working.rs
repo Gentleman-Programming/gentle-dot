@@ -1,4 +1,4 @@
-//! The working rings (S1, S2, S5): while a screenshot or an action runs, Gentle Dot hides the
+//! The working rings (S1, S2, S5): while a screenshot or an action runs, Nexo Dot hides the
 //! Dot and the panel and shows pink rings at the top of the controlled display instead.
 //!
 //! An operation starts only from a confirmed state: the overlay is ordered in and told to draw
@@ -18,8 +18,8 @@ pub const WORKING_EVENT: &str = "computer://working";
 /// How long the overlay has to acknowledge the rings, and the main thread to hide the windows.
 pub const READY_TIMEOUT: Duration = Duration::from_secs(2);
 pub const UNAVAILABLE: &str =
-    "Gentle Dot could not show that it is working, so nothing was done. Try again.";
-pub const NOT_HIDDEN: &str = "Gentle Dot could not move its own windows out of the way, so nothing was done. Try again.";
+    "Nexo Dot could not show that it is working, so nothing was done. Try again.";
+pub const NOT_HIDDEN: &str = "Nexo Dot could not move its own windows out of the way, so nothing was done. Try again.";
 
 /// The `computer://working` payload.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

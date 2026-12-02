@@ -5,7 +5,7 @@ use crate::computer::app::PANIC_SHORTCUT;
 use crate::platform::Os;
 use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut};
 
-pub const UNREADABLE: &str = "Gentle Dot cannot use that key combination. Try another one.";
+pub const UNREADABLE: &str = "Nexo Dot cannot use that key combination. Try another one.";
 pub const ESC_ALONE: &str = "Esc alone closes the panel. Add a modifier key or choose another key.";
 pub const TAKEN: &str = "That shortcut is taken by the system or another app.";
 

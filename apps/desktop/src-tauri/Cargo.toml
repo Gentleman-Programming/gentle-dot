@@ -1,7 +1,7 @@
 [package]
 name = "gentle-dot"
 version = "0.1.0"
-description = "Gentle Dot desktop shell"
+description = "Nexo Dot desktop shell"
 edition = "2021"
 publish = false
 

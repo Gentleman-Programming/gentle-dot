@@ -14,7 +14,7 @@ const WINDOWS_2004_NOTE =
 const YOLO_NOTE_WITHOUT_PANIC =
 	"Yolo mode lets the assistant send, pay, delete, and submit without asking you first. It turns itself off after 1 hour or when the app quits; Stop still works.";
 const UNKNOWN_WINDOWS_NOTE =
-	"Gentle Dot cannot tell which Windows version this is, so computer control is unavailable: screenshots need Windows 10 version 2004 (build 19041) or newer.";
+	"Nexo Dot cannot tell which Windows version this is, so computer control is unavailable: screenshots need Windows 10 version 2004 (build 19041) or newer.";
 
 const h = vi.hoisted(() => ({
 	tauri: true,
@@ -275,12 +275,12 @@ describe("while the assistant controls the Mac (S24.6)", () => {
 		expect(dot.querySelector(".rose")).toHaveClass("rose-idle");
 
 		await emitState({ active: true, endsAt: Date.now() + 60_000, reason: "granted" });
-		expect(dot).toHaveAccessibleName("Gentle Dot: controlling your Mac");
+		expect(dot).toHaveAccessibleName("Nexo Dot: controlling your Mac");
 		expect(dot).toHaveClass("dot-in_control");
 		expect(dot.querySelector(".rose")).toHaveClass("rose-control");
 
 		await emitState({ active: false, reason: "panic" });
-		expect(dot).toHaveAccessibleName("Gentle Dot: ready");
+		expect(dot).toHaveAccessibleName("Nexo Dot: ready");
 		expect(dot).not.toHaveClass("dot-in_control");
 		expect(dot.querySelector(".rose")).toHaveClass("rose-idle");
 	});
@@ -480,7 +480,7 @@ describe("yolo mode (S24.9)", () => {
 		const dot = screen.getByRole("button");
 		await emitState({ active: true, endsAt: Date.now() + 60_000, yolo: true });
 		expect(dot).toHaveClass("dot-in_control", "dot-yolo");
-		expect(dot).toHaveAccessibleName("Gentle Dot: controlling your Mac, yolo mode on");
+		expect(dot).toHaveAccessibleName("Nexo Dot: controlling your Mac, yolo mode on");
 		expect(dot.querySelector(".dot-yolo-mark")).toBeNull();
 
 		await emitState({ active: true, endsAt: Date.now() + 60_000, yolo: false });

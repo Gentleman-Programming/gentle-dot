@@ -152,8 +152,8 @@ export function ensureToken(dataDir: string): string {
  * terminal; redirected output (a log file, `docker logs`) says where it is instead.
  */
 export function startupMessage(url: string, dataDir: string, interactive: boolean): string {
-	if (interactive) return `Gentle Dot is running at ${url}`;
-	return `Gentle Dot is running at ${url.split("#")[0]} (the access key is in ${join(dataDir, "token")})`;
+	if (interactive) return `Nexo Dot is running at ${url}`;
+	return `Nexo Dot is running at ${url.split("#")[0]} (the access key is in ${join(dataDir, "token")})`;
 }
 
 /**
@@ -408,7 +408,7 @@ async function startClaimedDaemon(
 		// Nothing the app asks changes connectors before connectors.json was checked (S25.6).
 		app.handler = async (method, params) => {
 			await integrity;
-			if (!app.connected) throw new Error("The Gentle Dot app closed its channel.");
+			if (!app.connected) throw new Error("The Nexo Dot app closed its channel.");
 			return appRequest(method, params, bridge, connectors, app);
 		};
 		// The computer helper belongs to the app that registered it (S24.7).
@@ -424,7 +424,7 @@ async function startClaimedDaemon(
 		);
 	else
 		log(
-			"no desktop app channel: connector changes and approvals are refused, and connectors that need a secret fail closed; to use them, stop this assistant and open the Gentle Dot app, which starts its own",
+			"no desktop app channel: connector changes and approvals are refused, and connectors that need a secret fail closed; to use them, stop this assistant and open the Nexo Dot app, which starts its own",
 		);
 
 	const server = createServer((req, res) => {

@@ -1,5 +1,5 @@
 //! The Windows desktop for computer control (S24 on Windows): input through `SendInput`, and
-//! screenshots of the monitor under the pointer through GDI. Gentle Dot's own windows are
+//! screenshots of the monitor under the pointer through GDI. Nexo Dot's own windows are
 //! left out of captures by their display affinity (`WDA_EXCLUDEFROMCAPTURE`): the glow and the
 //! dialogs always; the Dot and the panel, hidden during every call anyway, only for the length
 //! of each capture, so the user's own screenshots show them even during a session (Windows
@@ -425,7 +425,7 @@ fn draw_pointer(canvas: &Canvas, frame: MonitorFrame, width: u32, height: u32) {
     }
 }
 
-/// A screenshot of the monitor under the pointer, downscaled to `MAX_LONG_EDGE`, Gentle Dot's
+/// A screenshot of the monitor under the pointer, downscaled to `MAX_LONG_EDGE`, Nexo Dot's
 /// windows excluded.
 pub fn capture() -> Result<Capture, String> {
     let baseline = capture_baseline()?;
@@ -447,9 +447,9 @@ pub fn capture() -> Result<Capture, String> {
     Ok(shot)
 }
 
-const OWN_WINDOW_SHOWN: &str = "Gentle Dot's window could show in the screenshot, so it was not taken. Take another.";
+const OWN_WINDOW_SHOWN: &str = "Nexo Dot's window could show in the screenshot, so it was not taken. Take another.";
 
-/// The screenshot itself, once Gentle Dot's windows are out of it.
+/// The screenshot itself, once Nexo Dot's windows are out of it.
 fn grab() -> Result<Capture, String> {
     let pointer = pointer_location().ok_or("cannot read the pointer position")?;
     let frame = monitor_at(pointer).ok_or("no display under the pointer")?;
@@ -549,7 +549,7 @@ fn wait_for_composition() -> Result<(), String> {
 /// returns the ones it had to exclude, for `restore_affinity` once the capture is taken.
 fn exclude_own_windows() -> Result<Vec<(HWND, u32)>, String> {
     let mut changed = Vec::new();
-    let windows = own_visible_windows().map_err(|error| format!("Gentle Dot's window would show in the screenshot: {error}"))?;
+    let windows = own_visible_windows().map_err(|error| format!("Nexo Dot's window would show in the screenshot: {error}"))?;
     for hwnd in windows.into_iter().filter(|&hwnd| !is_excluded(hwnd)) {
         let mut previous = 0;
         // SAFETY: a query on our window with a valid out-pointer.
@@ -562,7 +562,7 @@ fn exclude_own_windows() -> Result<Vec<(HWND, u32)>, String> {
         }
         if let Err(error) = set_capture_excluded(hwnd, true) {
             restore_affinity(&changed);
-            return Err(format!("Gentle Dot's window would show in the screenshot: {error}"));
+            return Err(format!("Nexo Dot's window would show in the screenshot: {error}"));
         }
         changed.push((hwnd, previous));
     }
@@ -586,7 +586,7 @@ static OWN_WINDOW_CHANGES: AtomicU64 = AtomicU64::new(0);
 static OWN_WINDOWS_CHANGING: AtomicUsize = AtomicUsize::new(0);
 
 const OWN_WINDOW_BUSY: &str =
-    "A Gentle Dot window is opening, closing, or waiting for you, so no screenshot was taken. Take another in a moment.";
+    "A Nexo Dot window is opening, closing, or waiting for you, so no screenshot was taken. Take another in a moment.";
 
 /// A change of this process's windows under way, from before it starts until after it ends (when
 /// dropped). A capture that overlaps one in any way is not returned: either one is under way when
@@ -864,7 +864,7 @@ pub fn frontmost_app() -> Option<AppIdentity> {
 /// every target, and the process of the focus window itself (Windows sends keys there), the more
 /// restrictive of the two. UI Automation's focused element, when it answers, is checked too: a
 /// refused one, or one in another process (a panel), is what is returned. A
-/// refused app other than Gentle Dot carries no process id, so the helper never drops it as the
+/// refused app other than Nexo Dot carries no process id, so the helper never drops it as the
 /// front app; a focus window Windows does not report is the refused Unidentified app.
 pub fn focused_app() -> Option<AppIdentity> {
     focused_app_with(focused_pid())
@@ -907,7 +907,7 @@ fn focused_app_with(focused_pid: Option<i32>) -> Option<AppIdentity> {
     };
     let answers = [from_window.clone().ok().flatten(), from_uia.clone()];
     if let Some(blocked) = answers.iter().flatten().find(|id| refused(id)) {
-        // Gentle Dot keeps its own id, which is what refuses it when its executable is renamed.
+        // Nexo Dot keeps its own id, which is what refuses it when its executable is renamed.
         let pid = if blocked.pid == own { own } else { NO_PROCESS };
         return Some(AppIdentity { pid, ..blocked.clone() });
     }
@@ -1006,7 +1006,7 @@ pub fn list_apps() -> Result<Vec<AppInfo>, String> {
 }
 
 /// Brings a window to the front. Windows lets only the process that received the last input
-/// take the foreground: after a click on Gentle Dot's own dialog it may; for `open_app`, while
+/// take the foreground: after a click on Nexo Dot's own dialog it may; for `open_app`, while
 /// the user works in another app, `nudge` first sends an input that changes nothing (a mouse
 /// move by zero), which gives it that right.
 fn bring_to_front(hwnd: HWND, nudge: bool) {
@@ -1180,7 +1180,7 @@ pub fn open_app(name: &str) -> Result<(), String> {
     let own = std::process::id() as i32;
     if let Request::Name(wanted) = &request {
         // Without the list, an app already open would be started again: refused instead.
-        let windows = top_windows().map_err(|error| format!("{wanted} was not opened: Gentle Dot {error}."))?;
+        let windows = top_windows().map_err(|error| format!("{wanted} was not opened: Nexo Dot {error}."))?;
         for (hwnd, _) in windows.into_iter().filter(|(_, window)| window.is_app()) {
             // The same identity an action aimed at the window would get (hosted pages, Store apps).
             let id = target_of(hwnd);
@@ -1286,7 +1286,7 @@ pub fn keyboard_refusal(app: &AppIdentity) -> Option<String> {
         (Integrity::Level(own), Integrity::Level(target)) if target <= own => None,
         (Integrity::Level(_), Integrity::Level(_)) => Some(runs_as_administrator(&app.name)),
         _ => Some(format!(
-            "Gentle Dot cannot tell whether {} runs as administrator, so it does not send it keys.",
+            "Nexo Dot cannot tell whether {} runs as administrator, so it does not send it keys.",
             app.name
         )),
     }
@@ -1461,14 +1461,14 @@ pub fn element_at(at: Point) -> Vec<AxElement> {
     let point = uia::POINT { x: at.x.round() as i32, y: at.y.round() as i32 };
     // SAFETY: a call on a live COM object.
     let Ok(mut current) = (unsafe { automation.client.ElementFromPoint(point) }) else { return vec![unreadable()] };
-    // The hit test went through Gentle Dot's click-through glow while another app owns the window
+    // The hit test went through Nexo Dot's click-through glow while another app owns the window
     // there: what is under the glow cannot be read, so it asks for a confirmation.
     let own = std::process::id() as i32;
     // SAFETY: a call on a live COM object.
-    // A process Windows does not report (or reports as no process) counts as Gentle Dot's: the
+    // A process Windows does not report (or reports as no process) counts as Nexo Dot's: the
     // element is not read either.
     let hit_own = unsafe { current.CurrentProcessId() }.map_or(true, |pid| pid <= 0 || pid == own);
-    // Only Gentle Dot's own window there (whose actions are refused anyway) is described.
+    // Only Nexo Dot's own window there (whose actions are refused anyway) is described.
     if hit_own && !window_owner_at(at).is_some_and(|owner| owner.pid == own) {
         return vec![unreadable()];
     }
@@ -1781,7 +1781,7 @@ fn windows_build() -> Option<u32> {
     String::from_utf16_lossy(units).trim_end_matches('\0').trim().parse().ok()
 }
 
-/// Why screenshots cannot leave Gentle Dot's windows out, or `None` when they can. A build that
+/// Why screenshots cannot leave Nexo Dot's windows out, or `None` when they can. A build that
 /// cannot be read counts as unable too: before Windows 10 version 2004 the exclusion does not
 /// fail, it just leaves a black box (`WDA_MONITOR`), so a failed exclusion cannot be relied on to
 /// say so.
@@ -1802,7 +1802,7 @@ impl super::Desktop for WinDesktop {
     }
 
     fn permissions(&self) -> super::Permissions {
-        // Windows asks for no permission to send input or take screenshots; leaving Gentle Dot's
+        // Windows asks for no permission to send input or take screenshots; leaving Nexo Dot's
         // windows out of them needs a recent enough build.
         let screenshots_unsupported = capture_exclusion_unsupported(windows_build());
         super::Permissions {
@@ -1964,7 +1964,7 @@ mod tests {
         let ghost = AppIdentity { pid: i32::MAX, bundle_id: None, name: "Ghost".into() };
         assert_eq!(
             keyboard_refusal(&ghost).as_deref(),
-            Some("Gentle Dot cannot tell whether Ghost runs as administrator, so it does not send it keys.")
+            Some("Nexo Dot cannot tell whether Ghost runs as administrator, so it does not send it keys.")
         );
     }
 
@@ -2044,7 +2044,7 @@ mod tests {
     /// The message CC8 quotes to the agent.
     #[test]
     fn a_capture_our_window_could_show_in_says_so() {
-        assert_eq!(OWN_WINDOW_SHOWN, "Gentle Dot's window could show in the screenshot, so it was not taken. Take another.");
+        assert_eq!(OWN_WINDOW_SHOWN, "Nexo Dot's window could show in the screenshot, so it was not taken. Take another.");
     }
 
     /// A window of this process shown and not excluded is left out of a capture, then shows in
@@ -2055,7 +2055,7 @@ mod tests {
         use windows_sys::Win32::UI::WindowsAndMessaging::{CreateWindowExW, DestroyWindow, WS_OVERLAPPEDWINDOW, WS_VISIBLE};
         per_monitor_aware();
         let class = wide("STATIC");
-        let title = wide("Gentle Dot capture test");
+        let title = wide("Nexo Dot capture test");
         // SAFETY: a plain window of this test process, destroyed below.
         let hwnd = unsafe {
             CreateWindowExW(0, class.as_ptr(), title.as_ptr(), WS_OVERLAPPEDWINDOW | WS_VISIBLE, 100, 100, 300, 200, null_mut(), null_mut(), null_mut(), null_mut())

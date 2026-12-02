@@ -95,7 +95,7 @@ impl SecretStore for SecretServiceStore {
             other => store_error(other),
         })?;
         collection.ensure_unlocked().map_err(store_error)?;
-        let label = format!("Gentle Dot connector: {id}");
+        let label = format!("Nexo Dot connector: {id}");
         collection
             .create_item(&label, self.attributes(id), secret.expose().as_bytes(), true, "text/plain")
             .map_err(store_error)?;

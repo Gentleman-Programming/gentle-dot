@@ -2,7 +2,7 @@
  * The signature on `connectors.json` (S25.6, docs/design.md "Security"). The daemon signs every
  * write with HMAC-SHA256 under a random 32-byte key kept in the desktop app's secure store (id
  * {@link INTEGRITY_KEY_ID}), and at start, with the app, refuses a file whose signature does not
- * match: it was changed while Gentle Dot was closed. The key reaches the daemon over the app's
+ * match: it was changed while Nexo Dot was closed. The key reaches the daemon over the app's
  * channel and stays in memory; it is never written to a file or a log.
  *
  * What is signed: the UTF-8 bytes of {@link MAC_DOMAIN} followed by the record without its `mac`

@@ -141,7 +141,7 @@ function main() {
 	const scratch = mkdtempSync(join(tmpdir(), `gentle-dot-linux-${arch}-`));
 	const started = Date.now();
 	const timings = [];
-	say(`Gentle Dot ${version} for linux/${arch}; scratch ${scratch}`);
+	say(`Nexo Dot ${version} for linux/${arch}; scratch ${scratch}`);
 
 	const built = buildDeb(options, scratch, timings);
 	mkdirSync(out, { recursive: true });

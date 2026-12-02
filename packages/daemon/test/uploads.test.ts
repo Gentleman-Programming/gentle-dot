@@ -286,7 +286,7 @@ async function daemon(extra: Partial<DaemonOptions> = {}) {
 	const dataDir = tempDir();
 	const uiDir = join(dataDir, "ui");
 	mkdirSync(uiDir);
-	writeFileSync(join(uiDir, "index.html"), "<!doctype html><title>Gentle Dot</title>");
+	writeFileSync(join(uiDir, "index.html"), "<!doctype html><title>Nexo Dot</title>");
 	const workspace = join(dataDir, "workspace");
 	const d = await startDaemon({
 		port: 0,

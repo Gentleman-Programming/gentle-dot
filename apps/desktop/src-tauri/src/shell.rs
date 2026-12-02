@@ -838,7 +838,7 @@ fn build_tray(app: &AppHandle, config: &DesktopConfig, rose_hidden: bool) -> tau
     TrayIconBuilder::with_id(TRAY)
         .icon(Image::from_bytes(TrayGlyph::Unavailable.image(Os::CURRENT))?)
         .icon_as_template(is_template(Os::CURRENT))
-        .tooltip("Gentle Dot")
+        .tooltip("Nexo Dot")
         .menu(&menu)
         .show_menu_on_left_click(true)
         .on_menu_event(move |app, event| {
@@ -878,16 +878,16 @@ fn rose_hidden_state(app: &AppHandle) -> bool {
 }
 
 fn show_message(app: &AppHandle, kind: MessageDialogKind, text: &str) {
-    // Gentle Dot's own task dialog on Windows: its life is known exactly, so computer-control
+    // Nexo Dot's own task dialog on Windows: its life is known exactly, so computer-control
     // captures are held off while it shows (the plugin's box closes on another thread, and its
     // close can be reported late or not at all).
     #[cfg(windows)]
     {
         let _ = app;
-        crate::alert::tell("Gentle Dot", text, matches!(kind, MessageDialogKind::Error));
+        crate::alert::tell("Nexo Dot", text, matches!(kind, MessageDialogKind::Error));
     }
     #[cfg(not(windows))]
-    app.dialog().message(text).title("Gentle Dot").kind(kind).show(|_| {});
+    app.dialog().message(text).title("Nexo Dot").kind(kind).show(|_| {});
 }
 
 fn open_in_browser(app: &AppHandle) -> CommandResult {
@@ -1110,7 +1110,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("failed to build Gentle Dot")
+        .expect("failed to build Nexo Dot")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 #[cfg(unix)]

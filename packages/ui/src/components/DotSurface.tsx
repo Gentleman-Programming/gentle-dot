@@ -53,7 +53,7 @@ export function DotSurface({
 		<button
 			type="button"
 			className={`dot dot-${state}${inControl ? " dot-in_control" : ""}${yolo ? " dot-yolo" : ""}`}
-			aria-label={`Gentle Dot: ${label}${yolo ? ", yolo mode on" : ""}`}
+			aria-label={`Nexo Dot: ${label}${yolo ? ", yolo mode on" : ""}`}
 			onPointerDown={(event) => {
 				if (event.button !== 0) return;
 				press.current = { x: event.clientX, y: event.clientY, dragging: false };

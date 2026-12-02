@@ -237,7 +237,7 @@ pub struct FakeDialogs {
     pub confirmations: Mutex<Vec<String>>,
     pub yolo: Mutex<bool>,
     pub yolo_asks: AtomicUsize,
-    /// Runs while a dialog is open (for example, to move the focus to Gentle Dot).
+    /// Runs while a dialog is open (for example, to move the focus to Nexo Dot).
     pub during: Mutex<Option<Hook>>,
 }
 

@@ -56,9 +56,9 @@ describe("windowsReleaseConfig", () => {
 describe("windowsInstallerNames", () => {
 	it("names the NSIS and MSI files the way Tauri's bundler does", () => {
 		// Measured on this host: W8's bundles are exactly these two names at 0.1.0.
-		expect(windowsInstallerNames("Gentle Dot", "0.1.0")).toEqual({
-			nsis: "Gentle Dot_0.1.0_x64-setup.exe",
-			msi: "Gentle Dot_0.1.0_x64_en-US.msi",
+		expect(windowsInstallerNames("Nexo Dot", "0.1.0")).toEqual({
+			nsis: "Nexo Dot_0.1.0_x64-setup.exe",
+			msi: "Nexo Dot_0.1.0_x64_en-US.msi",
 		});
 	});
 });

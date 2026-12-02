@@ -294,7 +294,7 @@ async function stageEngram(out, target, requested) {
 }
 
 /**
- * Gentle Dot's own Engram guard.
+ * Nexo Dot's own Engram guard.
  *
  * The providers reach local Engram data only by running `ENGRAM_BIN`, and the guard they get today
  * is a `#!/bin/sh` script from Gentle Shell, which Windows cannot start: the notice said the binary

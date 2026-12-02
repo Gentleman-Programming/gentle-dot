@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Launches an installed Gentle Dot binary under Xvfb on a clean HOME, as a desktop session would,
+// Launches an installed Nexo Dot binary under Xvfb on a clean HOME, as a desktop session would,
 // and waits until the daemon the app spawned reports idle on a free port:
 // `node scripts/package/linux-app-smoke.mjs --binary /usr/bin/gentle-dot [--runtime <dir>] [--timeout <s>]`.
 // Also checks the app channel (S25.1, S25.7): the daemon holds the app's socket on fd 3, the log

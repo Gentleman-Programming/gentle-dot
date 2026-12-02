@@ -58,7 +58,7 @@ pub const UNSUPPORTED: &str = "Voice input is available on macOS, Linux, and Win
 const MICROPHONE_DENIED: &str = if cfg!(windows) {
     "Microphone access is off for desktop apps. In Settings → Privacy & security → Microphone, turn on Microphone access and Let desktop apps access your microphone."
 } else {
-    "Microphone access is off for Gentle Dot. Turn it on in System Settings → Privacy & Security → Microphone."
+    "Microphone access is off for Nexo Dot. Turn it on in System Settings → Privacy & Security → Microphone."
 };
 
 /// The `voice_status` reply: `{available, reason?}`.
@@ -153,7 +153,7 @@ impl fmt::Display for VoiceError {
             VoiceError::NotRecording => f.write_str("Voice input is not recording."),
             VoiceError::Cancelled => f.write_str("Voice input was cancelled."),
             VoiceError::SpeechDenied => f.write_str(
-                "Speech Recognition is off for Gentle Dot. Turn it on in System Settings → Privacy & Security → Speech Recognition.",
+                "Speech Recognition is off for Nexo Dot. Turn it on in System Settings → Privacy & Security → Speech Recognition.",
             ),
             VoiceError::SpeechRestricted => f.write_str("Speech Recognition is restricted on this Mac."),
             VoiceError::MicrophoneDenied => f.write_str(MICROPHONE_DENIED),
@@ -280,7 +280,7 @@ mod tests {
         let expected = if cfg!(windows) {
             "Microphone access is off for desktop apps. In Settings → Privacy & security → Microphone, turn on Microphone access and Let desktop apps access your microphone."
         } else {
-            "Microphone access is off for Gentle Dot. Turn it on in System Settings → Privacy & Security → Microphone."
+            "Microphone access is off for Nexo Dot. Turn it on in System Settings → Privacy & Security → Microphone."
         };
         assert_eq!(VoiceError::MicrophoneDenied.to_string(), expected);
     }

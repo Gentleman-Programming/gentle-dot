@@ -61,7 +61,7 @@ export function lookupUser(spec: string, passwd: string): OsUser {
 		if (name === spec && uid !== undefined && gid !== undefined && /^\d+$/.test(uid) && /^\d+$/.test(gid))
 			return { uid: Number(uid), gid: Number(gid) };
 	}
-	throw new Error(`Server mode: there is no user ${spec} for Gentle Dot to run as.`);
+	throw new Error(`Server mode: there is no user ${spec} for Nexo Dot to run as.`);
 }
 
 /**

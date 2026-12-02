@@ -226,7 +226,7 @@ export function storedSignIn(
 						redirectUrl ??
 						(registered && "redirect_uris" in registered ? registered.redirect_uris[0] : undefined) ??
 						FALLBACK_REDIRECT,
-					clientMetadata: { client_name: "Gentle Dot" },
+					clientMetadata: { client_name: "Nexo Dot" },
 					...(clientId ? { clientId } : {}),
 					...(clientSecret ? { clientSecret } : {}),
 					store,

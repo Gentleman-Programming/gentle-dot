@@ -65,8 +65,8 @@ pub const PANEL_COMMANDS: &[&str] = &[
 ];
 
 /// Why the panel cannot change connectors: the daemon was not started by this app.
-pub const NO_CHANNEL: &str = "Gentle Dot did not start this assistant, so its connectors cannot be changed from here. \
-Quit the assistant that is running and open Gentle Dot again.";
+pub const NO_CHANNEL: &str = "Nexo Dot did not start this assistant, so its connectors cannot be changed from here. \
+Quit the assistant that is running and open Nexo Dot again.";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]

@@ -245,8 +245,8 @@ mod windows_facts {
 }
 
 /// Window titles. Hyprland rules (`scripts/linux/hyprland/`) match them, so keep them stable.
-pub const DOT_TITLE: &str = "Gentle Dot";
-pub const PANEL_TITLE: &str = "Gentle Dot Panel";
+pub const DOT_TITLE: &str = "Nexo Dot";
+pub const PANEL_TITLE: &str = "Nexo Dot Panel";
 
 /// The panel page for a resolved [`WindowEffect`]. Without a backdrop effect, `effects=none` makes
 /// the UI paint an opaque background. Taking the effect rather than the OS is what keeps the URL

@@ -1,4 +1,4 @@
-//! Apps no action may target (S24.4): Gentle Dot itself, System Settings, the login and
+//! Apps no action may target (S24.4): Nexo Dot itself, System Settings, the login and
 //! authorization prompts, Keychain Access, and the known password managers.
 //!
 //! Each platform has its own list. On Windows the bundle id is the executable's file name
@@ -28,7 +28,7 @@ pub const UNIDENTIFIED: &str = "Unidentified app";
 
 /// macOS.
 const MACOS: &[Entry] = &[
-    Entry { label: "Gentle Dot", bundles: &[GENTLE_DOT_BUNDLE], names: &["Gentle Dot"] },
+    Entry { label: "Nexo Dot", bundles: &[GENTLE_DOT_BUNDLE], names: &["Nexo Dot"] },
     Entry {
         label: "System Settings",
         bundles: &["com.apple.systempreferences"],
@@ -68,7 +68,7 @@ const MACOS: &[Entry] = &[
 /// Windows: Settings and Control Panel, Windows Security, the UAC, credential, and sign-in
 /// prompts, Credential Manager, and the known password managers.
 const WINDOWS: &[Entry] = &[
-    Entry { label: "Gentle Dot", bundles: &["gentle-dot"], names: &["Gentle Dot"] },
+    Entry { label: "Nexo Dot", bundles: &["gentle-dot"], names: &["Nexo Dot"] },
     Entry { label: "Settings", bundles: &["systemsettings"], names: &["Settings", "Windows Settings"] },
     Entry { label: "Control Panel", bundles: &["control"], names: &["Control Panel"] },
     Entry {
@@ -115,7 +115,7 @@ fn bundle_matches(bundle: &str, blocked: &str) -> bool {
     bundle == blocked || bundle.strip_prefix(&blocked).is_some_and(|rest| rest.starts_with('.'))
 }
 
-/// Why `app` may not be targeted, or `None` when it may. `own_pid` catches Gentle Dot
+/// Why `app` may not be targeted, or `None` when it may. `own_pid` catches Nexo Dot
 /// when it runs unbundled (a development build has no bundle id).
 pub fn blocked_reason(app: &AppIdentity, own_pid: i32) -> Option<&'static str> {
     blocked_reason_on(PLATFORM, app, own_pid)
@@ -207,7 +207,7 @@ mod tests {
             ("com.dashlane.dashlanephonefinal", "Dashlane"),
             ("com.lastpass.LastPass", "LastPass"),
             ("com.apple.Passwords", "Passwords"),
-            ("dev.gentleman.gentle-dot", "Gentle Dot"),
+            ("dev.gentleman.gentle-dot", "Nexo Dot"),
             ("com.apple.UserNotificationCenter", "UserNotificationCenter"),
             ("com.apple.LocalAuthentication.UIAgent", "LocalAuthentication"),
             ("com.apple.CoreServicesUIAgent", "CoreServicesUIAgent"),
@@ -242,7 +242,7 @@ mod tests {
     #[test]
     fn gentle_dot_is_blocked_by_its_own_pid() {
         let unbundled = AppIdentity { pid: OWN_PID, bundle_id: None, name: "gentle-dot".into() };
-        assert_eq!(mac_reason(&unbundled, OWN_PID), Some("Gentle Dot"));
+        assert_eq!(mac_reason(&unbundled, OWN_PID), Some("Nexo Dot"));
     }
 
     #[test]
@@ -278,7 +278,7 @@ mod tests {
     #[test]
     fn every_listed_windows_executable_is_blocked() {
         let cases = [
-            ("gentle-dot.exe", "Gentle Dot"),
+            ("gentle-dot.exe", "Nexo Dot"),
             ("SystemSettings.exe", "Settings"),
             ("control.exe", "Control Panel"),
             ("SecHealthUI.exe", "Windows Security"),
@@ -309,7 +309,7 @@ mod tests {
     #[test]
     fn gentle_dot_is_blocked_by_its_own_pid_on_windows_too() {
         let own = AppIdentity { pid: OWN_PID, bundle_id: Some("whatever.exe".into()), name: "x".into() };
-        assert_eq!(windows_reason(&own), Some("Gentle Dot"));
+        assert_eq!(windows_reason(&own), Some("Nexo Dot"));
     }
 
     #[test]

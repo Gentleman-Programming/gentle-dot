@@ -74,7 +74,7 @@ pub fn tray_status(state: &str) -> Option<TrayStatus> {
         "error" => ("Error", TrayGlyph::Unavailable),
         _ => return None,
     };
-    Some(TrayStatus { tooltip: format!("Gentle Dot — {label}"), glyph })
+    Some(TrayStatus { tooltip: format!("Nexo Dot — {label}"), glyph })
 }
 
 #[cfg(test)]
@@ -93,7 +93,7 @@ mod tests {
             ("error", "Error"),
         ];
         for (state, label) in cases {
-            assert_eq!(tray_status(state).unwrap().tooltip, format!("Gentle Dot — {label}"), "{state}");
+            assert_eq!(tray_status(state).unwrap().tooltip, format!("Nexo Dot — {label}"), "{state}");
         }
     }
 

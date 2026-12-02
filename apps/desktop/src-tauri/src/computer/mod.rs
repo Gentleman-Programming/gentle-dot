@@ -186,7 +186,7 @@ pub enum InputEvent {
     Text(String),
 }
 
-/// An encoded screenshot of the display under the pointer, Gentle Dot's windows excluded.
+/// An encoded screenshot of the display under the pointer, Nexo Dot's windows excluded.
 #[derive(Debug, Clone)]
 pub struct Capture {
     pub data: Vec<u8>,
@@ -204,7 +204,7 @@ pub struct AppInfo {
 
 /// The permissions in the `computer_permissions` answer (L60), plus `screenshotsSupported`: false before macOS 14,
 /// where ScreenCaptureKit cannot take screenshots, and before Windows 10 version 2004, which
-/// cannot leave Gentle Dot's windows out of them. `screenshotsUnsupported` says why, only when
+/// cannot leave Nexo Dot's windows out of them. `screenshotsUnsupported` says why, only when
 /// they are unsupported.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -289,7 +289,7 @@ impl TypedError {
 
 /// Why keys are not sent to an app that runs as administrator (Windows drops them silently).
 pub fn runs_as_administrator(name: &str) -> String {
-    format!("{name} runs as administrator, so Gentle Dot cannot send it keys.")
+    format!("{name} runs as administrator, so Nexo Dot cannot send it keys.")
 }
 
 /// The approved front app and any distinct process receiving its keys.
@@ -302,7 +302,7 @@ pub struct KeyboardRecipient {
 /// The Mac, as the helper sees it.
 pub trait Desktop: Send + Sync {
     /// Why keyboard input must not go to `app` on this platform (an elevated app on Windows, which
-    /// silently drops input from Gentle Dot), or none.
+    /// silently drops input from Nexo Dot), or none.
     fn keyboard_refusal(&self, _app: &AppIdentity) -> Option<String> {
         None
     }
@@ -333,7 +333,7 @@ pub trait Desktop: Send + Sync {
 
 /// Native dialogs owned by the app, never the webview (S24.3, S24.4).
 pub trait Dialogs: Send + Sync {
-    /// "Allow Gentle Dot to see and control this Mac for 30 minutes?" (Allow / Deny).
+    /// "Allow Nexo Dot to see and control this Mac for 30 minutes?" (Allow / Deny).
     fn ask_grant(&self) -> bool;
     /// A per-action confirmation showing the action and its target.
     fn confirm(&self, message: &str) -> bool;

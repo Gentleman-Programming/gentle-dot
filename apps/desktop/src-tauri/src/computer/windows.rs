@@ -1,6 +1,6 @@
 //! Which window owns a point (S24.4), decided from the on-screen window list, front to back.
 //! The list also holds windows no app owns (the pointer, the menu bar backdrop), which must
-//! never stand in for the app underneath. Neither may Gentle Dot's click-through glow overlay
+//! never stand in for the app underneath. Neither may Nexo Dot's click-through glow overlay
 //! (S28), skipped by its window number alone: the panel and the Dot still own their points.
 
 use super::coords::Point;
@@ -48,7 +48,7 @@ pub fn owner_row_at(rows: &[WindowRow], at: Point, overlay: Option<u32>) -> Opti
 }
 
 /// The app to hit-test again when the system-wide Accessibility hit test answered with
-/// Gentle Dot (`hit_pid == own_pid`) while another app owns the window under the point: the
+/// Nexo Dot (`hit_pid == own_pid`) while another app owns the window under the point: the
 /// test went through the click-through overlay. `None` keeps the system-wide answer.
 pub fn hit_test_app(own_pid: i32, hit_pid: i32, owner_pid: Option<i32>) -> Option<i32> {
     owner_pid.filter(|&owner| hit_pid == own_pid && owner != own_pid)
@@ -67,9 +67,9 @@ mod tests {
     const OWN_PID: i32 = 4242;
     const GLOW_WINDOW: u32 = 9001;
 
-    /// The glow overlay (S28) as a real Mac would list it: Gentle Dot's, over the whole display.
+    /// The glow overlay (S28) as a real Mac would list it: Nexo Dot's, over the whole display.
     fn glow() -> WindowRow {
-        WindowRow { number: GLOW_WINDOW, ..row(OWN_PID, "Gentle Dot", 102, (0.0, 0.0, 1440.0, 900.0)) }
+        WindowRow { number: GLOW_WINDOW, ..row(OWN_PID, "Nexo Dot", 102, (0.0, 0.0, 1440.0, 900.0)) }
     }
 
     /// The pointer window as a real Mac lists it, right under the pointer and first in the list.
@@ -130,8 +130,8 @@ mod tests {
 
     #[test]
     fn the_panel_and_the_dot_under_the_glow_still_resolve_to_gentle_dot() {
-        let panel = WindowRow { number: 9002, ..row(OWN_PID, "Gentle Dot", 3, (400.0, 300.0, 420.0, 640.0)) };
-        let dot = WindowRow { number: 9003, ..row(OWN_PID, "Gentle Dot", 3, (490.0, 390.0, 72.0, 72.0)) };
+        let panel = WindowRow { number: 9002, ..row(OWN_PID, "Nexo Dot", 3, (400.0, 300.0, 420.0, 640.0)) };
+        let dot = WindowRow { number: 9003, ..row(OWN_PID, "Nexo Dot", 3, (490.0, 390.0, 72.0, 72.0)) };
         for rows in [[cursor(), glow(), panel.clone(), safari()], [cursor(), glow(), dot, safari()]] {
             assert_eq!(owner_row_at(&rows, AT, Some(GLOW_WINDOW)).map(|r| r.pid), Some(OWN_PID));
         }
@@ -140,7 +140,7 @@ mod tests {
     #[test]
     fn only_the_overlay_number_is_skipped() {
         // Another window of the same owner and level, or the overlay before its number is known,
-        // still owns the point (and Gentle Dot's windows are refused).
+        // still owns the point (and Nexo Dot's windows are refused).
         let other = WindowRow { number: 9004, ..glow() };
         assert_eq!(owner_row_at(&[other, safari()], AT, Some(GLOW_WINDOW)).map(|r| r.pid), Some(OWN_PID));
         assert_eq!(owner_row_at(&[glow(), safari()], AT, None).map(|r| r.pid), Some(OWN_PID));

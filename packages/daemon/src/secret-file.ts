@@ -19,7 +19,7 @@ export const SECRETS_KEY_VAR = "GENTLE_DOT_SECRETS_KEY";
 /** The file's name in the data folder. */
 export const SECRETS_FILE = "secrets.enc.json";
 
-export const NO_SECRETS_KEY = `Connectors that need a secret are off on this server: set ${SECRETS_KEY_VAR} (32 random bytes in base64, for example from \`openssl rand -base64 32\`) and restart Gentle Dot.`;
+export const NO_SECRETS_KEY = `Connectors that need a secret are off on this server: set ${SECRETS_KEY_VAR} (32 random bytes in base64, for example from \`openssl rand -base64 32\`) and restart Nexo Dot.`;
 export const BAD_SECRETS_KEY = `${SECRETS_KEY_VAR} must be 32 bytes in base64 or hex (for example from \`openssl rand -base64 32\`); connectors that need a secret are off until it is.`;
 const CANNOT_OPEN = `The stored connector secrets cannot be opened with this ${SECRETS_KEY_VAR} (another key, or the file was changed); nothing was read or written.`;
 const DAMAGED = `The stored connector secrets file is damaged; nothing was read or written. Restore it from a backup, or remove ${SECRETS_FILE} and sign in to the connectors again.`;

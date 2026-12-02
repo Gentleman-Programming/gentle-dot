@@ -41,7 +41,7 @@ describe.skipIf(!enabled)("@real-agent gentle-shell", () => {
 		expect(names.some((name) => name.startsWith("gentle:"))).toBe(true);
 	});
 
-	it("answers as Gentle Dot without internal names", { timeout: 300_000 }, async () => {
+	it("answers as Nexo Dot without internal names", { timeout: 300_000 }, async () => {
 		if (!daemon) throw new Error("daemon not started");
 		const ws = new WebSocket(`ws://127.0.0.1:${daemon.port}/ws`);
 		const messages: ServerMessage[] = [];
@@ -57,7 +57,7 @@ describe.skipIf(!enabled)("@real-agent gentle-shell", () => {
 			.filter(Boolean)
 			.at(-1);
 		console.log(`identity answer: ${answer}`);
-		expect(answer).toMatch(/Gentle Dot/);
+		expect(answer).toMatch(/Nexo Dot/);
 		const shown = JSON.stringify(messages);
 		for (const name of HIDDEN_NAMES) expect(shown).not.toMatch(name);
 		ws.close();

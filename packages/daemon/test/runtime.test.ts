@@ -116,8 +116,8 @@ describe("runtimeDir", () => {
 	// entry it collapses to a bare drive (`C:`) and dies with EISDIR, which is what an installed
 	// copy did (W30). Win32 needs the prefix; Node does not.
 	it.runIf(process.platform === "win32")("drops the verbatim prefix Windows canonical paths carry", () => {
-		expect(runtimeDir({ GENTLE_DOT_RUNTIME: "\\\\?\\C:\\Users\\me\\Gentle Dot\\runtime" })).toBe(
-			"C:\\Users\\me\\Gentle Dot\\runtime",
+		expect(runtimeDir({ GENTLE_DOT_RUNTIME: "\\\\?\\C:\\Users\\me\\Nexo Dot\\runtime" })).toBe(
+			"C:\\Users\\me\\Nexo Dot\\runtime",
 		);
 	});
 

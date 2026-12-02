@@ -1,6 +1,6 @@
 //! Spawns the daemon on macOS with its TCC responsibility disclaimed (S24.1).
 //!
-//! A plain spawn makes Gentle Dot.app the "responsible process" of the daemon, so the daemon,
+//! A plain spawn makes Nexo Dot.app the "responsible process" of the daemon, so the daemon,
 //! the engine, and the agent's shell would inherit the app's Accessibility and Screen Recording
 //! grants and could drive the Mac without the helper. With the responsibility disclaimed, the
 //! daemon answers for itself and holds no grant.

@@ -28,7 +28,7 @@ describe("gentle-dot command", () => {
 		});
 		const exited = new Promise((resolve) => child.on("close", resolve));
 		try {
-			await waitFor(() => output.includes("Gentle Dot is running"), 15_000);
+			await waitFor(() => output.includes("Nexo Dot is running"), 15_000);
 		} finally {
 			child.kill("SIGTERM");
 			await exited;
@@ -66,7 +66,7 @@ describe("gentle-dot command", () => {
 			if (code === "still running") child.kill("SIGTERM");
 			expect(code).toBe(1);
 			expect(output).toMatch(/failed to start: Server mode .* root/);
-			expect(output).not.toContain("Gentle Dot is running");
+			expect(output).not.toContain("Nexo Dot is running");
 		},
 	);
 

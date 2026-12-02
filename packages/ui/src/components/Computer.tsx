@@ -37,7 +37,7 @@ const yoloNote = (windows: boolean, panicShortcut: boolean) =>
 const WINDOWS_TOO_OLD_NOTE =
 	"Computer control needs Windows 10 version 2004 (build 19041) or newer for screenshots.";
 const WINDOWS_UNKNOWN_VERSION_NOTE =
-	"Gentle Dot cannot tell which Windows version this is, so computer control is unavailable: screenshots need Windows 10 version 2004 (build 19041) or newer.";
+	"Nexo Dot cannot tell which Windows version this is, so computer control is unavailable: screenshots need Windows 10 version 2004 (build 19041) or newer.";
 const NO_IMAGES_NOTE =
 	"The current model does not accept images, so the assistant cannot see your screen. Choose a model that does in Profiles.";
 

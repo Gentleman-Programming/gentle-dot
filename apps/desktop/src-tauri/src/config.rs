@@ -123,7 +123,7 @@ pub fn parse_config(
 
 /// Nothing names a home folder, so there is nowhere to keep the app's data.
 pub const NO_HOME: &str =
-    "Gentle Dot cannot find your home folder, so there is nowhere to keep its data. Set GENTLE_DOT_DATA_DIR to a folder and start it again.";
+    "Nexo Dot cannot find your home folder, so there is nowhere to keep its data. Set GENTLE_DOT_DATA_DIR to a folder and start it again.";
 
 /// The data dir. `GENTLE_DOT_DATA_DIR` wins and needs no home unless its value names one with
 /// `~`; otherwise the home comes from [`crate::platform::home_dir`], and a home that cannot be
@@ -151,7 +151,7 @@ pub fn load_config() -> Result<DesktopConfig, String> {
 }
 
 pub const INVALID_CONFIG: &str =
-    "config.json is not valid JSON, so Gentle Dot left it as it is. Fix or remove it, then try again.";
+    "config.json is not valid JSON, so Nexo Dot left it as it is. Fix or remove it, then try again.";
 
 /// The text of `config.json` with one key set and every other key kept. A file that is not a JSON
 /// object is refused rather than replaced.
@@ -182,10 +182,10 @@ fn save_key(path: &Path, key: &str, what: &str, value: serde_json::Value) -> Res
     let file = match std::fs::read_to_string(path) {
         Ok(text) => Some(text),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
-        Err(error) => return Err(format!("Gentle Dot cannot read config.json ({error}), so the {what} was not saved.")),
+        Err(error) => return Err(format!("Nexo Dot cannot read config.json ({error}), so the {what} was not saved.")),
     };
     let text = with_key(file.as_deref(), key, value)?;
-    write_private(path, &text).map_err(|error| format!("Gentle Dot cannot save config.json ({error})."))
+    write_private(path, &text).map_err(|error| format!("Nexo Dot cannot save config.json ({error})."))
 }
 
 /// Saves the shortcut in `config.json` (S33.3): read, change one key, then write a private
@@ -482,7 +482,7 @@ mod tests {
         let unreadable = scratch("unreadable").join("config.json");
         std::fs::create_dir_all(&unreadable).unwrap();
         let error = save_shortcut(&unreadable, "F5").unwrap_err();
-        assert!(error.starts_with("Gentle Dot cannot read config.json"), "{error}");
+        assert!(error.starts_with("Nexo Dot cannot read config.json"), "{error}");
         assert!(unreadable.is_dir());
     }
 

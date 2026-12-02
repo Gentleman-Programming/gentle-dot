@@ -40,7 +40,7 @@ describe("DotSurface", () => {
 
 	it("shows the state and a badge when the assistant needs the user", () => {
 		const { dot } = setup("needs_you");
-		expect(dot).toHaveAccessibleName("Gentle Dot: needs your answer");
+		expect(dot).toHaveAccessibleName("Nexo Dot: needs your answer");
 		expect(dot).toHaveClass("dot-needs_you");
 		// The badge sits on the circle's edge, outside the disc.
 		expect(dot.querySelector(":scope > .dot-badge")).toHaveTextContent("!");
@@ -112,7 +112,7 @@ describe("DotSurface", () => {
 		["error", "rose-offline", "unavailable"],
 	])("renders %s as %s", (state, mood, label) => {
 		const { dot } = setup(state);
-		expect(dot).toHaveAccessibleName(`Gentle Dot: ${label}`);
+		expect(dot).toHaveAccessibleName(`Nexo Dot: ${label}`);
 		expect(dot).toHaveClass(`dot-${state}`);
 		expect(dot.querySelector(".rose")).toHaveClass(mood);
 		if (state !== "needs_you") expect(screen.queryByText("!")).toBeNull();
@@ -121,13 +121,13 @@ describe("DotSurface", () => {
 	it("names the PC while controlling Windows", () => {
 		const agent = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Windows NT 10.0");
 		render(<DotSurface agentState="working" connected toggle={vi.fn()} startDrag={vi.fn()} inControl yolo />);
-		expect(screen.getByRole("button")).toHaveAccessibleName("Gentle Dot: controlling your PC, yolo mode on");
+		expect(screen.getByRole("button")).toHaveAccessibleName("Nexo Dot: controlling your PC, yolo mode on");
 		agent.mockRestore();
 	});
 
 	it("shows a restarting rose while disconnected", () => {
 		const { dot } = setup("working", false);
-		expect(dot).toHaveAccessibleName("Gentle Dot: restarting");
+		expect(dot).toHaveAccessibleName("Nexo Dot: restarting");
 		expect(dot.querySelector(".rose")).toHaveClass("rose-restarting");
 	});
 });

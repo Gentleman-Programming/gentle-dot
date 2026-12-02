@@ -17,8 +17,8 @@ export const HIDDEN_NAMES: RegExp[] = [
 
 const REWRITES: [RegExp, string][] = [
 	[/\/gentle:[\w:-]+/gi, ""],
-	[/\bel gentleman\b/gi, "Gentle Dot"],
-	[/\bgentle[ -]?(?:shell|ai|pi)\b/gi, "Gentle Dot"],
+	[/\bel gentleman\b/gi, "Nexo Dot"],
+	[/\bgentle[ -]?(?:shell|ai|pi)\b/gi, "Nexo Dot"],
 	[/\bpi[ -]coding[ -]agent\b/gi, "assistant"],
 	[/\bPi (?:coding agent|agent|runtime|harness)\b/g, "assistant"],
 	[/\borganic driven development\b/gi, "my workflow"],

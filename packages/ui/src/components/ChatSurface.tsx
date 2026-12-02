@@ -67,7 +67,7 @@ type SwitchMessage = Extract<ClientMessage, { type: "new_conversation" | "open_c
 
 function statusText(state: DotState): string | undefined {
 	if (state.connection === "unauthorized") {
-		return "This access key is not valid anymore. Open the page again from the Gentle Dot menu (Open in browser).";
+		return "This access key is not valid anymore. Open the page again from the Nexo Dot menu (Open in browser).";
 	}
 	if (state.connection === "closed") return "Reconnecting to the assistant…";
 	if (state.connection === "connecting") return "Connecting…";
@@ -197,7 +197,7 @@ export function ChatSurface({
 				) : (
 					<h1 className="assistant-name">
 						<RoseGlyph />
-						<span className="gradient-text">Gentle Dot</span>
+						<span className="gradient-text">Nexo Dot</span>
 					</h1>
 				)}
 				<button type="button" className="icon" aria-label="Accounts" title="Accounts" onClick={openAccounts}>

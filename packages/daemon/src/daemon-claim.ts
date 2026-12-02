@@ -153,6 +153,6 @@ export function daemonClaimMessage(
 ): string {
 	const file = join(outcome.dir, DAEMON_CLAIM_FILE);
 	if (outcome.status === "already-running")
-		return `another Gentle Dot assistant is already running on this data folder (pid ${outcome.pid} holds ${file}); stop it, or give this one a folder of its own with GENTLE_DOT_DATA_DIR`;
-	return `the claim file ${file} is not a record this assistant wrote and cannot be read as a pid; refusing to start. Delete that file if no Gentle Dot assistant is running`;
+		return `another Nexo Dot assistant is already running on this data folder (pid ${outcome.pid} holds ${file}); stop it, or give this one a folder of its own with GENTLE_DOT_DATA_DIR`;
+	return `the claim file ${file} is not a record this assistant wrote and cannot be read as a pid; refusing to start. Delete that file if no Nexo Dot assistant is running`;
 }

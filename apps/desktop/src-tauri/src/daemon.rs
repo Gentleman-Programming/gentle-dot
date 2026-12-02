@@ -46,10 +46,10 @@ const PORT_RELEASE: Duration = Duration::from_secs(5);
 /// Why the app neither starts nor uses the assistant: one it did not launch holds the port.
 pub fn foreign_daemon_message(port: u16) -> String {
     format!(
-        "Another Gentle Dot assistant is already running on port {port}, and this app did not start it \
-(for example `pnpm dev`, or one left running by an older version of the app). Gentle Dot only uses an \
+        "Another Nexo Dot assistant is already running on port {port}, and this app did not start it \
+(for example `pnpm dev`, or one left running by an older version of the app). Nexo Dot only uses an \
 assistant it started itself, so connectors stay safe. Stop the other one (press Ctrl+C where `pnpm dev` \
-runs, or quit the process listening on port {port}), then choose \"Restart assistant\" in the Gentle Dot menu."
+runs, or quit the process listening on port {port}), then choose \"Restart assistant\" in the Nexo Dot menu."
     )
 }
 
@@ -682,7 +682,7 @@ impl Daemon {
             }
             StartPlan::ReplaceOrphan => {
                 if let Some(orphan) = orphan {
-                    eprintln!("gentle-dot: stopping the assistant an earlier Gentle Dot left running (pid {})", orphan.pid);
+                    eprintln!("gentle-dot: stopping the assistant an earlier Nexo Dot left running (pid {})", orphan.pid);
                     stop_orphan(orphan, ORPHAN_GRACE);
                     forget_launch(&self.data_dir, orphan.pid);
                 }
@@ -1556,8 +1556,8 @@ mod tests {
 
     #[test]
     fn runtime_dir_is_the_runtime_resource_unless_overridden() {
-        let resources = Some(PathBuf::from("/Applications/Gentle Dot.app/Contents/Resources"));
-        let bundled = Some(PathBuf::from("/Applications/Gentle Dot.app/Contents/Resources/runtime"));
+        let resources = Some(PathBuf::from("/Applications/Nexo Dot.app/Contents/Resources"));
+        let bundled = Some(PathBuf::from("/Applications/Nexo Dot.app/Contents/Resources/runtime"));
         assert_eq!(runtime_dir(env_of(&[]), resources.clone()), bundled);
         assert_eq!(runtime_dir(env_of(&[("GENTLE_DOT_RUNTIME_DIR", "")]), resources.clone()), bundled);
         assert_eq!(

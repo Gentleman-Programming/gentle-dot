@@ -84,7 +84,7 @@ pub fn validate_packaged_runtime(
         return Ok(());
     }
     let fail = |detail: String| format!(
-        "The installed Windows runtime is missing or incomplete ({detail}). Reinstall Gentle Dot, \
+        "The installed Windows runtime is missing or incomplete ({detail}). Reinstall Nexo Dot, \
          or explicitly select a complete runtime with GENTLE_DOT_RUNTIME_DIR. \
          To use an external daemon, set both GENTLE_DOT_NODE and GENTLE_DOT_DAEMON_SCRIPT; \
          this package will not silently use build-machine checkout paths."

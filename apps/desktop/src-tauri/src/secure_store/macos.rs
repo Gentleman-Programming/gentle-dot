@@ -9,7 +9,7 @@
 //! (S24.4). Attributes (service, account) are readable without a prompt, so ids are not secrets.
 //!
 //! How the access list follows the signature (S29.2):
-//! - Stable self-signed identity ("Gentle Dot Local Signing", L85): the designated requirement
+//! - Stable self-signed identity ("Nexo Dot Local Signing", L85): the designated requirement
 //!   is `identifier "dev.gentleman.gentle-dot" and certificate leaf = H"…"`, the same for every
 //!   build signed with that certificate, so a new build reads the items without a prompt.
 //! - Ad-hoc builds (`tauri dev`, unsigned debug builds, `cargo test` binaries): the designated
@@ -97,7 +97,7 @@ impl SecretStore for Keychain {
         options
             .set_service(&self.service)
             .set_account_name(id)
-            .set_label(format!("Gentle Dot connector: {id}"))
+            .set_label(format!("Nexo Dot connector: {id}"))
             .set_location(Location::DefaultFileKeychain);
         options.add().map_err(|error| match error.code() {
             DUPLICATE => StoreError::Failed("another item with this id appeared while storing it".into()),

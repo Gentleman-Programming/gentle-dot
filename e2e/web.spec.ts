@@ -135,7 +135,7 @@ test("closes open options when the user starts typing, with titled header icons"
 
 test("keeps one continuous chat: the header shows the assistant, with no conversations", async ({ page }) => {
 	await open(page);
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gentle Dot");
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nexo Dot");
 	await expect(page.getByRole("button", { name: "New conversation" })).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Conversations" })).toHaveCount(0);
 });
@@ -225,7 +225,7 @@ test("the browser lists connectors but leaves every change to the desktop app", 
 	for (const name of ["Notion", "Linear", "Atlassian"]) {
 		await expect(screen.getByRole("listitem", { name })).toBeVisible();
 	}
-	await expect(screen).toContainText("Open the Gentle Dot app to change connectors.");
+	await expect(screen).toContainText("Open the Nexo Dot app to change connectors.");
 	const notion = screen.getByRole("listitem", { name: "Notion" });
 	await expect(notion.getByRole("button", { name: "Connect Notion" })).toBeDisabled();
 	await expect(screen.getByRole("button", { name: "Connect Slack" })).toBeDisabled();

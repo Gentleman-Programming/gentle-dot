@@ -5,7 +5,7 @@
 # Usage: scripts/package/create-signing-identity.sh ["Common Name"]
 set -eu
 
-NAME="${1:-Gentle Dot Local Signing}"
+NAME="${1:-Nexo Dot Local Signing}"
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 
 if security find-certificate -c "$NAME" "$KEYCHAIN" >/dev/null 2>&1; then

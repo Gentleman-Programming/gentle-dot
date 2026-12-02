@@ -1,7 +1,7 @@
 // Subagents behind the proxy (S25.4, T23f): the assistant's engine runs with subagents on, and its
 // subagent child engines load the approval guard through a small file in the engine's own
 // extensions folder, which they discover on their own. That file does nothing in the main engine
-// (it loads the guard with `-e`) or in any engine Gentle Dot did not start, and the daemon writes it
+// (it loads the guard with `-e`) or in any engine Nexo Dot did not start, and the daemon writes it
 // at every engine start and puts it back when it changes. The proxy and the native approvals stay
 // the boundary; the guard in children is defense in depth.
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -93,7 +93,7 @@ describe("subagents in the assistant's engine (S25.4)", () => {
 		expect(policy.protectedPaths).toContain(APPROVAL_GUARD);
 	});
 
-	it("is inert in the main engine and in engines Gentle Dot did not start; a child of the assistant's engine gets the guard", async () => {
+	it("is inert in the main engine and in engines Nexo Dot did not start; a child of the assistant's engine gets the guard", async () => {
 		const { env, shim } = await start();
 		const policy = env()[POLICY_ENV] ?? "";
 		// The main engine already loads the guard with -e: no second copy.

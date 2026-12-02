@@ -1,4 +1,4 @@
-//! Gentle Dot's Engram guard.
+//! Nexo Dot's Engram guard.
 //!
 //! The providers reach local Engram data only by running `ENGRAM_BIN`, so a program that refuses
 //! to run is what stops them before any store is opened, created or migrated. The POSIX guard ships
@@ -13,7 +13,7 @@
 use std::io::Write;
 
 /// Printed when the caller does not supply `ENGRAM_STARTUP_NOTICE`.
-const DEFAULT_NOTICE: &str = "Engram memory disabled: Gentle Dot could not start the Engram binary the environment names, so it will not open, create or migrate Engram data. Point ENGRAM_BIN at a working Engram (or unset it) and restart the app. No store was touched.";
+const DEFAULT_NOTICE: &str = "Engram memory disabled: Nexo Dot could not start the Engram binary the environment names, so it will not open, create or migrate Engram data. Point ENGRAM_BIN at a working Engram (or unset it) and restart the app. No store was touched.";
 
 /// `EX_CONFIG` from `sysexits.h`, the code the POSIX guard uses, so both refuse the same way.
 const EX_CONFIG: i32 = 78;

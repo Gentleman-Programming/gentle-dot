@@ -185,7 +185,7 @@ mod macos {
         let [refuse, allow] = choice.alert_buttons();
         alert.addButtonWithTitle(&NSString::from_str(refuse)).setKeyEquivalent(&NSString::from_str("\r"));
         alert.addButtonWithTitle(&NSString::from_str(allow)).setKeyEquivalent(&NSString::from_str(""));
-        // Gentle Dot is an accessory app; without this the alert can open behind the front app.
+        // Nexo Dot is an accessory app; without this the alert can open behind the front app.
         #[allow(deprecated)]
         NSApplication::sharedApplication(mtm).activateIgnoringOtherApps(true);
         alert.runModal()
@@ -248,7 +248,7 @@ mod windows {
             unsafe {
                 SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
                 SetForegroundWindow(hwnd);
-                // Like Gentle Dot's other windows, kept out of computer-control screenshots.
+                // Like Nexo Dot's other windows, kept out of computer-control screenshots.
                 if SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE) == 0 {
                     eprintln!("gentle-dot: a dialog may show in computer-control screenshots");
                     // From now until it is destroyed (before it is displayed and after it is gone),

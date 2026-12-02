@@ -49,9 +49,9 @@ remove() {
 	fi
 }
 
-echo "==> Gentle Dot uninstall"
+echo "==> Nexo Dot uninstall"
 if pgrep -x gentle-dot >/dev/null 2>&1; then
-	echo "    Gentle Dot is running. Choose Quit in its tray menu first, then run this again."
+	echo "    Nexo Dot is running. Choose Quit in its tray menu first, then run this again."
 	exit 1
 fi
 
@@ -63,7 +63,7 @@ else
 	echo "    not found: $HOME/.local/bin/gentle-dot (or not a link; left alone)"
 fi
 remove "$DATA_HOME/applications/gentle-dot.desktop"
-remove "$CONFIG_HOME/autostart/Gentle Dot.desktop"
+remove "$CONFIG_HOME/autostart/Nexo Dot.desktop"
 
 echo "==> Private Node.js"
 remove "$DATA_HOME/gentle-dot"
