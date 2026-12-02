@@ -18,9 +18,7 @@ describe("parseMacArgs", () => {
 			finderLayout: false,
 			identity: AD_HOC,
 		});
-		expect(parseMacArgs([], { GENTLE_DOT_SIGN_IDENTITY: "Nexo Dot Local" }).identity).toBe(
-			"Nexo Dot Local",
-		);
+		expect(parseMacArgs([], { GENTLE_DOT_SIGN_IDENTITY: "Nexo Dot Local" }).identity).toBe("Nexo Dot Local");
 		expect(parseMacArgs([], { GENTLE_DOT_SIGN_IDENTITY: "" }).identity).toBe(AD_HOC);
 		expect(
 			parseMacArgs(["--", "--sign", "Nexo Dot Local"], { GENTLE_DOT_SIGN_IDENTITY: "Other" }).identity,

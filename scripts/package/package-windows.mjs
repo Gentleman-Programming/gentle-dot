@@ -73,7 +73,7 @@ function buildInstallers(runtime) {
 	// pnpm through its JavaScript entry: a bare "pnpm" spawn misses the .cmd shim on Windows.
 	const tauriBuild = pnpmInvocation([
 		"--filter",
-		"@gentle-dot/desktop",
+		"@nexo-dot/desktop",
 		"exec",
 		"tauri",
 		"build",

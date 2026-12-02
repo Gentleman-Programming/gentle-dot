@@ -15,7 +15,7 @@ import { type AddressInfo, createServer as createNetServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { StreamableHttpTransport, type Tool } from "@earendil-works/pi-mcp";
-import type { ServerMessage } from "@gentle-dot/protocol";
+import type { ServerMessage } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { bundledGentleShell } from "../src/config.ts";

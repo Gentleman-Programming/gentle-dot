@@ -8,7 +8,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { McpClient, type McpError, StreamableHttpTransport, type Tool } from "@earendil-works/pi-mcp";
-import { APP_REQUIRED, type ServerMessage } from "@gentle-dot/protocol";
+import { APP_REQUIRED, type ServerMessage } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { type DaemonOptions, type DotDaemon, startDaemon } from "../src/daemon.ts";

@@ -7,7 +7,7 @@ import {
 	type ConnectorInfo,
 	type ServerMessage,
 	type ServerPayload,
-} from "@gentle-dot/protocol";
+} from "@nexo-dot/protocol";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useReducer } from "react";

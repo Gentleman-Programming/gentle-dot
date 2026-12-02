@@ -1,4 +1,4 @@
-import type { ConnectorInfo } from "@gentle-dot/protocol";
+import type { ConnectorInfo } from "@nexo-dot/protocol";
 import { useCallback, useEffect, useState } from "react";
 import {
 	type ComputerPermission,

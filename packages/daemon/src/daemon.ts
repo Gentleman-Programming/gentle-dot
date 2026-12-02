@@ -11,7 +11,7 @@ import {
 	CloseCode,
 	PROTOCOL_VERSION,
 	parseClientMessage,
-} from "@gentle-dot/protocol";
+} from "@nexo-dot/protocol";
 import { type WebSocket, WebSocketServer } from "ws";
 import { AppChannel } from "./app-channel.ts";
 import { AuthManager, type AuthRuntime, createModelAuthRuntime, resolveAgentHome } from "./auth.ts";

@@ -132,11 +132,11 @@ export function SpeakerOffIcon() {
 	);
 }
 
-/** The rose (the app's favicon drawing): who the user is talking to. */
-export function RoseGlyph() {
+/** The Nexo Dot glyph (the app's favicon drawing, docs/brand/nexo-dot-glyph.svg): who the user is talking to. */
+export function DotGlyph() {
 	return (
 		<svg
-			className="rose-glyph"
+			className="dot-glyph"
 			width="18"
 			height="18"
 			viewBox="0 0 18 18"
@@ -148,13 +148,9 @@ export function RoseGlyph() {
 			aria-hidden="true"
 			focusable="false"
 		>
-			<path d="M6.6 11.1C4.2 10.3 3 8.3 3.1 5.3L5.4 6.5" />
-			<path d="M11.4 11.1C13.8 10.3 15 8.3 14.9 5.3L12.6 6.5" />
-			<path d="M5.4 6.5C5.5 3.9 7.1 2.5 9 2.5S12.5 3.9 12.6 6.5" />
-			<path d="M5.4 6.5C5.8 9.6 7.2 11.2 9 11.6C10.8 11.2 12.2 9.6 12.6 6.5" />
-			<path d="M9.05 8.7C7.7 8.7 7.2 7.3 7.9 6.5C8.6 5.8 9.9 6 10.1 6.95C10.25 7.6 9.7 8 9.15 7.8" />
-			<path d="M9 11.6C9 13.6 8.6 15.1 7.5 16.6" />
-			<path d="M8.85 13.7C10.1 12.6 12.2 12.6 13.1 13.5C12 14.6 10.2 14.7 8.85 13.7Z" />
+			<path d="M3 3.5L15 3.5Q16.5 3.5 16.5 5L16.5 13Q16.5 14.5 15 14.5L3 14.5Q1.5 14.5 1.5 13L1.5 5Q1.5 3.5 3 3.5" />
+			<path d="M5 7.5L8 9.5L5 11.5" />
+			<path d="M9.5 11.5L13 11.5" />
 		</svg>
 	);
 }
@@ -167,7 +163,7 @@ export function MinusIcon() {
 	);
 }
 
-/** An eye: show the floating rose again. */
+/** An eye: show the floating glyph again. */
 export function EyeIcon() {
 	return (
 		<Icon>
@@ -177,7 +173,7 @@ export function EyeIcon() {
 	);
 }
 
-/** A crossed-out eye: hide the floating rose. */
+/** A crossed-out eye: hide the floating glyph. */
 export function EyeOffIcon() {
 	return (
 		<Icon>

@@ -1,12 +1,12 @@
 [package]
-name = "gentle-dot"
+name = "nexo-dot"
 version = "0.1.0"
 description = "Nexo Dot desktop shell"
 edition = "2021"
 publish = false
 
 [lib]
-name = "gentle_dot_lib"
+name = "nexo_dot_lib"
 crate-type = ["rlib"]
 
 [build-dependencies]

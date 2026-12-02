@@ -34,7 +34,7 @@ pub use linux::SecretServiceStore;
 pub use macos::Keychain;
 
 /// The keychain service (macOS) or `service` attribute (Linux) of every connector secret.
-pub const SERVICE: &str = "dev.gentleman.gentle-dot.connectors";
+pub const SERVICE: &str = "dev.jenpay.nexo-dot.connectors";
 /// The longest secret id, in bytes.
 pub const MAX_ID_LEN: usize = 200;
 

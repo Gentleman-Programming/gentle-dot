@@ -16,9 +16,9 @@ pub struct DotPosition {
 struct DesktopState {
     /// Older builds saved `dot` in physical pixels; that key is ignored.
     dot_points: Option<DotPosition>,
-    /// Missing in files written before the rose could be hidden.
+    /// Missing in files written before the glyph could be hidden.
     #[serde(default)]
-    rose_hidden: bool,
+    glyph_hidden: bool,
 }
 
 fn read(path: &Path) -> Option<DesktopState> {
@@ -44,14 +44,14 @@ pub fn save(path: &Path, position: DotPosition) -> io::Result<()> {
     write(path, &DesktopState { dot_points: Some(position), ..state })
 }
 
-/// Whether the user hid the rose; false when the file is missing or unreadable.
-pub fn load_rose_hidden(path: &Path) -> bool {
-    read(path).is_some_and(|state| state.rose_hidden)
+/// Whether the user hid the glyph; false when the file is missing or unreadable.
+pub fn load_glyph_hidden(path: &Path) -> bool {
+    read(path).is_some_and(|state| state.glyph_hidden)
 }
 
-pub fn save_rose_hidden(path: &Path, hidden: bool) -> io::Result<()> {
+pub fn save_glyph_hidden(path: &Path, hidden: bool) -> io::Result<()> {
     let state = read(path).unwrap_or_default();
-    write(path, &DesktopState { rose_hidden: hidden, ..state })
+    write(path, &DesktopState { glyph_hidden: hidden, ..state })
 }
 
 #[cfg(test)]
@@ -86,32 +86,32 @@ mod tests {
     }
 
     #[test]
-    fn the_rose_is_shown_unless_the_file_says_hidden() {
-        let dir = scratch("rose-default");
-        assert!(!load_rose_hidden(&dir.join("absent.json")));
-        // Files written before the rose could be hidden still load, position included.
+    fn the_glyph_is_shown_unless_the_file_says_hidden() {
+        let dir = scratch("glyph-default");
+        assert!(!load_glyph_hidden(&dir.join("absent.json")));
+        // Files written before the glyph could be hidden still load, position included.
         let old = dir.join("old.json");
         fs::write(&old, r#"{ "dot_points": { "x": 12, "y": 400 } }"#).unwrap();
-        assert!(!load_rose_hidden(&old));
+        assert!(!load_glyph_hidden(&old));
         assert_eq!(load(&old), Some(DotPosition { x: 12, y: 400 }));
         let corrupt = dir.join("corrupt.json");
         fs::write(&corrupt, "{ nope").unwrap();
-        assert!(!load_rose_hidden(&corrupt));
+        assert!(!load_glyph_hidden(&corrupt));
     }
 
     #[test]
-    fn hiding_the_rose_is_remembered_and_keeps_the_position() {
-        let file = scratch("rose-hidden").join("desktop.json");
+    fn hiding_the_glyph_is_remembered_and_keeps_the_position() {
+        let file = scratch("glyph-hidden").join("desktop.json");
         fs::write(&file, "{}").unwrap();
         save(&file, DotPosition { x: 1852, y: 12 }).unwrap();
-        save_rose_hidden(&file, true).unwrap();
-        assert!(load_rose_hidden(&file));
+        save_glyph_hidden(&file, true).unwrap();
+        assert!(load_glyph_hidden(&file));
         assert_eq!(load(&file), Some(DotPosition { x: 1852, y: 12 }));
         // Moving the Dot later keeps the choice, and showing it again is remembered too.
         save(&file, DotPosition { x: 12, y: 300 }).unwrap();
-        assert!(load_rose_hidden(&file));
-        save_rose_hidden(&file, false).unwrap();
-        assert!(!load_rose_hidden(&file));
+        assert!(load_glyph_hidden(&file));
+        save_glyph_hidden(&file, false).unwrap();
+        assert!(!load_glyph_hidden(&file));
         assert_eq!(load(&file), Some(DotPosition { x: 12, y: 300 }));
     }
 

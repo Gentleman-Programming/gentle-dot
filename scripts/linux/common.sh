@@ -184,7 +184,7 @@ build_app() {
 	pnpm build
 	step "Building the desktop app (a few minutes the first time)"
 	# build.rs records the node path and PATH seen here; the app starts the assistant with them.
-	pnpm --filter @gentle-dot/desktop tauri build --no-bundle
+	pnpm --filter @nexo-dot/desktop tauri build --no-bundle
 	[ -x "$APP_BINARY" ] || fail "the build finished but $APP_BINARY is missing"
 	info "Built $APP_BINARY"
 }

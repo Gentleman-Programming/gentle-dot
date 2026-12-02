@@ -13,7 +13,7 @@
  * The desktop keeps ModelRuntime in the daemon (`createModelAuthRuntime`), as before.
  */
 import { type ChildProcess, spawn } from "node:child_process";
-import type { AuthMethod } from "@gentle-dot/protocol";
+import type { AuthMethod } from "@nexo-dot/protocol";
 import { type AuthInteraction, type AuthRuntime, createModelAuthRuntime } from "./auth.ts";
 import type { OsUser } from "./vps.ts";
 

@@ -16,7 +16,7 @@
 	--green: #b4e7c7;
 	--red: #ff718f;
 	--yellow: #e0c27a;
-	/* The rose Dot's badge (S9) keeps its own amber. */
+	/* The glyph Dot's badge (S9) keeps its own amber. */
 	--amber: #f5a524;
 	--radius-sm: 8px;
 	--radius-md: 12px;
@@ -196,7 +196,7 @@ textarea:focus {
 	background: var(--surface);
 }
 
-/* ---------- Dot: the rose in a black circle (docs/brand/rose-design.html) ---------- */
+/* ---------- Dot: the glyph in a black circle (docs/brand/glyph-design.html) ---------- */
 
 /* The window is this square (DOT_SIZE in shell.rs); outside the disc it stays transparent. */
 .dot {
@@ -225,7 +225,7 @@ textarea:focus {
 
 /* The black disc, as on the app icon: a near-black radial fill with a faint pink rim.
    The 3 px inset leaves room for its outer shadow inside the window. The rim carries a
-   subtle state cue; the glow and the traveling light stay on the rose's strokes. */
+   subtle state cue; the glow and the traveling light stay on the glyph's strokes. */
 .dot-disc {
 	--rim: rgba(255, 45, 122, 0.22);
 	--rim-glow: rgba(255, 45, 122, 0);
@@ -277,14 +277,14 @@ textarea:focus {
 	--rim-glow: rgba(224, 194, 122, 0.45);
 }
 
-.rose {
+.glyph {
 	position: relative;
 	display: block;
 	width: 100%;
 	height: 100%;
 }
 
-.rose svg {
+.glyph svg {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -292,149 +292,149 @@ textarea:focus {
 	overflow: visible;
 }
 
-.rose path {
+.glyph path {
 	fill: none;
 	stroke-linecap: round;
 	stroke-linejoin: round;
 	vector-effect: non-scaling-stroke;
 }
 
-.rose-base {
+.glyph-base {
 	opacity: 0.8;
 	filter: drop-shadow(0 0 1px var(--neon)) drop-shadow(0 0 4px var(--neon-soft));
 }
 
-.rose-base path {
+.glyph-base path {
 	stroke: var(--neon);
 	stroke-width: 1.1;
 }
 
 /* The light layer: one dash per stroke that travels from start to end. */
-.rose-light {
+.glyph-light {
 	opacity: 0;
 	filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px var(--neon));
 }
 
-.rose-light path {
+.glyph-light path {
 	stroke: var(--core);
 	stroke-width: 1.6;
 	stroke-dasharray: 0 1;
 }
 
-.rose-sparkles {
+.glyph-sparkles {
 	filter: drop-shadow(0 0 2px var(--neon));
 }
 
-.rose-sparkles circle {
+.glyph-sparkles circle {
 	fill: var(--core);
 	opacity: 0.8;
 }
 
-.rose-idle .rose-base {
-	animation: rose-breathe 3.6s ease-in-out infinite;
+.glyph-idle .glyph-base {
+	animation: glyph-breathe 3.6s ease-in-out infinite;
 }
 
-.rose-idle .rose-sparkles circle {
-	animation: rose-twinkle 2.8s ease-in-out infinite;
+.glyph-idle .glyph-sparkles circle {
+	animation: glyph-twinkle 2.8s ease-in-out infinite;
 	animation-delay: calc(var(--i) * -0.37s);
 }
 
-.rose-thinking .rose-base {
+.glyph-thinking .glyph-base {
 	opacity: 0.65;
 }
 
-.rose-thinking .rose-light {
+.glyph-thinking .glyph-light {
 	opacity: 1;
 }
 
-.rose-thinking .rose-light path {
+.glyph-thinking .glyph-light path {
 	stroke-dasharray: 0.16 1.2;
-	animation: rose-run calc(var(--d) * 1.6) linear infinite;
+	animation: glyph-run calc(var(--d) * 1.6) linear infinite;
 	animation-delay: calc(var(--i) * -0.53s);
 }
 
-.rose-thinking .rose-sparkles {
+.glyph-thinking .glyph-sparkles {
 	opacity: 0.35;
 }
 
-.rose-working .rose-base {
+.glyph-working .glyph-base {
 	opacity: 0.9;
 }
 
-.rose-working .rose-light {
+.glyph-working .glyph-light {
 	opacity: 1;
 }
 
-.rose-working .rose-light path {
+.glyph-working .glyph-light path {
 	stroke-dasharray: 0.22 0.5;
-	animation: rose-run calc(var(--d) * 0.55) linear infinite;
+	animation: glyph-run calc(var(--d) * 0.55) linear infinite;
 	animation-delay: calc(var(--i) * -0.29s);
 }
 
-.rose-working .rose-sparkles circle {
-	animation: rose-twinkle 0.9s ease-in-out infinite;
+.glyph-working .glyph-sparkles circle {
+	animation: glyph-twinkle 0.9s ease-in-out infinite;
 	animation-delay: calc(var(--i) * -0.13s);
 }
 
-.rose-needs .rose-base {
+.glyph-needs .glyph-base {
 	opacity: 1;
-	animation: rose-call 1.4s ease-in-out infinite;
+	animation: glyph-call 1.4s ease-in-out infinite;
 }
 
-.rose-needs .rose-sparkles circle {
-	animation: rose-twinkle 1.4s ease-in-out infinite;
+.glyph-needs .glyph-sparkles circle {
+	animation: glyph-twinkle 1.4s ease-in-out infinite;
 }
 
-.rose-restarting {
+.glyph-restarting {
 	filter: grayscale(1) brightness(0.8);
 }
 
-.rose-restarting .rose-base {
+.glyph-restarting .glyph-base {
 	opacity: 0.4;
 }
 
-.rose-restarting .rose-light {
+.glyph-restarting .glyph-light {
 	opacity: 0.8;
 }
 
-.rose-restarting .rose-light path {
+.glyph-restarting .glyph-light path {
 	stroke-dasharray: 0.1 2;
-	animation: rose-run calc(var(--d) * 2.4) linear infinite;
+	animation: glyph-run calc(var(--d) * 2.4) linear infinite;
 	animation-delay: calc(var(--i) * -0.71s);
 }
 
-.rose-restarting .rose-sparkles,
-.rose-offline .rose-sparkles {
+.glyph-restarting .glyph-sparkles,
+.glyph-offline .glyph-sparkles {
 	display: none;
 }
 
-.rose-offline {
+.glyph-offline {
 	filter: grayscale(0.85) brightness(0.6);
 }
 
-.rose-offline .rose-base {
+.glyph-offline .glyph-base {
 	opacity: 0.55;
 	filter: none;
 }
 
-/* In control: the whole rose lit and calling, with a steady, quick light along every stroke. */
-.rose-control .rose-base {
+/* In control: the whole glyph lit and calling, with a steady, quick light along every stroke. */
+.glyph-control .glyph-base {
 	opacity: 1;
-	animation: rose-call 2s ease-in-out infinite;
+	animation: glyph-call 2s ease-in-out infinite;
 }
 
-.rose-control .rose-light {
+.glyph-control .glyph-light {
 	opacity: 1;
 }
 
-.rose-control .rose-light path {
+.glyph-control .glyph-light path {
 	stroke-dasharray: 0.3 0.4;
-	animation: rose-run calc(var(--d) * 0.8) linear infinite;
+	animation: glyph-run calc(var(--d) * 0.8) linear infinite;
 	animation-delay: calc(var(--i) * -0.2s);
 }
 
-.rose-control .rose-sparkles circle {
-	animation: rose-twinkle 1.2s ease-in-out infinite;
+.glyph-control .glyph-sparkles circle {
+	animation: glyph-twinkle 1.2s ease-in-out infinite;
 	animation-delay: calc(var(--i) * -0.17s);
 }
 
@@ -460,18 +460,18 @@ textarea:focus {
 /* Reduce motion: no traveling light (frozen dashes would look broken); the glow stays, stronger when busy.
    Glow radii stay small so the glow stays inside the disc. */
 @media (prefers-reduced-motion: reduce) {
-	.rose-light {
+	.glyph-light {
 		display: none;
 	}
 
-	.rose-working .rose-base,
-	.rose-needs .rose-base,
-	.rose-control .rose-base {
+	.glyph-working .glyph-base,
+	.glyph-needs .glyph-base,
+	.glyph-control .glyph-base {
 		filter: drop-shadow(0 0 1.5px var(--neon)) drop-shadow(0 0 4px var(--neon));
 	}
 }
 
-@keyframes rose-run {
+@keyframes glyph-run {
 	from {
 		stroke-dashoffset: 1.2;
 	}
@@ -480,7 +480,7 @@ textarea:focus {
 	}
 }
 
-@keyframes rose-breathe {
+@keyframes glyph-breathe {
 	0%,
 	100% {
 		filter: drop-shadow(0 0 1px var(--neon)) drop-shadow(0 0 2px var(--neon-soft));
@@ -490,7 +490,7 @@ textarea:focus {
 	}
 }
 
-@keyframes rose-call {
+@keyframes glyph-call {
 	0%,
 	100% {
 		filter: drop-shadow(0 0 1px var(--neon)) drop-shadow(0 0 4px var(--neon-soft));
@@ -500,7 +500,7 @@ textarea:focus {
 	}
 }
 
-@keyframes rose-twinkle {
+@keyframes glyph-twinkle {
 	50% {
 		opacity: 0.15;
 	}
@@ -574,7 +574,7 @@ html[data-effects="none"] .chat-panel {
 	gap: 8px;
 }
 
-.rose-glyph {
+.dot-glyph {
 	flex: none;
 	color: #ff2d7a;
 	filter: drop-shadow(0 0 4px rgba(255, 45, 122, 0.45));
@@ -1425,7 +1425,7 @@ button.link:hover:not(:disabled) {
 }
 
 /* The glow where the agent acts (S28), in the desktop's click-through overlay: the accent pink, like
-   the neon rose. A pulse on a click, a trail along a drag, short markers for moves and scrolls, and an
+   the neon glyph. A pulse on a click, a trail along a drag, short markers for moves and scrolls, and an
    outline around the focused element for keys. Shown while the agent acts, faded about 1.5 s later. */
 html[data-surface="glow"] body {
 	background: transparent;
@@ -1545,7 +1545,7 @@ html[data-surface="glow"] body {
 }
 
 /* While the Dot steps aside for an operation: the top edge of the controlled display glows in the
-   rose's neon, and a light travels along it, like the light on the rose's strokes. No text, no
+   glyph's neon, and a light travels along it, like the light on the glyph's strokes. No text, no
    logo. It sits apart from the fading marks and ignores the pointer. Reduce motion: the edge stays
    lit and the traveling light is left out (frozen, it would look like a stray spot). */
 .glow-working {

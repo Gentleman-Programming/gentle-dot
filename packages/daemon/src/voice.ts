@@ -1,4 +1,4 @@
-import { MAX_VOICE_AUDIO, MAX_VOICE_TEXT, type VoiceCapability } from "@gentle-dot/protocol";
+import { MAX_VOICE_AUDIO, MAX_VOICE_TEXT, type VoiceCapability } from "@nexo-dot/protocol";
 
 export const TRANSCRIBE_URL = "https://api.openai.com/v1/audio/transcriptions";
 export const SPEECH_URL = "https://api.openai.com/v1/audio/speech";

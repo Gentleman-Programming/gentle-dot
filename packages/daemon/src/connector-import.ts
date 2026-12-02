@@ -11,7 +11,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
-import type { ImportCandidate } from "@gentle-dot/protocol";
+import type { ImportCandidate } from "@nexo-dot/protocol";
 import { literal, type ServerTemplate, type SetupField } from "./connectors.ts";
 
 /** One server found in one app's configuration. */

@@ -3,7 +3,7 @@
 // register the computer helper; the app can, and confirms natively what widens access.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { APP_REQUIRED, type ServerMessage } from "@gentle-dot/protocol";
+import { APP_REQUIRED, type ServerMessage } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { type DotDaemon, startDaemon } from "../src/daemon.ts";

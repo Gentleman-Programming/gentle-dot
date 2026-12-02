@@ -20,7 +20,7 @@ struct Entry {
     names: &'static [&'static str],
 }
 
-pub const GENTLE_DOT_BUNDLE: &str = "dev.gentleman.gentle-dot";
+pub const NEXO_DOT_BUNDLE: &str = "dev.jenpay.nexo-dot";
 
 /// The name Windows gives an app it does not identify (a process it does not let be queried, a
 /// Store frame whose app is not found). It is blocked: an action aimed there is refused.
@@ -28,7 +28,7 @@ pub const UNIDENTIFIED: &str = "Unidentified app";
 
 /// macOS.
 const MACOS: &[Entry] = &[
-    Entry { label: "Nexo Dot", bundles: &[GENTLE_DOT_BUNDLE], names: &["Nexo Dot"] },
+    Entry { label: "Nexo Dot", bundles: &[NEXO_DOT_BUNDLE], names: &["Nexo Dot"] },
     Entry {
         label: "System Settings",
         bundles: &["com.apple.systempreferences"],
@@ -68,7 +68,7 @@ const MACOS: &[Entry] = &[
 /// Windows: Settings and Control Panel, Windows Security, the UAC, credential, and sign-in
 /// prompts, Credential Manager, and the known password managers.
 const WINDOWS: &[Entry] = &[
-    Entry { label: "Nexo Dot", bundles: &["gentle-dot"], names: &["Nexo Dot"] },
+    Entry { label: "Nexo Dot", bundles: &["nexo-dot"], names: &["Nexo Dot"] },
     Entry { label: "Settings", bundles: &["systemsettings"], names: &["Settings", "Windows Settings"] },
     Entry { label: "Control Panel", bundles: &["control"], names: &["Control Panel"] },
     Entry {
@@ -207,7 +207,7 @@ mod tests {
             ("com.dashlane.dashlanephonefinal", "Dashlane"),
             ("com.lastpass.LastPass", "LastPass"),
             ("com.apple.Passwords", "Passwords"),
-            ("dev.gentleman.gentle-dot", "Nexo Dot"),
+            ("dev.jenpay.nexo-dot", "Nexo Dot"),
             ("com.apple.UserNotificationCenter", "UserNotificationCenter"),
             ("com.apple.LocalAuthentication.UIAgent", "LocalAuthentication"),
             ("com.apple.CoreServicesUIAgent", "CoreServicesUIAgent"),
@@ -240,8 +240,8 @@ mod tests {
     }
 
     #[test]
-    fn gentle_dot_is_blocked_by_its_own_pid() {
-        let unbundled = AppIdentity { pid: OWN_PID, bundle_id: None, name: "gentle-dot".into() };
+    fn nexo_dot_is_blocked_by_its_own_pid() {
+        let unbundled = AppIdentity { pid: OWN_PID, bundle_id: None, name: "nexo-dot".into() };
         assert_eq!(mac_reason(&unbundled, OWN_PID), Some("Nexo Dot"));
     }
 
@@ -278,7 +278,7 @@ mod tests {
     #[test]
     fn every_listed_windows_executable_is_blocked() {
         let cases = [
-            ("gentle-dot.exe", "Nexo Dot"),
+            ("nexo-dot.exe", "Nexo Dot"),
             ("SystemSettings.exe", "Settings"),
             ("control.exe", "Control Panel"),
             ("SecHealthUI.exe", "Windows Security"),
@@ -307,7 +307,7 @@ mod tests {
     }
 
     #[test]
-    fn gentle_dot_is_blocked_by_its_own_pid_on_windows_too() {
+    fn nexo_dot_is_blocked_by_its_own_pid_on_windows_too() {
         let own = AppIdentity { pid: OWN_PID, bundle_id: Some("whatever.exe".into()), name: "x".into() };
         assert_eq!(windows_reason(&own), Some("Nexo Dot"));
     }

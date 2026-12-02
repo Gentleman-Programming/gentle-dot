@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { APP_REQUIRED, type ConnectorInfo } from "@gentle-dot/protocol";
+import { APP_REQUIRED, type ConnectorInfo } from "@nexo-dot/protocol";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -269,29 +269,29 @@ describe("while the assistant controls the Mac (S24.6)", () => {
 		expect(banner).toHaveTextContent("Controlling your Mac · 25:00 left");
 	});
 
-	it("the rose shows the in-control state and goes back when the session ends", async () => {
+	it("the glyph shows the in-control state and goes back when the session ends", async () => {
 		await renderApp("?surface=dot");
 		const dot = screen.getByRole("button");
-		expect(dot.querySelector(".rose")).toHaveClass("rose-idle");
+		expect(dot.querySelector(".glyph")).toHaveClass("glyph-idle");
 
 		await emitState({ active: true, endsAt: Date.now() + 60_000, reason: "granted" });
 		expect(dot).toHaveAccessibleName("Nexo Dot: controlling your Mac");
 		expect(dot).toHaveClass("dot-in_control");
-		expect(dot.querySelector(".rose")).toHaveClass("rose-control");
+		expect(dot.querySelector(".glyph")).toHaveClass("glyph-control");
 
 		await emitState({ active: false, reason: "panic" });
 		expect(dot).toHaveAccessibleName("Nexo Dot: ready");
 		expect(dot).not.toHaveClass("dot-in_control");
-		expect(dot.querySelector(".rose")).toHaveClass("rose-idle");
+		expect(dot.querySelector(".glyph")).toHaveClass("glyph-idle");
 	});
 
-	it("styles the in-control rose and the banner with the site's tokens", () => {
+	it("styles the in-control glyph and the banner with the site's tokens", () => {
 		const stylesheet = "../src/styles.css";
 		const css = readFileSync(fileURLToPath(new URL(stylesheet, import.meta.url)), "utf8");
 		const rule = (selector: string) =>
 			css.match(new RegExp(`\\n${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
 		expect(rule(".dot-in_control .dot-disc")).toMatch(/--rim: /);
-		expect(rule(".rose-control .rose-light path")).toMatch(/animation: rose-run/);
+		expect(rule(".glyph-control .glyph-light path")).toMatch(/animation: glyph-run/);
 		expect(rule(".computer-banner")).toMatch(/var\(--accent/);
 		expect(rule(".computer-banner")).toMatch(/border-radius: var\(--radius-md\)/);
 	});
@@ -475,7 +475,7 @@ describe("yolo mode (S24.9)", () => {
 		expect(within(banner).queryByText("Yolo")).toBeNull();
 	});
 
-	it("the rose's rim turns amber while yolo mode is on, with no separate mark", async () => {
+	it("the glyph's rim turns amber while yolo mode is on, with no separate mark", async () => {
 		await renderApp("?surface=dot");
 		const dot = screen.getByRole("button");
 		await emitState({ active: true, endsAt: Date.now() + 60_000, yolo: true });

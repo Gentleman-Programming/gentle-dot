@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { AuthEvent, AuthMethod, AuthPrompt, AuthProvider, ServerPayload } from "@gentle-dot/protocol";
+import type { AuthEvent, AuthMethod, AuthPrompt, AuthProvider, ServerPayload } from "@nexo-dot/protocol";
 import { presentText } from "./white-label.ts";
 
 type PromptRequest = {

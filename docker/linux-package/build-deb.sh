@@ -34,7 +34,7 @@ step "Building the .deb"
 # The runtime is mapped here rather than in tauri.linux.conf.json: Tauri merges that file into
 # every Linux build, and tauri-build fails when a resource is missing, as in source builds.
 resources="{\"bundle\":{\"resources\":{\"$runtime/\":\"runtime/\"}}}"
-pnpm --filter @gentle-dot/desktop tauri build --bundles deb --config "$resources"
+pnpm --filter @nexo-dot/desktop tauri build --bundles deb --config "$resources"
 
 step "Checking the result"
 binary=apps/desktop/src-tauri/target/release/gentle-dot

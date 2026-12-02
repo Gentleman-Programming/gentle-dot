@@ -13,7 +13,7 @@ import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ServerMessage } from "@gentle-dot/protocol";
+import type { ServerMessage } from "@nexo-dot/protocol";
 import { describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { bundledMcpCli } from "../src/connectors.ts";

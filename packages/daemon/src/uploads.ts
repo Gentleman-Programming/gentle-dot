@@ -16,7 +16,7 @@ import {
 	type AttachmentLimits,
 	type AttachmentRef,
 	type UploadedFile,
-} from "@gentle-dot/protocol";
+} from "@nexo-dot/protocol";
 import { directAccess, type EngineAccess } from "./engine-access.ts";
 import { ensurePrivateDir } from "./isolation.ts";
 

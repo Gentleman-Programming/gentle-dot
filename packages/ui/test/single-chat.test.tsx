@@ -1,4 +1,4 @@
-import type { ClientMessage, ServerMessage, ServerPayload } from "@gentle-dot/protocol";
+import type { ClientMessage, ServerMessage, ServerPayload } from "@nexo-dot/protocol";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -40,7 +40,7 @@ describe("one continuous chat", () => {
 		expect(screen.queryByRole("button", { name: "New conversation" })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: "Conversations" })).not.toBeInTheDocument();
 		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Nexo Dot");
-		expect(container.querySelector(".chat-header .rose-glyph")).not.toBeNull();
+		expect(container.querySelector(".chat-header .dot-glyph")).not.toBeNull();
 		for (const name of ["Accounts", "Profiles", "Hide"]) {
 			expect(screen.getByRole("button", { name })).toBeInTheDocument();
 		}

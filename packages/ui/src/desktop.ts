@@ -1,4 +1,4 @@
-import type { AgentState, ClientMessage } from "@gentle-dot/protocol";
+import type { AgentState, ClientMessage } from "@nexo-dot/protocol";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { ConnectionInfo } from "./client.ts";
 

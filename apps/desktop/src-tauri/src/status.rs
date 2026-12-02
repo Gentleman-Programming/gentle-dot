@@ -2,7 +2,7 @@
 
 use crate::platform::Os;
 
-/// The menu bar rose (`docs/brand/rose-glyph.svg`), one image per state family,
+/// The menu bar glyph (`docs/brand/nexo-dot-glyph.svg`), one image per state family,
 /// rendered by `apps/desktop/scripts/make-icon.mjs`. On macOS they are 36 px template
 /// images, drawn at 18 pt on Retina menu bars. Linux panels can be light or dark and
 /// do not tint icons, so Linux gets 32 px glyphs in a light gray with a dark outline.
@@ -35,7 +35,7 @@ impl TrayGlyph {
             // macOS tints the artwork as a template, so it takes the monochrome Retina set.
             Os::MacOs => self.png(),
             // Neither a Linux panel nor the Windows taskbar tints: both need the light gray
-            // glyph with a dark outline, or the rose disappears into a dark background.
+            // glyph with a dark outline, or the glyph disappears into a dark background.
             Os::Linux | Os::Windows => self.untinted_png(),
         }
     }

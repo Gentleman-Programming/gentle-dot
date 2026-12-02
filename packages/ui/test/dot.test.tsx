@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { AgentState } from "@gentle-dot/protocol";
+import type { AgentState } from "@nexo-dot/protocol";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DotSurface } from "../src/components/DotSurface.tsx";
-import { DOT_LIGHT_STROKES, ROSE_DISC_VIEWBOX } from "../src/rose/Rose.tsx";
-import { ROSE_SPARKLES, ROSE_STROKES } from "../src/rose/strokes.ts";
+import { DOT_LIGHT_STROKES, GLYPH_DISC_VIEWBOX } from "../src/glyph/Glyph.tsx";
+import { GLYPH_SPARKLES, GLYPH_STROKES } from "../src/glyph/strokes.ts";
 
 function setup(agentState: AgentState = "idle", connected = true) {
 	const toggle = vi.fn();
@@ -46,35 +46,35 @@ describe("DotSurface", () => {
 		expect(dot.querySelector(":scope > .dot-badge")).toHaveTextContent("!");
 	});
 
-	it("is the glowing rose inside a black disc", () => {
+	it("is the glowing glyph inside a black disc", () => {
 		const { dot } = setup();
-		const rose = dot.querySelector(":scope > .dot-disc > .rose");
-		expect(rose).not.toBeNull();
+		const glyph = dot.querySelector(":scope > .dot-disc > .glyph");
+		expect(glyph).not.toBeNull();
 		expect(dot.querySelector(".dot-disc")).toHaveAttribute("aria-hidden", "true");
-		expect(rose).toHaveAttribute("aria-hidden", "true");
+		expect(glyph).toHaveAttribute("aria-hidden", "true");
 
-		// Three stacked SVG layers, each with its own glow (see Rose.tsx), framed for the disc.
-		const layers = [...(rose?.querySelectorAll(":scope > svg") ?? [])];
+		// Three stacked SVG layers, each with its own glow (see Glyph.tsx), framed for the disc.
+		const layers = [...(glyph?.querySelectorAll(":scope > svg") ?? [])];
 		expect(layers.map((svg) => svg.getAttribute("class"))).toEqual([
-			"rose-base",
-			"rose-light",
-			"rose-sparkles",
+			"glyph-base",
+			"glyph-light",
+			"glyph-sparkles",
 		]);
-		for (const svg of layers) expect(svg).toHaveAttribute("viewBox", ROSE_DISC_VIEWBOX);
-		const base = [...(rose?.querySelectorAll(".rose-base path") ?? [])];
-		const light = [...(rose?.querySelectorAll(".rose-light path") ?? [])];
-		expect(base).toHaveLength(ROSE_STROKES.length);
+		for (const svg of layers) expect(svg).toHaveAttribute("viewBox", GLYPH_DISC_VIEWBOX);
+		const base = [...(glyph?.querySelectorAll(".glyph-base path") ?? [])];
+		const light = [...(glyph?.querySelectorAll(".glyph-light path") ?? [])];
+		expect(base).toHaveLength(GLYPH_STROKES.length);
 		expect(light).toHaveLength(DOT_LIGHT_STROKES);
 		// The light runs along the longest strokes, each normalized for dash animation.
 		light.forEach((path, i) => {
-			expect(path).toHaveAttribute("d", ROSE_STROKES[i]?.d);
+			expect(path).toHaveAttribute("d", GLYPH_STROKES[i]?.d);
 			expect(path).toHaveAttribute("pathLength", "1");
 		});
-		expect(rose?.querySelectorAll(".rose-sparkles circle")).toHaveLength(ROSE_SPARKLES.length);
+		expect(glyph?.querySelectorAll(".glyph-sparkles circle")).toHaveLength(GLYPH_SPARKLES.length);
 	});
 
-	it("frames the whole rose inside the circle", () => {
-		const [x, y, width, height] = ROSE_DISC_VIEWBOX.split(" ").map(Number) as [
+	it("frames the whole glyph inside the circle", () => {
+		const [x, y, width, height] = GLYPH_DISC_VIEWBOX.split(" ").map(Number) as [
 			number,
 			number,
 			number,
@@ -82,10 +82,10 @@ describe("DotSurface", () => {
 		];
 		expect(width).toBe(height);
 		const [cx, cy, radius] = [x + width / 2, y + height / 2, width / 2];
-		const points = ROSE_STROKES.flatMap(({ d }) =>
+		const points = GLYPH_STROKES.flatMap(({ d }) =>
 			[...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2]), 0]),
 		);
-		for (const [px, py, r] of [...points, ...ROSE_SPARKLES]) {
+		for (const [px, py, r] of [...points, ...GLYPH_SPARKLES]) {
 			expect(Math.hypot(px - cx, py - cy) + r).toBeLessThan(radius);
 		}
 	});
@@ -103,18 +103,18 @@ describe("DotSurface", () => {
 	});
 
 	it.each<[AgentState, string, string]>([
-		["starting", "rose-restarting", "starting"],
-		["idle", "rose-idle", "ready"],
-		["thinking", "rose-thinking", "thinking"],
-		["working", "rose-working", "working"],
-		["needs_you", "rose-needs", "needs your answer"],
-		["restarting", "rose-restarting", "restarting"],
-		["error", "rose-offline", "unavailable"],
+		["starting", "glyph-restarting", "starting"],
+		["idle", "glyph-idle", "ready"],
+		["thinking", "glyph-thinking", "thinking"],
+		["working", "glyph-working", "working"],
+		["needs_you", "glyph-needs", "needs your answer"],
+		["restarting", "glyph-restarting", "restarting"],
+		["error", "glyph-offline", "unavailable"],
 	])("renders %s as %s", (state, mood, label) => {
 		const { dot } = setup(state);
 		expect(dot).toHaveAccessibleName(`Nexo Dot: ${label}`);
 		expect(dot).toHaveClass(`dot-${state}`);
-		expect(dot.querySelector(".rose")).toHaveClass(mood);
+		expect(dot.querySelector(".glyph")).toHaveClass(mood);
 		if (state !== "needs_you") expect(screen.queryByText("!")).toBeNull();
 	});
 
@@ -125,9 +125,9 @@ describe("DotSurface", () => {
 		agent.mockRestore();
 	});
 
-	it("shows a restarting rose while disconnected", () => {
+	it("shows a restarting glyph while disconnected", () => {
 		const { dot } = setup("working", false);
 		expect(dot).toHaveAccessibleName("Nexo Dot: restarting");
-		expect(dot.querySelector(".rose")).toHaveClass("rose-restarting");
+		expect(dot.querySelector(".glyph")).toHaveClass("glyph-restarting");
 	});
 });

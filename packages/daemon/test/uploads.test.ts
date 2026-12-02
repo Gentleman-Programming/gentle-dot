@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { request } from "node:http";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import type { UploadedFile } from "@gentle-dot/protocol";
+import type { UploadedFile } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import { type DaemonOptions, type DotDaemon, startDaemon } from "../src/daemon.ts";
 import { composePrompt, sanitizeName, sniffMime, splitAttachments, UploadStore } from "../src/uploads.ts";

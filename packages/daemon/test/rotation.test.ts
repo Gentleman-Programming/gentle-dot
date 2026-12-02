@@ -1,6 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { HistoryMessage, ServerPayload } from "@gentle-dot/protocol";
+import type { HistoryMessage, ServerPayload } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import { DotBridge } from "../src/bridge.ts";
 import {

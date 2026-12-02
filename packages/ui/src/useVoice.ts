@@ -1,4 +1,4 @@
-import { MAX_VOICE_AUDIO, MAX_VOICE_TEXT } from "@gentle-dot/protocol";
+import { MAX_VOICE_AUDIO, MAX_VOICE_TEXT } from "@nexo-dot/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { newRequestId, type Send } from "./components/types.ts";
 import { inDesktop } from "./desktop.ts";

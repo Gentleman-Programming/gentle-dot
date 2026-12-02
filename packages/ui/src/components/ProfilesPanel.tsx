@@ -8,7 +8,7 @@ import {
 	type RoleRoute,
 	THINKING_LEVELS,
 	type ThinkingLevel,
-} from "@gentle-dot/protocol";
+} from "@nexo-dot/protocol";
 import { type FormEvent, useState } from "react";
 import type { DotAction, ProfilesState } from "../store.ts";
 import type { Send } from "./types.ts";

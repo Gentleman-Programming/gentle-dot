@@ -3,7 +3,7 @@
 #define NOMINMAX
 #include <windows.h>
 
-namespace gentle_dot::app_channel {
+namespace nexo_dot::app_channel {
 // Ownership foundation only: no stream, JS acquisition, or export is implemented.
 // Before calling, the startup caller must exclusively reserve host CRT fd3:
 // no Node IPC/stream adoption, concurrent descriptor operations, outstanding I/O,
@@ -69,4 +69,4 @@ struct Adoption {
 };
 
 Adoption AdoptInheritedFd3(ExclusiveFd3Reservation) noexcept;
-}  // namespace gentle_dot::app_channel
+}  // namespace nexo_dot::app_channel

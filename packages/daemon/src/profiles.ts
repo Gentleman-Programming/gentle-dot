@@ -29,7 +29,7 @@ import {
 	type RoleRoute,
 	THINKING_LEVELS,
 	type ThinkingLevel,
-} from "@gentle-dot/protocol";
+} from "@nexo-dot/protocol";
 import { directAccess, type EngineAccess } from "./engine-access.ts";
 import { presentText } from "./white-label.ts";
 

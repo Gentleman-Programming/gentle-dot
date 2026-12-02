@@ -1,4 +1,4 @@
-import { type ClientMessage, type ConnectorInfo, PIN_PATTERN, type PinStatus } from "@gentle-dot/protocol";
+import { type ClientMessage, type ConnectorInfo, PIN_PATTERN, type PinStatus } from "@nexo-dot/protocol";
 import { type ReactNode, useState } from "react";
 
 interface PinFormProps {

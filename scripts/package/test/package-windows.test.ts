@@ -164,7 +164,7 @@ describe("windowsBuildEnv", () => {
 		const script = readFileSync(join(REPO, "scripts/package/package-windows.mjs"), "utf8");
 		expect(script).not.toMatch(/run\(\s*"pnpm"/);
 		expect(script).toMatch(
-			/pnpmInvocation\(\s*\[\s*"--filter",\s*"@gentle-dot\/desktop",\s*"exec",\s*"tauri",\s*"build"/,
+			/pnpmInvocation\(\s*\[\s*"--filter",\s*"@nexo-dot\/desktop",\s*"exec",\s*"tauri",\s*"build"/,
 		);
 	});
 

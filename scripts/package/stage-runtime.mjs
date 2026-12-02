@@ -346,7 +346,7 @@ async function main() {
 
 	const node = await stageNode(out, target);
 	say("Daemon (build:runtime)");
-	const daemonBuild = pnpmInvocation(["--filter", "@gentle-dot/daemon", "build:runtime", "--", "--out", out]);
+	const daemonBuild = pnpmInvocation(["--filter", "@nexo-dot/daemon", "build:runtime", "--", "--out", out]);
 	run(daemonBuild.command, daemonBuild.args, { cwd: REPO });
 	const modules = installDaemonModules(out, target, goExecutable);
 	const engram = await stageEngram(out, target, options.engramVersion);
@@ -354,7 +354,7 @@ async function main() {
 	const guard = stageEngramGuard(out, target);
 	say(`Staged ${guard}`);
 	say("Web UI");
-	const uiBuild = pnpmInvocation(["--filter", "@gentle-dot/ui", "build"]);
+	const uiBuild = pnpmInvocation(["--filter", "@nexo-dot/ui", "build"]);
 	run(uiBuild.command, uiBuild.args, { cwd: REPO });
 	cpSync(join(REPO, "packages", "ui", "dist", "app"), join(out, "ui"), { recursive: true });
 

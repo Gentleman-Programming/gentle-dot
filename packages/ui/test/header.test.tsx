@@ -1,4 +1,4 @@
-import type { ClientMessage, ServerMessage, ServerPayload } from "@gentle-dot/protocol";
+import type { ClientMessage, ServerMessage, ServerPayload } from "@nexo-dot/protocol";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useReducer } from "react";

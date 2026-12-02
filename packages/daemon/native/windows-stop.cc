@@ -580,7 +580,7 @@ napi_value Init(napi_env env, napi_value exports) {
   napi_value create;
   if (napi_create_function(env, "createStopListener", NAPI_AUTO_LENGTH, Create, nullptr, &create) != napi_ok ||
       napi_set_named_property(env, exports, "createStopListener", create) != napi_ok) return nullptr;
-  if (gentle_dot::app_channel::RegisterAppChannel(env, exports) != napi_ok) return nullptr;
+  if (nexo_dot::app_channel::RegisterAppChannel(env, exports) != napi_ok) return nullptr;
   return exports;
 }
 } // namespace

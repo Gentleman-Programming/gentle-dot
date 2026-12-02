@@ -122,7 +122,7 @@ describe.skipIf(skipBuild)("build:runtime", () => {
 	it("bundles the protocol and leaves the engine and ws external", () => {
 		const bundle = readFileSync(join(out, "daemon", "cli.mjs"), "utf8");
 		expect(bundle.startsWith("#!/usr/bin/env node\n")).toBe(true);
-		expect(bundle).not.toContain("@gentle-dot/protocol");
+		expect(bundle).not.toContain("@nexo-dot/protocol");
 		expect(bundle).toMatch(/from "ws"/);
 		expect(bundle).toContain('import("@earendil-works/pi-coding-agent")');
 		// The production addon stays external and resolves beside the staged entry,

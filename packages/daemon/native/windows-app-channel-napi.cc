@@ -4,7 +4,7 @@
 #include <cmath>
 #include <new>
 
-namespace gentle_dot::app_channel {
+namespace nexo_dot::app_channel {
 namespace {
 // JS contract (N-API 8): adoptAppChannelFd3(true) -> opaque owner. The literal
 // true asserts the FOUNDATION startup reservation contract, not a security test:
@@ -260,4 +260,4 @@ napi_status RegisterAppChannel(napi_env env, napi_value exports) {
   napi_status status = napi_create_function(env, "adoptAppChannelFd3", NAPI_AUTO_LENGTH, Adopt, nullptr, &adopt);
   return status == napi_ok ? napi_set_named_property(env, exports, "adoptAppChannelFd3", adopt) : status;
 }
-}  // namespace gentle_dot::app_channel
+}  // namespace nexo_dot::app_channel

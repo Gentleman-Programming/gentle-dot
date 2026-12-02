@@ -4,7 +4,7 @@
 #include <new>
 #include <utility>
 
-namespace gentle_dot::app_channel {
+namespace nexo_dot::app_channel {
 namespace {
 struct Operation {
   OVERLAPPED overlapped{};
@@ -269,4 +269,4 @@ void ReleaseStream(Stream* s) noexcept {
   if (s->phase == StreamPhase::closed) delete s;
   else Retain(s);  // no destructor may violate Owner's fully-drained precondition
 }
-}  // namespace gentle_dot::app_channel
+}  // namespace nexo_dot::app_channel

@@ -129,7 +129,7 @@ mod tests {
     }
 
     #[test]
-    fn the_panel_and_the_dot_under_the_glow_still_resolve_to_gentle_dot() {
+    fn the_panel_and_the_dot_under_the_glow_still_resolve_to_nexo_dot() {
         let panel = WindowRow { number: 9002, ..row(OWN_PID, "Nexo Dot", 3, (400.0, 300.0, 420.0, 640.0)) };
         let dot = WindowRow { number: 9003, ..row(OWN_PID, "Nexo Dot", 3, (490.0, 390.0, 72.0, 72.0)) };
         for rows in [[cursor(), glow(), panel.clone(), safari()], [cursor(), glow(), dot, safari()]] {

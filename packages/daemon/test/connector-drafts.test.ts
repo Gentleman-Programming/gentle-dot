@@ -2,7 +2,7 @@
 // S19: the assistant drafts a connector with `propose_connector`; only the user's approval adds it.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ServerMessage, ServerPayload } from "@gentle-dot/protocol";
+import type { ServerMessage, ServerPayload } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { ConnectorManager, ConnectorStore } from "../src/connectors.ts";

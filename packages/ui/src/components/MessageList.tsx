@@ -1,4 +1,4 @@
-import type { Activity, ActivityKind } from "@gentle-dot/protocol";
+import type { Activity, ActivityKind } from "@nexo-dot/protocol";
 import { Fragment, useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";

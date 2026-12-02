@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    gentle_dot_lib::run();
+    nexo_dot_lib::run();
 }

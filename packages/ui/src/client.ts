@@ -1,4 +1,4 @@
-import { type ClientMessage, CloseCode, PROTOCOL_VERSION, type ServerMessage } from "@gentle-dot/protocol";
+import { type ClientMessage, CloseCode, PROTOCOL_VERSION, type ServerMessage } from "@nexo-dot/protocol";
 import type { ConnectionStatus } from "./store.ts";
 
 export interface ConnectionInfo {

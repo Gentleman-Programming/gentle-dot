@@ -2,16 +2,16 @@
 // Hand-written (Nexo World, by Jenpay); coordinates in a 1000 × 1000 source square.
 
 /** A stroke of the glyph; `length` is in source pixels. */
-export interface RoseStroke {
+export interface GlyphStroke {
 	length: number;
 	d: string;
 }
 
 /** The crop that holds the whole glyph, in source pixels. */
-export const ROSE_VIEWBOX = "160 240 680 520";
+export const GLYPH_VIEWBOX = "160 240 680 520";
 
 /** Every stroke, longest first. */
-export const ROSE_STROKES: readonly RoseStroke[] = [
+export const GLYPH_STROKES: readonly GlyphStroke[] = [
 	// Window frame with rounded corners.
 	{
 		length: 2172,
@@ -26,7 +26,7 @@ export const ROSE_STROKES: readonly RoseStroke[] = [
 ];
 
 /** Sparkles as [cx, cy, r]: the window's three title-bar dots and a few twinkles around it. */
-export const ROSE_SPARKLES: readonly (readonly [number, number, number])[] = [
+export const GLYPH_SPARKLES: readonly (readonly [number, number, number])[] = [
 	[230, 300, 10],
 	[270, 300, 10],
 	[310, 300, 10],

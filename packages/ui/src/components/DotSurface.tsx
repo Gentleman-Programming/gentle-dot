@@ -1,6 +1,6 @@
-import type { AgentState } from "@gentle-dot/protocol";
+import type { AgentState } from "@nexo-dot/protocol";
 import { useRef } from "react";
-import { Rose, type RoseMood } from "../rose/Rose.tsx";
+import { Glyph, type GlyphMood } from "../glyph/Glyph.tsx";
 import { isWindows } from "../shortcut.ts";
 
 const LABELS: Record<AgentState, string> = {
@@ -13,7 +13,7 @@ const LABELS: Record<AgentState, string> = {
 	error: "unavailable",
 };
 
-const MOODS: Record<AgentState, RoseMood> = {
+const MOODS: Record<AgentState, GlyphMood> = {
 	starting: "restarting",
 	idle: "idle",
 	thinking: "thinking",
@@ -30,13 +30,13 @@ interface DotSurfaceProps {
 	connected: boolean;
 	/** The assistant controls the Mac (S24.6); it shows over every other state. */
 	inControl?: boolean;
-	/** Yolo mode is on (S24.9): risky actions run without asking, so the rose says so. */
+	/** Yolo mode is on (S24.9): risky actions run without asking, so the glyph says so. */
 	yolo?: boolean;
 	toggle: () => void;
 	startDrag: () => void;
 }
 
-/** The collapsed, always-on-top rose in its black circle. A click opens the panel; a drag moves the window. */
+/** The collapsed, always-on-top glyph in its black circle. A click opens the panel; a drag moves the window. */
 export function DotSurface({
 	agentState,
 	connected,
@@ -79,7 +79,7 @@ export function DotSurface({
 			}}
 		>
 			<span className="dot-disc" aria-hidden="true">
-				<Rose mood={inControl ? "control" : MOODS[state]} />
+				<Glyph mood={inControl ? "control" : MOODS[state]} />
 			</span>
 			{state === "needs_you" ? (
 				<span className="dot-badge" aria-hidden="true">

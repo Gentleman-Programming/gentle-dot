@@ -4,7 +4,7 @@
 #include <atomic>
 #include <new>
 
-namespace gentle_dot::app_channel {
+namespace nexo_dot::app_channel {
 struct OwnerState {
   HANDLE handle = INVALID_HANDLE_VALUE;
   DWORD close_error = ERROR_SUCCESS;
@@ -214,4 +214,4 @@ Adoption AdoptInheritedFd3(ExclusiveFd3Reservation) noexcept {
   // retained here. Successful adoption still does NOT enable privileged JS IPC.
   return result;
 }
-}  // namespace gentle_dot::app_channel
+}  // namespace nexo_dot::app_channel

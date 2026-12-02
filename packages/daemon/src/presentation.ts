@@ -1,5 +1,5 @@
 import { basename } from "node:path";
-import type { ActivityKind } from "@gentle-dot/protocol";
+import type { ActivityKind } from "@nexo-dot/protocol";
 
 /** The life cycle of one tool call, as the activity list shows it. */
 export type ActivityStatus = "running" | "done" | "failed";

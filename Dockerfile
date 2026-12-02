@@ -14,7 +14,7 @@ COPY apps/desktop/package.json apps/desktop/
 RUN pnpm install --frozen-lockfile
 COPY packages packages
 COPY tsconfig.base.json ./
-RUN pnpm --filter @gentle-dot/ui build
+RUN pnpm --filter @nexo-dot/ui build
 
 FROM node:24-bookworm-slim
 COPY --from=build /app /app

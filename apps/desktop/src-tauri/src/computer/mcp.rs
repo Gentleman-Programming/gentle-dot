@@ -1469,20 +1469,20 @@ screenshots and computer control is unavailable on this PC."
     }
 
     #[test]
-    fn gentle_dot_own_windows_are_refused() {
+    fn nexo_dot_own_windows_are_refused() {
         let rig = rig();
         rig.ready();
         *rig.desktop.owner_at.lock().unwrap() =
-            Box::new(|_| Some(AppIdentity { pid: OWN_PID, bundle_id: None, name: "gentle-dot".into() }));
+            Box::new(|_| Some(AppIdentity { pid: OWN_PID, bundle_id: None, name: "nexo-dot".into() }));
         assert!(is_error(&rig.call("click", json!({"x": 10, "y": 10}))));
     }
 
     #[test]
-    fn typing_stops_between_chunks_when_gentle_dot_comes_to_front() {
+    fn typing_stops_between_chunks_when_nexo_dot_comes_to_front() {
         let rig = rig();
         rig.ready();
         *rig.desktop.front_after_posts.lock().unwrap() = Some((1,
-            AppIdentity { pid: OWN_PID, bundle_id: None, name: "gentle-dot".into() }));
+            AppIdentity { pid: OWN_PID, bundle_id: None, name: "nexo-dot".into() }));
         let result = rig.call("type", json!({"text": "a".repeat(45)}));
         assert!(is_error(&result), "{result}");
         assert!(first_text(&result).contains("Nexo Dot does not control Nexo Dot. The action was refused."), "{result}");
@@ -2069,7 +2069,7 @@ screenshots and computer control is unavailable on this PC."
         *rig.desktop.elements.lock().unwrap() = send_button();
         let frontmost = rig.desktop.clone();
         *rig.dialogs.during.lock().unwrap() = Some(Box::new(move || {
-            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.gentleman.gentle-dot", "Nexo Dot"));
+            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.jenpay.nexo-dot", "Nexo Dot"));
         }));
         let result = rig.call("click", json!({"x": 10, "y": 10}));
         assert!(is_error(&result), "{result}");
@@ -2104,7 +2104,7 @@ screenshots and computer control is unavailable on this PC."
             *rig.desktop.activations_needed.lock().unwrap() = needed;
             let frontmost = rig.desktop.clone();
             *rig.dialogs.during.lock().unwrap() = Some(Box::new(move || {
-                *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.gentleman.gentle-dot", "Nexo Dot"));
+                *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.jenpay.nexo-dot", "Nexo Dot"));
             }));
             let start = rig.clock.now_ms();
             let result = rig.call("click", json!({"x": 10, "y": 10}));
@@ -2125,7 +2125,7 @@ screenshots and computer control is unavailable on this PC."
         *rig.desktop.activates_to.lock().unwrap() = rig.desktop.frontmost_app();
         let frontmost = rig.desktop.clone();
         *rig.dialogs.during.lock().unwrap() = Some(Box::new(move || {
-            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.gentleman.gentle-dot", "Nexo Dot"));
+            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.jenpay.nexo-dot", "Nexo Dot"));
         }));
         let result = rig.call("click", json!({"x": 10, "y": 10}));
         assert!(!is_error(&result), "{result}");
@@ -2140,7 +2140,7 @@ screenshots and computer control is unavailable on this PC."
         *rig.desktop.activates_to.lock().unwrap() = rig.desktop.frontmost_app();
         let frontmost = rig.desktop.clone();
         *rig.dialogs.during.lock().unwrap() = Some(Box::new(move || {
-            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.gentleman.gentle-dot", "Nexo Dot"));
+            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.jenpay.nexo-dot", "Nexo Dot"));
         }));
         rig.call("click", json!({"x": 10, "y": 10}));
         assert_eq!(*rig.desktop.activated.lock().unwrap(), vec![200]);
@@ -2846,7 +2846,7 @@ screenshots and computer control is unavailable on this PC."
                 match p { Part::Dot => v.dot = true, Part::Panel => v.panel = true }
                 self.log.lock().unwrap().push(format!("show {p:?}"));
             }
-            fn rose_hidden(&self) -> bool { false }
+            fn glyph_hidden(&self) -> bool { false }
         }
         /// Overlay: acks with `ack_offset` added (None = never acks), after `delay`.
         struct Ring { w: Mutex<Option<std::sync::Weak<Working>>>, ack: Mutex<Option<i64>>, log: Mutex<Vec<String>>, last: AtomicU64 }

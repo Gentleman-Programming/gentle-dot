@@ -129,7 +129,7 @@ pub fn place_panel(dot: Rect, panel: (i32, i32), monitor: Rect, gap: i32, margin
     )
 }
 
-/// Places the panel when the rose is hidden (S26.1): back at its remembered
+/// Places the panel when the glyph is hidden (S26.1): back at its remembered
 /// spot when that lies on the current display (pulled inside it), otherwise at
 /// the right edge of the current display, vertically centered.
 pub fn place_panel_alone(
@@ -224,15 +224,15 @@ mod tests {
     }
 
     /// A window taller than wide: snapping must use its real size, whatever the shape.
-    fn rose(x: i32, y: i32) -> Rect {
+    fn glyph(x: i32, y: i32) -> Rect {
         Rect::new(x, y, 128, 168)
     }
 
     #[test]
     fn snaps_a_tall_window_by_its_real_size() {
-        assert_eq!(snap_to_edge(rose(1700, 500), &[SCREEN], 24), (1768, 500));
-        assert_eq!(snap_to_edge(rose(900, 900), &[SCREEN], 24), (900, 888));
-        assert_eq!(snap_to_edge(rose(1850, 1000), &[SCREEN], 24), (1768, 888));
+        assert_eq!(snap_to_edge(glyph(1700, 500), &[SCREEN], 24), (1768, 500));
+        assert_eq!(snap_to_edge(glyph(900, 900), &[SCREEN], 24), (900, 888));
+        assert_eq!(snap_to_edge(glyph(1850, 1000), &[SCREEN], 24), (1768, 888));
     }
 
     #[test]
@@ -288,14 +288,14 @@ mod tests {
     }
 
     #[test]
-    fn panel_without_the_rose_returns_to_its_remembered_spot_on_the_current_display() {
+    fn panel_without_the_glyph_returns_to_its_remembered_spot_on_the_current_display() {
         assert_eq!(place_panel_alone(Some((300, 200)), (420, 640), SCREEN, 12), (300, 200));
         // A spot partly off the display is pulled back inside it.
         assert_eq!(place_panel_alone(Some((1700, 600)), (420, 640), SCREEN, 12), (1488, 428));
     }
 
     #[test]
-    fn panel_without_the_rose_defaults_to_the_right_edge_of_the_current_display() {
+    fn panel_without_the_glyph_defaults_to_the_right_edge_of_the_current_display() {
         assert_eq!(place_panel_alone(None, (420, 640), SCREEN, 12), (1488, 220));
         // A spot remembered on another display does not drag the panel there.
         let right = Rect::new(1920, -200, 2560, 1440);

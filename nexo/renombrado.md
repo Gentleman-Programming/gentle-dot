@@ -96,6 +96,16 @@ Tras cada fase: `pnpm test` y arrancar la app en Windows.
 - [x] Rama `nexo-dot/renombrado`.
 - [x] Iconos de Nexo Dot integrados; rosa sustituida por `>_`.
 - [x] Dot flotante comprobado en el navegador (todos los estados animan).
+- [x] Fase 2: paquetes `@nexo-dot/*`, raíz `nexo-dot`, crate `nexo-dot` /
+  `nexo_dot_lib` (ejecutable `nexo-dot.exe`), id `dev.jenpay.nexo-dot`,
+  namespace C++ `nexo_dot`, y la rosa interna → glifo (`Glyph`, `glyph-*`,
+  `packages/ui/src/glyph/`, comandos Tauri `*_glyph_hidden`, menú «Hide/Show
+  the Dot», icono de cabecera `DotGlyph` con `>_`). Tests: Rust 622/622, JS
+  solo los 23 conocidos, biome y tsc limpios.
+  Los eventos internos `dot://…` se quedan (Dot sigue siendo el nombre).
+- [ ] Fase 3 incluye además: comando CLI `gentle-dot` (bin del daemon y scripts
+  Linux), proyecto de engram `gentle-dot` (`MEMORY_PROJECT`), nombre del
+  servidor MCP del proxy, carpetas temporales `gentle-dot-*`.
 - [ ] Fase 4: el neón del Dot pasa del rosa de Gentle al ámbar del icono.
 - [ ] Fases 2–5.
 - [ ] Decidir backend: Node actual vs Java/Spring (ver ecosistema.md).

@@ -10,7 +10,7 @@
 //!
 //! How the access list follows the signature (S29.2):
 //! - Stable self-signed identity ("Nexo Dot Local Signing", L85): the designated requirement
-//!   is `identifier "dev.gentleman.gentle-dot" and certificate leaf = H"…"`, the same for every
+//!   is `identifier "dev.jenpay.nexo-dot" and certificate leaf = H"…"`, the same for every
 //!   build signed with that certificate, so a new build reads the items without a prompt.
 //! - Ad-hoc builds (`tauri dev`, unsigned debug builds, `cargo test` binaries): the designated
 //!   requirement is the code hash, so each rebuild is a different application. Reading an item
@@ -157,7 +157,7 @@ mod tests {
 
     #[test]
     fn the_keychain_shows_its_service_only() {
-        assert_eq!(format!("{:?}", Keychain::new()), "Keychain { service: \"dev.gentleman.gentle-dot.connectors\" }");
+        assert_eq!(format!("{:?}", Keychain::new()), "Keychain { service: \"dev.jenpay.nexo-dot.connectors\" }");
     }
 
     #[test]
@@ -176,7 +176,7 @@ mod tests {
         let mut random = [0u8; 8];
         getrandom::fill(&mut random).unwrap();
         let suffix: String = random.iter().map(|b| format!("{b:02x}")).collect();
-        let store = Keychain::with_service(format!("dev.gentleman.gentle-dot.test.{suffix}"));
+        let store = Keychain::with_service(format!("dev.jenpay.nexo-dot.test.{suffix}"));
         let outcome = std::panic::catch_unwind(|| super::super::check_contract(&store));
         // Leave nothing behind, whatever happened.
         for id in store.list_ids().unwrap_or_default() {

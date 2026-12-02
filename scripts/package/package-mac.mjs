@@ -209,7 +209,7 @@ async function main() {
 		"pnpm",
 		[
 			"--filter",
-			"@gentle-dot/desktop",
+			"@nexo-dot/desktop",
 			"exec",
 			"tauri",
 			"build",

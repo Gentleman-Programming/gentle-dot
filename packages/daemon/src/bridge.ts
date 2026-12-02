@@ -21,7 +21,7 @@ import {
 	type RoleRoute,
 	type ServerPayload,
 	type VoiceCapability,
-} from "@gentle-dot/protocol";
+} from "@nexo-dot/protocol";
 import { APPROVAL_WAIT_MS, type AppApproval, type AppLink } from "./app-channel.ts";
 import type { AuthManager } from "./auth.ts";
 import type { ConnectorManager, ConnectorRefusal } from "./connectors.ts";

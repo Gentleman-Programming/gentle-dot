@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { ServerPayload } from "@gentle-dot/protocol";
+import type { ServerPayload } from "@nexo-dot/protocol";
 import { expect, it } from "vitest";
 import { ConnectorManager, ConnectorStore } from "../src/connectors.ts";
 import { MemorySecretSource } from "../src/secret-source.ts";

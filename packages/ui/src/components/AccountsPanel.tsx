@@ -1,4 +1,4 @@
-import type { AuthEvent, AuthPrompt, AuthProvider } from "@gentle-dot/protocol";
+import type { AuthEvent, AuthPrompt, AuthProvider } from "@nexo-dot/protocol";
 import { type ReactNode, useState } from "react";
 import type { AuthState, DotAction } from "../store.ts";
 import "../accounts.css";

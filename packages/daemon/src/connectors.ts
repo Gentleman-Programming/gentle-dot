@@ -24,8 +24,8 @@ import type {
 	ConnectorMode,
 	ImportCandidate,
 	ServerPayload,
-} from "@gentle-dot/protocol";
-import { MAX_CONNECTOR_DRAFTS } from "@gentle-dot/protocol";
+} from "@nexo-dot/protocol";
+import { MAX_CONNECTOR_DRAFTS } from "@nexo-dot/protocol";
 import { childGuardFile, childGuardText } from "./child-guard.ts";
 import { resolveRecord, resolveValue, storedSignIn } from "./connector-credentials.ts";
 import { importLocations, type ScannedServer, scanClientConfigs, valueNotes } from "./connector-import.ts";
