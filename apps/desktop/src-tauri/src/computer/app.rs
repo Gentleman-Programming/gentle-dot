@@ -28,25 +28,25 @@ pub const STATE_EVENT: &str = "computer://state";
 /// Where the agent just acted, sent to the overlay only (S28).
 pub const GLOW_EVENT: &str = "computer://glow";
 pub const GLOW_WINDOW: &str = "glow";
-pub const GLOW_TITLE: &str = "Gentle Dot Glow";
+pub const GLOW_TITLE: &str = "Nexo Dot Glow";
 /// ⌥⇧Esc ends the session from anywhere (S24.3).
 pub const PANIC_SHORTCUT: &str = "Alt+Shift+Escape";
 #[cfg(not(windows))]
-pub const GRANT_TEXT: &str = "Allow Gentle Dot to see and control this Mac for 30 minutes?";
+pub const GRANT_TEXT: &str = "Allow Nexo Dot to see and control this Mac for 30 minutes?";
 #[cfg(windows)]
-pub const GRANT_TEXT: &str = "Allow Gentle Dot to see and control this PC for 30 minutes?";
+pub const GRANT_TEXT: &str = "Allow Nexo Dot to see and control this PC for 30 minutes?";
 /// Every computer-control dialog defaults to its refusing button (L75 A2).
 pub const GRANT_CHOICE: Choice = Choice { allow: "Allow", refuse: "Deny" };
 pub const CONFIRM_CHOICE: Choice = Choice { allow: "Allow", refuse: "Cancel" };
 #[cfg(not(windows))]
-pub const YOLO_TEXT: &str = "Turn on yolo mode? Gentle Dot will send, pay, delete, and submit without asking you first, \
+pub const YOLO_TEXT: &str = "Turn on yolo mode? Nexo Dot will send, pay, delete, and submit without asking you first, \
 for up to 1 hour. Stop and ⌥⇧Esc still work.";
 #[cfg(windows)]
-pub const YOLO_TEXT: &str = "Turn on yolo mode? Gentle Dot will send, pay, delete, and submit without asking you first, \
+pub const YOLO_TEXT: &str = "Turn on yolo mode? Nexo Dot will send, pay, delete, and submit without asking you first, \
 for up to 1 hour. Stop and Alt+Shift+Esc still work.";
 pub const YOLO_CHOICE: Choice = Choice { allow: "Turn On", refuse: "Cancel" };
 /// The yolo dialog when the panic shortcut is not registered: it promises only what works.
-pub const YOLO_TEXT_WITHOUT_PANIC: &str = "Turn on yolo mode? Gentle Dot will send, pay, delete, and submit without asking you \
+pub const YOLO_TEXT_WITHOUT_PANIC: &str = "Turn on yolo mode? Nexo Dot will send, pay, delete, and submit without asking you \
 first, for up to 1 hour. Stop still works.";
 /// Told once at launch when the panic shortcut cannot be registered.
 #[cfg(not(windows))]
@@ -147,7 +147,7 @@ pub fn show_without_focus(window: &tauri::WebviewWindow) -> Result<(), String> {
     Ok(())
 }
 
-/// A window of Gentle Dot is shown or hidden through tao (the panel, the Dot) while the returned
+/// A window of Nexo Dot is shown or hidden through tao (the panel, the Dot) while the returned
 /// change lives: a computer-control capture overlapping it is not returned.
 #[cfg(windows)]
 pub(crate) fn window_change() -> super::win::WindowChange {
@@ -195,7 +195,7 @@ pub fn start(app: &AppHandle, windows: Arc<dyn Windows>) -> Computer {
     let session = overlay.clone();
     let control = Arc::new(Control::new(move |event: &StateEvent| {
         if let Err(error) = events.emit(STATE_EVENT, event) {
-            eprintln!("gentle-dot: cannot report the computer-control state: {error}");
+            eprintln!("nexo-dot: cannot report the computer-control state: {error}");
         }
         if let Some(item) = events.try_state::<YoloMenuItem>() {
             let _ = item.0.set_checked(event.yolo);
@@ -214,14 +214,14 @@ pub fn start(app: &AppHandle, windows: Arc<dyn Windows>) -> Computer {
             let _ = overlay.send(Overlay::Mark(mark));
         };
         let endpoint = start_helper(app, control.clone(), desktop.clone(), glow, working.clone())
-            .map_err(|error| eprintln!("gentle-dot: computer control is unavailable: {error}"))
+            .map_err(|error| eprintln!("nexo-dot: computer control is unavailable: {error}"))
             .ok();
         watch_timeout(control.clone());
         // Without the overlay, `marks` is dropped: no rings can show, so every call that
         // captures or acts fails before doing anything (S5).
         match build_overlay(app, &number) {
             Ok(window) => run_overlay(app.clone(), window, number, control.clone(), working.clone(), marks),
-            Err(error) => eprintln!("gentle-dot: the computer-control glow is unavailable: {error}"),
+            Err(error) => eprintln!("nexo-dot: the computer-control glow is unavailable: {error}"),
         }
         Computer { control, endpoint, desktop, working }
     }
@@ -230,11 +230,11 @@ pub fn start(app: &AppHandle, windows: Arc<dyn Windows>) -> Computer {
         let desktop: Arc<dyn super::Desktop> = Arc::new(super::win::WinDesktop);
         let glow = move |mark| { let _ = overlay.send(Overlay::Mark(mark)); };
         let endpoint = start_helper(app, control.clone(), desktop.clone(), glow, working.clone())
-            .map_err(|error| eprintln!("gentle-dot: computer control is unavailable: {error}")).ok();
+            .map_err(|error| eprintln!("nexo-dot: computer control is unavailable: {error}")).ok();
         watch_timeout(control.clone());
         match build_glow(app) {
             Ok(window) => run_glow(app.clone(), window, control.clone(), working.clone(), marks),
-            Err(error) => eprintln!("gentle-dot: the computer-control glow is unavailable: {error}"),
+            Err(error) => eprintln!("nexo-dot: the computer-control glow is unavailable: {error}"),
         }
         Computer { control, endpoint, desktop, working }
     }
@@ -323,7 +323,7 @@ fn order_overlay(
         let _ = done.send(());
     });
     queued.map(|()| ordered).map_err(|error| {
-        eprintln!("gentle-dot: cannot show or hide the glow: {error}");
+        eprintln!("nexo-dot: cannot show or hide the glow: {error}");
         error.to_string()
     })
 }
@@ -416,14 +416,14 @@ fn run_overlay(
                         shown = true;
                     }
                     if let Err(error) = app.emit_to(GLOW_WINDOW, GLOW_EVENT, event) {
-                        eprintln!("gentle-dot: cannot draw the glow: {error}");
+                        eprintln!("nexo-dot: cannot draw the glow: {error}");
                     }
                 }
             }
         }
     });
     if let Err(error) = spawned {
-        eprintln!("gentle-dot: the computer-control glow is unavailable: {error}");
+        eprintln!("nexo-dot: the computer-control glow is unavailable: {error}");
     }
 }
 
@@ -445,7 +445,7 @@ fn build_glow(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
 #[cfg(windows)]
 fn run_glow(app: AppHandle, window: tauri::WebviewWindow, control: Arc<Control>, working: Arc<Working>, marks: std::sync::mpsc::Receiver<Overlay>) {
     let Ok(hwnd) = window.hwnd() else {
-        eprintln!("gentle-dot: the computer-control glow is unavailable: no window handle");
+        eprintln!("nexo-dot: the computer-control glow is unavailable: no window handle");
         return;
     };
     let hwnd = hwnd.0 as usize;
@@ -488,13 +488,13 @@ fn run_glow(app: AppHandle, window: tauri::WebviewWindow, control: Arc<Control>,
                     if !shown { super::win::show_overlay(window, true); shown = true; }
                     let event = super::glow::in_css_pixels(event, super::win::display_scale(display));
                     if let Err(error) = app.emit_to(GLOW_WINDOW, GLOW_EVENT, event) {
-                        eprintln!("gentle-dot: cannot draw the glow: {error}");
+                        eprintln!("nexo-dot: cannot draw the glow: {error}");
                     }
                 }
             }
         }
     });
-    if let Err(error) = spawned { eprintln!("gentle-dot: the computer-control glow is unavailable: {error}"); }
+    if let Err(error) = spawned { eprintln!("nexo-dot: the computer-control glow is unavailable: {error}"); }
 }
 
 /// Reports the timeout when it happens, not only at the next tool call.
@@ -594,7 +594,7 @@ pub fn toggle_yolo(app: &AppHandle) {
     std::thread::spawn(move || {
         let on = app.try_state::<Computer>().is_some_and(|c| c.control.yolo(SystemClock.now_ms()));
         if let Err(error) = set_yolo(&app, !on) {
-            eprintln!("gentle-dot: cannot switch yolo mode: {error}");
+            eprintln!("nexo-dot: cannot switch yolo mode: {error}");
         }
     });
 }
@@ -618,7 +618,7 @@ struct NativeDialogs {
 #[cfg(any(target_os = "macos", windows))]
 impl NativeDialogs {
     fn ask(&self, message: &str, choice: Choice) -> bool {
-        crate::alert::ask(&self.app, "Gentle Dot", message, choice)
+        crate::alert::ask(&self.app, "Nexo Dot", message, choice)
     }
 }
 
@@ -644,7 +644,7 @@ mod tests {
     #[test]
     #[cfg(not(windows))]
     fn the_grant_dialog_asks_exactly_what_the_spec_says() {
-        assert_eq!(GRANT_TEXT, "Allow Gentle Dot to see and control this Mac for 30 minutes?");
+        assert_eq!(GRANT_TEXT, "Allow Nexo Dot to see and control this Mac for 30 minutes?");
         assert_eq!(GRANT_CHOICE, Choice { allow: "Allow", refuse: "Deny" });
     }
 
@@ -653,7 +653,7 @@ mod tests {
     fn the_yolo_dialog_says_what_it_skips_and_for_how_long() {
         assert_eq!(
             YOLO_TEXT,
-            "Turn on yolo mode? Gentle Dot will send, pay, delete, and submit without asking you first, \
+            "Turn on yolo mode? Nexo Dot will send, pay, delete, and submit without asking you first, \
 for up to 1 hour. Stop and ⌥⇧Esc still work."
         );
         assert_eq!(YOLO_CHOICE, Choice { allow: "Turn On", refuse: "Cancel" });
@@ -662,9 +662,9 @@ for up to 1 hour. Stop and ⌥⇧Esc still work."
     #[test]
     #[cfg(windows)]
     fn windows_dialogs_name_the_pc_and_panic_shortcut() {
-        assert_eq!(GRANT_TEXT, "Allow Gentle Dot to see and control this PC for 30 minutes?");
+        assert_eq!(GRANT_TEXT, "Allow Nexo Dot to see and control this PC for 30 minutes?");
         assert_eq!(GRANT_CHOICE, Choice { allow: "Allow", refuse: "Deny" });
-        assert_eq!(YOLO_TEXT, "Turn on yolo mode? Gentle Dot will send, pay, delete, and submit without asking you first, \
+        assert_eq!(YOLO_TEXT, "Turn on yolo mode? Nexo Dot will send, pay, delete, and submit without asking you first, \
 for up to 1 hour. Stop and Alt+Shift+Esc still work.");
         assert_eq!(YOLO_CHOICE, Choice { allow: "Turn On", refuse: "Cancel" });
     }
@@ -674,7 +674,7 @@ for up to 1 hour. Stop and Alt+Shift+Esc still work.");
         assert_eq!(yolo_text(true), YOLO_TEXT);
         assert_eq!(
             yolo_text(false),
-            "Turn on yolo mode? Gentle Dot will send, pay, delete, and submit without asking you first, \
+            "Turn on yolo mode? Nexo Dot will send, pay, delete, and submit without asking you first, \
 for up to 1 hour. Stop still works."
         );
     }

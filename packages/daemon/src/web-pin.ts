@@ -10,7 +10,7 @@
  */
 import { randomBytes, type ScryptOptions, scrypt, timingSafeEqual } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { PIN_PATTERN, type PinStatus } from "@gentle-dot/protocol";
+import { PIN_PATTERN, type PinStatus } from "@nexo-dot/protocol";
 import { writePrivateFile } from "./private-file.ts";
 
 export const PIN_FILE = "web-pin.json";

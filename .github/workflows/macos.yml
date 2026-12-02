@@ -57,8 +57,8 @@ jobs:
           # The stager validates host/target support before downloads. Currently arm64 only;
           # an x64 runner must fail explicitly until the existing stager supports that target.
           # It builds the daemon and UI, verifies downloads, and records runtime versions.
-          node scripts/package/stage-runtime.mjs --target "$target" --out "$RUNNER_TEMP/gentle-dot-runtime"
+          node scripts/package/stage-runtime.mjs --target "$target" --out "$RUNNER_TEMP/nexo-dot-runtime"
 
       # Isolated HOME, engine idle, clean stop, and an unchanged read-only runtime copy.
       - name: Smoke staged runtime
-        run: node scripts/package/smoke-runtime.mjs --runtime "$RUNNER_TEMP/gentle-dot-runtime" --read-only --timeout 240
+        run: node scripts/package/smoke-runtime.mjs --runtime "$RUNNER_TEMP/nexo-dot-runtime" --read-only --timeout 240

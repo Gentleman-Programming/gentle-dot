@@ -2,7 +2,7 @@
  * The daemon's claim on the folders it owns.
  *
  * The port bind only stops a second daemon on the *same* port, and the port comes from
- * `GENTLE_DOT_PORT` or `config.json` (`config.ts`), so two daemons on one data folder are reachable
+ * `NEXO_DOT_PORT` or `config.json` (`config.ts`), so two daemons on one data folder are reachable
  * by overriding the port. They would then share the engine's home and its setup lock, the sessions
  * folder, and the private memory server — and W5b's owner record is last-writer-wins, so a later
  * start could clear a lock a live engine still holds.
@@ -20,10 +20,10 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { isProcessAlive } from "./setup-lock.ts";
 
 /** The daemon's claim file, in every folder a daemon owns. */
-export const DAEMON_CLAIM_FILE = ".gentle-dot-daemon.lock";
+export const DAEMON_CLAIM_FILE = ".nexo-dot-daemon.lock";
 
 /** What a claim record starts with, so a file this code did not write is never read as one. */
-export const DAEMON_CLAIM_MARK = "gentle-dot-daemon";
+export const DAEMON_CLAIM_MARK = "nexo-dot-daemon";
 
 /** How many times a losing race may retry before the claim refuses instead of spinning. */
 const MAX_ATTEMPTS = 3;
@@ -68,7 +68,7 @@ export function daemonClaimDirs(dataDir: string, agentHome?: string): string[] {
 
 /** The pid in a claim record of ours, or undefined when the text is not one. */
 function heldPid(text: string): number | undefined {
-	const match = /^gentle-dot-daemon (\d+)\n?$/.exec(text);
+	const match = /^nexo-dot-daemon (\d+)\n?$/.exec(text);
 	if (!match?.[1]) return undefined;
 	const pid = Number(match[1]);
 	return pid > 0 ? pid : undefined;
@@ -153,6 +153,6 @@ export function daemonClaimMessage(
 ): string {
 	const file = join(outcome.dir, DAEMON_CLAIM_FILE);
 	if (outcome.status === "already-running")
-		return `another Gentle Dot assistant is already running on this data folder (pid ${outcome.pid} holds ${file}); stop it, or give this one a folder of its own with GENTLE_DOT_DATA_DIR`;
-	return `the claim file ${file} is not a record this assistant wrote and cannot be read as a pid; refusing to start. Delete that file if no Gentle Dot assistant is running`;
+		return `another Nexo Dot assistant is already running on this data folder (pid ${outcome.pid} holds ${file}); stop it, or give this one a folder of its own with NEXO_DOT_DATA_DIR`;
+	return `the claim file ${file} is not a record this assistant wrote and cannot be read as a pid; refusing to start. Delete that file if no Nexo Dot assistant is running`;
 }

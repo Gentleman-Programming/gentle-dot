@@ -16,7 +16,7 @@ import { expectPosixMode } from "./support/posix-modes.ts";
 const scratchDirs: string[] = [];
 
 function scratch(): string {
-	const dir = mkdtempSync(join(tmpdir(), "gentle-dot-claim-"));
+	const dir = mkdtempSync(join(tmpdir(), "nexo-dot-claim-"));
 	scratchDirs.push(dir);
 	return dir;
 }
@@ -89,7 +89,7 @@ describe("claimDaemonDirs", () => {
 		const io = memoryIo();
 		const outcome = claimDaemonDirs([dir], io, alive, 4242);
 		expect(outcome).toEqual({ status: "claimed", files: [claimPath(dir)] });
-		expect(io.files.get(claimPath(dir))).toBe("gentle-dot-daemon 4242\n");
+		expect(io.files.get(claimPath(dir))).toBe("nexo-dot-daemon 4242\n");
 	});
 
 	it("creates every folder it claims, so a fresh one needs no earlier write", () => {
@@ -103,19 +103,19 @@ describe("claimDaemonDirs", () => {
 	it("refuses a folder a live process holds, and names the pid", () => {
 		const dir = scratch();
 		const io = memoryIo();
-		io.files.set(claimPath(dir), "gentle-dot-daemon 4242\n");
+		io.files.set(claimPath(dir), "nexo-dot-daemon 4242\n");
 		const outcome = claimDaemonDirs([dir], io, alive, 7);
 		expect(outcome).toEqual({ status: "already-running", dir, pid: 4242 });
 		// The holder's record is left exactly as it was: the file is not ours to rewrite.
-		expect(io.files.get(claimPath(dir))).toBe("gentle-dot-daemon 4242\n");
+		expect(io.files.get(claimPath(dir))).toBe("nexo-dot-daemon 4242\n");
 	});
 
 	it("takes over a folder whose recorded pid is dead", () => {
 		const dir = scratch();
 		const io = memoryIo();
-		io.files.set(claimPath(dir), "gentle-dot-daemon 4242\n");
+		io.files.set(claimPath(dir), "nexo-dot-daemon 4242\n");
 		expect(claimDaemonDirs([dir], io, dead, 7)).toEqual({ status: "claimed", files: [claimPath(dir)] });
-		expect(io.files.get(claimPath(dir))).toBe("gentle-dot-daemon 7\n");
+		expect(io.files.get(claimPath(dir))).toBe("nexo-dot-daemon 7\n");
 	});
 
 	it("takes over an empty record, which is ours half written", () => {
@@ -123,7 +123,7 @@ describe("claimDaemonDirs", () => {
 		const io = memoryIo();
 		io.files.set(claimPath(dir), "");
 		expect(claimDaemonDirs([dir], io, alive, 7)).toEqual({ status: "claimed", files: [claimPath(dir)] });
-		expect(io.files.get(claimPath(dir))).toBe("gentle-dot-daemon 7\n");
+		expect(io.files.get(claimPath(dir))).toBe("nexo-dot-daemon 7\n");
 	});
 
 	it("refuses a foreign file and leaves its contents untouched", () => {
@@ -137,15 +137,15 @@ describe("claimDaemonDirs", () => {
 	it("refuses a record that carries the mark but no usable pid", () => {
 		const dir = scratch();
 		const io = memoryIo();
-		io.files.set(claimPath(dir), "gentle-dot-daemon not-a-pid\n");
+		io.files.set(claimPath(dir), "nexo-dot-daemon not-a-pid\n");
 		expect(claimDaemonDirs([dir], io, dead, 7)).toEqual({ status: "unproven", dir });
-		expect(io.files.get(claimPath(dir))).toBe("gentle-dot-daemon not-a-pid\n");
+		expect(io.files.get(claimPath(dir))).toBe("nexo-dot-daemon not-a-pid\n");
 	});
 
 	it("refuses a record it cannot read", () => {
 		const dir = scratch();
 		const io = memoryIo();
-		io.files.set(claimPath(dir), "gentle-dot-daemon 1\n");
+		io.files.set(claimPath(dir), "nexo-dot-daemon 1\n");
 		io.read = () => {
 			throw Object.assign(new Error("EACCES"), { code: "EACCES" });
 		};
@@ -166,7 +166,7 @@ describe("claimDaemonDirs", () => {
 		const first = scratch();
 		const second = scratch();
 		const io = memoryIo();
-		io.files.set(claimPath(second), "gentle-dot-daemon 4242\n");
+		io.files.set(claimPath(second), "nexo-dot-daemon 4242\n");
 		expect(claimDaemonDirs([first, second], io, alive, 7)).toEqual({
 			status: "already-running",
 			dir: second,
@@ -179,7 +179,7 @@ describe("claimDaemonDirs", () => {
 	it("gives up rather than looping when a stale record can never be replaced", () => {
 		const dir = scratch();
 		const io = memoryIo();
-		io.files.set(claimPath(dir), "gentle-dot-daemon 4242\n");
+		io.files.set(claimPath(dir), "nexo-dot-daemon 4242\n");
 		// A record that always reads as a dead pid whose file cannot be removed: the loser of a race
 		// must refuse, never spin.
 		io.remove = () => {};
@@ -199,9 +199,9 @@ describe("releaseDaemonClaims", () => {
 	it("leaves a record that names another pid alone", () => {
 		const dir = scratch();
 		const io = memoryIo();
-		io.files.set(claimPath(dir), "gentle-dot-daemon 4242\n");
+		io.files.set(claimPath(dir), "nexo-dot-daemon 4242\n");
 		releaseDaemonClaims([claimPath(dir)], io, 7);
-		expect(io.files.get(claimPath(dir))).toBe("gentle-dot-daemon 4242\n");
+		expect(io.files.get(claimPath(dir))).toBe("nexo-dot-daemon 4242\n");
 	});
 
 	it("ignores a claim file that is already gone", () => {
@@ -241,7 +241,7 @@ describe("claimDaemonDirs on the real filesystem", () => {
 		const first = claimDaemonDirs([dir], undefined, undefined, process.pid);
 		expect(first.status).toBe("claimed");
 		if (first.status !== "claimed") throw new Error("the first claim failed");
-		expect(readFileSync(claimPath(dir), "utf8")).toBe(`gentle-dot-daemon ${process.pid}\n`);
+		expect(readFileSync(claimPath(dir), "utf8")).toBe(`nexo-dot-daemon ${process.pid}\n`);
 
 		// The real pid-liveness reader: this very process holds it, so the second claim is refused.
 		expect(claimDaemonDirs([dir]).status).toBe("already-running");

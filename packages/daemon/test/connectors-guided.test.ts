@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { ServerPayload } from "@gentle-dot/protocol";
+import type { ServerPayload } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import { CATALOG, ConnectorManager, ConnectorStore, renderMcpJson } from "../src/connectors.ts";
 import { MemorySecretSource } from "../src/secret-source.ts";

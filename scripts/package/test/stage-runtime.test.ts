@@ -13,26 +13,26 @@ describe("Windows staging install", () => {
 	it("admits only explicitly provisioned Go and adds only its directory to installer PATH", () => {
 		const source = {
 			SystemRoot: "C:\\Windows",
-			GENTLE_DOT_BUILD_GO: "C:\\Program Files\\Go\\bin\\go.exe",
+			NEXO_DOT_BUILD_GO: "C:\\Program Files\\Go\\bin\\go.exe",
 			PATH: "C:\\private-tools",
 			SECRET: "omit",
 		};
-		expect(windowsBuildGo(source, () => true)).toBe(source.GENTLE_DOT_BUILD_GO);
+		expect(windowsBuildGo(source, () => true)).toBe(source.NEXO_DOT_BUILD_GO);
 		const usage =
-			"GENTLE_DOT_BUILD_GO must be the full path of the real go.exe in GOROOT\\bin (not a Scoop or Chocolatey shim), such as C:\\Program Files\\Go\\bin\\go.exe.";
+			"NEXO_DOT_BUILD_GO must be the full path of the real go.exe in GOROOT\\bin (not a Scoop or Chocolatey shim), such as C:\\Program Files\\Go\\bin\\go.exe.";
 		expect(() => windowsBuildGo({}, () => true)).toThrow(usage);
 		expect(() => windowsBuildGo(source, () => false)).toThrow(
-			"GENTLE_DOT_BUILD_GO names C:\\Program Files\\Go\\bin\\go.exe, which is not an existing file.",
+			"NEXO_DOT_BUILD_GO names C:\\Program Files\\Go\\bin\\go.exe, which is not an existing file.",
 		);
 		for (const value of ["go.exe", "C:\\tools;other\\go.exe", "C:\\tools\\other.exe"]) {
-			expect(() => windowsBuildGo({ GENTLE_DOT_BUILD_GO: value }, () => true)).toThrow(usage);
+			expect(() => windowsBuildGo({ NEXO_DOT_BUILD_GO: value }, () => true)).toThrow(usage);
 		}
-		const env = installerEnv("C:\\stage", "C:\\cache", "win-x64", source, source.GENTLE_DOT_BUILD_GO);
+		const env = installerEnv("C:\\stage", "C:\\cache", "win-x64", source, source.NEXO_DOT_BUILD_GO);
 		expect(env.PATH).toBe(
 			"C:\\stage\\node\\bin;C:\\Windows\\System32;C:\\Windows;C:\\Program Files\\Go\\bin",
 		);
 		expect(env.SECRET).toBeUndefined();
-		expect(env.GENTLE_DOT_BUILD_GO).toBeUndefined();
+		expect(env.NEXO_DOT_BUILD_GO).toBeUndefined();
 		expect(source.PATH).toBe("C:\\private-tools");
 	});
 
@@ -108,7 +108,7 @@ describe("Windows staging install", () => {
 });
 
 describe("pnpm invocation", () => {
-	const args = ["--filter", "@gentle-dot/ui", "build"];
+	const args = ["--filter", "@nexo-dot/ui", "build"];
 
 	it("runs pnpm's own JavaScript entry through Node on Windows, never a .cmd shim", () => {
 		expect(

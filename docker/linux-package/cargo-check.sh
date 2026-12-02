@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside gentle-dot-linux-check (see Dockerfile.check). Copies the working tree mounted at
+# Runs inside nexo-dot-linux-check (see Dockerfile.check). Copies the working tree mounted at
 # /src and checks the desktop crate on Linux (S25.7):
 #   1. `cargo test` and `cargo clippy --all-targets -- -D warnings`;
 #   2. the Secret Service store against no session bus, a bus with no provider, GNOME Keyring
@@ -65,17 +65,17 @@ step "Secret Service: GNOME Keyring unlocked with a test password, then locked"
 	fresh_home
 	export -f ignored
 	dbus-run-session -- bash -euc '
-		printf "gentle-dot-test" | gnome-keyring-daemon --unlock --components=secrets >/dev/null
+		printf "nexo-dot-test" | gnome-keyring-daemon --unlock --components=secrets >/dev/null
 		ignored secure_store::linux::tests::real_secret_service_keeps_the_contract_under_a_throwaway_service
 		# Encrypted at rest: a stored value never appears in the keyring files.
-		printf "at-rest-marker-7f3a" | secret-tool store --label=at-rest app gentle-dot-test
+		printf "at-rest-marker-7f3a" | secret-tool store --label=at-rest app nexo-dot-test
 		sleep 1
 		if grep -rq "at-rest-marker-7f3a" "$HOME/.local/share/keyrings"; then
 			echo "the keyring file holds the value in the clear" >&2
 			exit 1
 		fi
 		echo "at rest: $(ls "$HOME/.local/share/keyrings") hold no stored value in the clear"
-		secret-tool clear app gentle-dot-test
+		secret-tool clear app nexo-dot-test
 		# The same keyring, locked: a put needs an unlock prompt that cannot be shown here.
 		gnome-keyring-daemon --replace --components=secrets >/dev/null 2>&1 </dev/null
 		sleep 1

@@ -1,6 +1,6 @@
 // Server mode as it runs in the container (S25.8, B1): these tests need root and real engine and
 // connector users, so they run only inside the image (docs/design.md §8, server mode):
-//   GENTLE_DOT_TEST_ENGINE_USER=dot GENTLE_DOT_TEST_CONNECTOR_USER=dotmcp vitest run <this file>
+//   NEXO_DOT_TEST_ENGINE_USER=dot NEXO_DOT_TEST_CONNECTOR_USER=dotmcp vitest run <this file>
 // Everywhere else they are skipped. The engine's user plants links and commands in its own files
 // before the daemon starts; the root daemon must never run, read, or write through them.
 import { randomBytes } from "node:crypto";
@@ -19,7 +19,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ServerMessage } from "@gentle-dot/protocol";
+import type { ServerMessage } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { type DotDaemon, startDaemon } from "../src/daemon.ts";
@@ -30,8 +30,8 @@ import { FAKE_AGENT, waitFor } from "./helpers.ts";
 import { expectPosixMode } from "./support/posix-modes.ts";
 
 const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
-const ENGINE_USER = process.env.GENTLE_DOT_TEST_ENGINE_USER;
-const CONNECTOR_USER = process.env.GENTLE_DOT_TEST_CONNECTOR_USER;
+const ENGINE_USER = process.env.NEXO_DOT_TEST_ENGINE_USER;
+const CONNECTOR_USER = process.env.NEXO_DOT_TEST_CONNECTOR_USER;
 const asRoot = process.getuid?.() === 0 && ENGINE_USER !== undefined && CONNECTOR_USER !== undefined;
 const ENGINE_DIRS = ["agent", "home", "workspace", "sessions", "gentle-ai"];
 
@@ -67,7 +67,7 @@ function engineFiles(dataDir: string): { path: string; uid: number; text: string
 async function setup(plant: (dataDir: string, engineUid: number) => void = () => {}) {
 	const engine = lookupUser(ENGINE_USER ?? "", readFileSync("/etc/passwd", "utf8"));
 	const connector = lookupUser(CONNECTOR_USER ?? "", readFileSync("/etc/passwd", "utf8"));
-	const dataDir = mkdtempSync(join(tmpdir(), "gentle-dot-root-"));
+	const dataDir = mkdtempSync(join(tmpdir(), "nexo-dot-root-"));
 	for (const name of ENGINE_DIRS) mkdirSync(join(dataDir, name), { recursive: true });
 	plant(dataDir, engine.uid);
 	const env = { ...process.env };

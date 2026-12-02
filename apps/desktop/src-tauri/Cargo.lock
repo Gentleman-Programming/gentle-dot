@@ -1401,48 +1401,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "gentle-dot"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "block2",
- "bzip2 0.6.1",
- "core-foundation",
- "dbus",
- "dbus-secret-service",
- "getrandom 0.3.4",
- "image",
- "libc",
- "objc2",
- "objc2-app-kit",
- "objc2-application-services",
- "objc2-av-foundation",
- "objc2-avf-audio",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-foundation",
- "objc2-screen-capture-kit",
- "objc2-speech",
- "security-framework",
- "serde",
- "serde_json",
- "sha2",
- "sherpa-onnx",
- "tar",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-dialog",
- "tauri-plugin-global-shortcut",
- "tauri-plugin-opener",
- "tauri-plugin-single-instance",
- "tiny_http",
- "ureq",
- "windows",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "gethostname"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2454,6 +2412,48 @@ name = "new_debug_unreachable"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
+
+[[package]]
+name = "nexo-dot"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "block2",
+ "bzip2 0.6.1",
+ "core-foundation",
+ "dbus",
+ "dbus-secret-service",
+ "getrandom 0.3.4",
+ "image",
+ "libc",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-application-services",
+ "objc2-av-foundation",
+ "objc2-avf-audio",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-foundation",
+ "objc2-screen-capture-kit",
+ "objc2-speech",
+ "security-framework",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sherpa-onnx",
+ "tar",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-dialog",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-opener",
+ "tauri-plugin-single-instance",
+ "tiny_http",
+ "ureq",
+ "windows",
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "nix"

@@ -1,6 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
-import type { ServerMessage } from "@gentle-dot/protocol";
+import type { ServerMessage } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import {
@@ -27,7 +27,7 @@ async function daemon(
 	const dataDir = tempDir();
 	const uiDir = join(dataDir, "ui");
 	mkdirSync(uiDir);
-	writeFileSync(join(uiDir, "index.html"), "<!doctype html><title>Gentle Dot</title>");
+	writeFileSync(join(uiDir, "index.html"), "<!doctype html><title>Nexo Dot</title>");
 	writeFileSync(join(uiDir, "app.js"), "console.log('app')");
 	const d = await startDaemon({
 		port: 0,
@@ -117,12 +117,12 @@ describe("gateway", () => {
 		await waitFor(() => client.messages.some((m) => m.type === "ready"));
 	});
 
-	it("keeps one continuous chat unless GENTLE_DOT_CONVERSATIONS=1 turns the conversations list on", async () => {
-		vi.stubEnv("GENTLE_DOT_CONVERSATIONS", "");
+	it("keeps one continuous chat unless NEXO_DOT_CONVERSATIONS=1 turns the conversations list on", async () => {
+		vi.stubEnv("NEXO_DOT_CONVERSATIONS", "");
 		try {
 			const single = await authed(await daemon(process.env, {}));
 			expect(single.messages[0]).toMatchObject({ type: "ready", features: { conversations: false } });
-			vi.stubEnv("GENTLE_DOT_CONVERSATIONS", "1");
+			vi.stubEnv("NEXO_DOT_CONVERSATIONS", "1");
 			const several = await authed(await daemon(process.env, {}));
 			expect(several.messages[0]).toMatchObject({ type: "ready", features: { conversations: true } });
 		} finally {
@@ -537,7 +537,7 @@ describe("own instance", () => {
 			ENGRAM_DATA_DIR: join(realHome, ".engram"),
 			ENGRAM_URL: "http://127.0.0.1:7437",
 			// The approval guard's policy: no connector is on yet.
-			GENTLE_DOT_CONNECTOR_POLICY: expect.stringContaining('"connectors":{}'),
+			NEXO_DOT_CONNECTOR_POLICY: expect.stringContaining('"connectors":{}'),
 			// Subagents on, behind the proxy and with the guard (S25.4).
 			GENTLE_PI_AGENTS: "1",
 		});
@@ -559,11 +559,11 @@ describe("own instance", () => {
 	it("shows the access key only on an interactive terminal", () => {
 		const url = "http://127.0.0.1:4317/#token=secret-token";
 		const dataDir = join(tempDir(), "data");
-		expect(startupMessage(url, dataDir, true)).toBe(`Gentle Dot is running at ${url}`);
+		expect(startupMessage(url, dataDir, true)).toBe(`Nexo Dot is running at ${url}`);
 		const piped = startupMessage(url, dataDir, false);
 		expect(piped).not.toContain("secret-token");
 		expect(piped).toBe(
-			`Gentle Dot is running at http://127.0.0.1:4317/ (the access key is in ${join(dataDir, "token")})`,
+			`Nexo Dot is running at http://127.0.0.1:4317/ (the access key is in ${join(dataDir, "token")})`,
 		);
 	});
 });
@@ -576,7 +576,7 @@ describe("white label", () => {
 		const at = argv.indexOf("--append-system-prompt");
 		expect(at).toBeGreaterThan(-1);
 		const identity = readFileSync(argv[at + 1] ?? "", "utf8");
-		expect(identity).toContain("You are Gentle Dot");
+		expect(identity).toContain("You are Nexo Dot");
 		expect(d.supervisor.state).toBe("ready");
 	});
 
@@ -594,7 +594,7 @@ describe("white label", () => {
 		const client = await authed(d);
 		send(client, { type: "send", text: "ask:confirm" });
 		const ask = await find(client, "ask");
-		expect(ask.ask.message).toBe("Gentle Dot wants to continue");
+		expect(ask.ask.message).toBe("Nexo Dot wants to continue");
 	});
 
 	it("refuses internal slash commands", async () => {
@@ -611,7 +611,7 @@ describe("http", () => {
 		const d = await daemon();
 		const base = `http://127.0.0.1:${d.port}`;
 		expect(await (await fetch(`${base}/app.js`)).text()).toBe("console.log('app')");
-		expect(await (await fetch(`${base}/some/route`)).text()).toContain("<title>Gentle Dot</title>");
+		expect(await (await fetch(`${base}/some/route`)).text()).toContain("<title>Nexo Dot</title>");
 		const traversal = await fetch(`${base}/..%2f..%2fpackage.json`);
 		expect(await traversal.text()).not.toContain('"name"');
 	});

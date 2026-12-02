@@ -46,7 +46,7 @@ async function main(): Promise<void> {
 	// The desktop app that launched the daemon hands over its private channel on fd 3 (S25.1); it is
 	// opened before anything is spawned, and refused if children would inherit it.
 	const appChannel = process.platform === "win32" ? undefined : inheritedAppSocket({ log });
-	// Server mode only when GENTLE_DOT_VPS says so (S25.8). The secrets key is read once and removed
+	// Server mode only when NEXO_DOT_VPS says so (S25.8). The secrets key is read once and removed
 	// from the process environment, so no child the daemon starts can inherit it.
 	const vps = loadVpsOptions(process.env, { uid: process.getuid?.() ?? -1 });
 	delete process.env[SECRETS_KEY_VAR];

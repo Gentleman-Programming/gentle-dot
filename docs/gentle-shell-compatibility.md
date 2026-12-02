@@ -1,6 +1,6 @@
 # Gentle Shell profile compatibility
 
-Gentle Dot preserves Gentle Shell 4.7 profile workflow metadata when managing model profiles. This is format compatibility, not a new UI control or permission to enable a delegation mode.
+Nexo Dot preserves Gentle Shell 4.7 profile workflow metadata when managing model profiles. This is format compatibility, not a new UI control or permission to enable a delegation mode.
 
 ## Stored profiles
 

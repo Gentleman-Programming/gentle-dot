@@ -7,7 +7,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { McpClient, type McpError, StreamableHttpTransport, type Tool } from "@earendil-works/pi-mcp";
-import type { ServerMessage } from "@gentle-dot/protocol";
+import type { ServerMessage } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { type DotDaemon, startDaemon } from "../src/daemon.ts";
@@ -193,7 +193,7 @@ describe("connectors through the daemon's proxy (regression, S25.4)", () => {
 			requestId: expect.any(String),
 			method: "app",
 			title: "Allow Notion to create pages?",
-			message: "Waiting for your answer in the Gentle Dot app.",
+			message: "Waiting for your answer in the Nexo Dot app.",
 		});
 		await waitFor(() => d.bridge.agentState === "needs_you");
 		raw({ type: "ui_response", requestId: ask.ask.requestId, confirmed: true });

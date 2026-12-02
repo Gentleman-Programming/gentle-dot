@@ -133,7 +133,7 @@ function prepareOut(out) {
 	if (existsSync(out) && readdirSync(out).length > 0) {
 		const manifest = join(out, "MANIFEST.json");
 		const previous = existsSync(manifest) && JSON.parse(readFileSync(manifest, "utf8")).name;
-		if (previous !== "gentle-dot-runtime")
+		if (previous !== "nexo-dot-runtime")
 			throw new Error(`${out} is not empty and holds no staged runtime; choose an empty folder.`);
 		rmSync(out, { recursive: true });
 	}
@@ -294,7 +294,7 @@ async function stageEngram(out, target, requested) {
 }
 
 /**
- * Gentle Dot's own Engram guard.
+ * Nexo Dot's own Engram guard.
  *
  * The providers reach local Engram data only by running `ENGRAM_BIN`, and the guard they get today
  * is a `#!/bin/sh` script from Gentle Shell, which Windows cannot start: the notice said the binary
@@ -346,7 +346,7 @@ async function main() {
 
 	const node = await stageNode(out, target);
 	say("Daemon (build:runtime)");
-	const daemonBuild = pnpmInvocation(["--filter", "@gentle-dot/daemon", "build:runtime", "--", "--out", out]);
+	const daemonBuild = pnpmInvocation(["--filter", "@nexo-dot/daemon", "build:runtime", "--", "--out", out]);
 	run(daemonBuild.command, daemonBuild.args, { cwd: REPO });
 	const modules = installDaemonModules(out, target, goExecutable);
 	const engram = await stageEngram(out, target, options.engramVersion);
@@ -354,7 +354,7 @@ async function main() {
 	const guard = stageEngramGuard(out, target);
 	say(`Staged ${guard}`);
 	say("Web UI");
-	const uiBuild = pnpmInvocation(["--filter", "@gentle-dot/ui", "build"]);
+	const uiBuild = pnpmInvocation(["--filter", "@nexo-dot/ui", "build"]);
 	run(uiBuild.command, uiBuild.args, { cwd: REPO });
 	cpSync(join(REPO, "packages", "ui", "dist", "app"), join(out, "ui"), { recursive: true });
 

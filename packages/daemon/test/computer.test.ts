@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { ConnectorInfo, ServerMessage } from "@gentle-dot/protocol";
+import type { ConnectorInfo, ServerMessage } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { type DotDaemon, startDaemon } from "../src/daemon.ts";
@@ -66,7 +66,7 @@ async function setup(options: Setup = {}) {
 		existsSync(mcpFile) ? JSON.parse(readFileSync(mcpFile, "utf8")).mcpServers : {};
 	const agentEnv = () => readFileSync(envFile, "utf8");
 	const policy = () =>
-		JSON.parse(JSON.parse(agentEnv()).GENTLE_DOT_CONNECTOR_POLICY ?? "{}") as {
+		JSON.parse(JSON.parse(agentEnv()).NEXO_DOT_CONNECTOR_POLICY ?? "{}") as {
 			builtin?: string[];
 			connectors?: Record<string, { mode: string }>;
 		};

@@ -68,7 +68,7 @@ impl MacDesktop {
     }
 
     /// The element under `at`. A hit test that went through the click-through overlay lands on
-    /// Gentle Dot, so it is redone inside the app that owns the window there.
+    /// Nexo Dot, so it is redone inside the app that owns the window there.
     fn hit_test(&self, at: Point) -> Option<CFRetained<AXUIElement>> {
         let element = ax_element_at(&system_wide(), at)?;
         let Some(hit_pid) = ax_pid(&element) else {
@@ -574,7 +574,7 @@ impl Desktop for MacDesktop {
 
     /// The owner of the frontmost app window under the point (the pointer, other window
     /// server layers, and the glow overlay skipped), else the app whose Accessibility element
-    /// is there (Gentle Dot, and so refused, if that lands on the overlay).
+    /// is there (Nexo Dot, and so refused, if that lands on the overlay).
     fn window_owner_at(&self, at: Point) -> Option<AppIdentity> {
         if let Some(row) = owner_row_at(&window_rows(), at, self.overlay()) {
             return Some(identity_of(row.pid, &row.owner_name));

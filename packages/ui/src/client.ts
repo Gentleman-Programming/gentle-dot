@@ -1,4 +1,4 @@
-import { type ClientMessage, CloseCode, PROTOCOL_VERSION, type ServerMessage } from "@gentle-dot/protocol";
+import { type ClientMessage, CloseCode, PROTOCOL_VERSION, type ServerMessage } from "@nexo-dot/protocol";
 import type { ConnectionStatus } from "./store.ts";
 
 export interface ConnectionInfo {
@@ -14,7 +14,7 @@ interface ClientHandlers {
 }
 
 const BACKOFF_MS = [500, 1000, 2000, 5000];
-const TOKEN_KEY = "gentle-dot-token";
+const TOKEN_KEY = "nexo-dot-token";
 
 /** One WebSocket session with the daemon: hello, reconnect with backoff, and history refresh. */
 export class DotClient {

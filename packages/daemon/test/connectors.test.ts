@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import type { ServerPayload } from "@gentle-dot/protocol";
+import type { ServerPayload } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	bundledMcpCli,

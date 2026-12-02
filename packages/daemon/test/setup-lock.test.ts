@@ -19,7 +19,7 @@ const scratchDirs: string[] = [];
 const running: AgentSupervisor[] = [];
 
 function scratch(): string {
-	const dir = mkdtempSync(join(tmpdir(), "gentle-dot-setup-lock-"));
+	const dir = mkdtempSync(join(tmpdir(), "nexo-dot-setup-lock-"));
 	scratchDirs.push(dir);
 	return dir;
 }

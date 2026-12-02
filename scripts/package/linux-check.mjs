@@ -33,7 +33,7 @@ function main() {
 				"run",
 				"--rm",
 				"--name",
-				`gentle-dot-linux-check-${distro}-${arch}`,
+				`nexo-dot-linux-check-${distro}-${arch}`,
 				"--platform",
 				ARCHES[arch].platform,
 				"-v",

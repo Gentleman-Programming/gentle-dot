@@ -54,7 +54,7 @@ describe("AgentSupervisor", () => {
 			const { supervisor } = fakeSupervisor({
 				platform: "win32",
 				args: [script, "--home", "/agent"],
-				env: { GENTLE_DOT_RUNTIME: runtime, GENTLE_SHELL_NO_AUTO_SETUP: "0" },
+				env: { NEXO_DOT_RUNTIME: runtime, GENTLE_SHELL_NO_AUTO_SETUP: "0" },
 				prepareSpawn: () => ({ GENTLE_PI_SKIP_GENTLE_AI_INSTALL: "0", PREPARED: "yes" }),
 			});
 			for (let attempt = 0; attempt < 2; attempt++) {

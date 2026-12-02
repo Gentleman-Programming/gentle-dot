@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import type { ServerMessage } from "@gentle-dot/protocol";
+import type { ServerMessage } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { createModelAuthRuntime, resolveAgentHome } from "../src/auth.ts";
@@ -297,6 +297,6 @@ describe("resolveAgentHome", () => {
 			assistantHome,
 		);
 		const override = join(dataDir, "y");
-		expect(resolveAgentHome({ GENTLE_DOT_AGENT_HOME: override }, dataDir)).toBe(override);
+		expect(resolveAgentHome({ NEXO_DOT_AGENT_HOME: override }, dataDir)).toBe(override);
 	});
 });

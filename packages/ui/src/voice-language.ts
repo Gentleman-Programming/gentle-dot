@@ -3,7 +3,7 @@
  * by itself, so a Mac set to English heard Spanish as noise; the local model (Parakeet) detects
  * it and ignores this. Kept in this window's storage; empty means the system language.
  */
-const KEY = "gentle-dot-voice-language";
+const KEY = "nexo-dot-voice-language";
 
 export const VOICE_LANGUAGES: readonly (readonly [locale: string, label: string])[] = [
 	["", "Automatic (system language)"],

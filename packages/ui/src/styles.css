@@ -1,33 +1,40 @@
-/* Visual tokens measured from gentlemanprogramming.com (S15). Dark only. */
+@import "./nexo-tokens.css";
+
+/* Nexo Dot styles on the Nexo World tokens. Dark only. */
 :root {
-	--bg: #1a1218;
-	--bg-glass: rgba(26, 18, 24, 0.82);
-	--surface: #20161e;
-	--surface-2: #241822;
-	--line: #342230;
-	--text: #f6eff3;
-	--muted: #a78e9b;
-	--accent: #f095c8;
-	/* Text on the pink accent: white is 2.13:1 there, this is 8.60:1 (the site's pills do the same). */
-	--accent-ink: #1a1218;
-	--accent-soft: rgba(240, 149, 200, 0.12);
-	--accent-line: rgba(240, 149, 200, 0.35);
-	--accent-shadow: 0 10px 30px rgba(240, 149, 200, 0.3);
-	--green: #b4e7c7;
-	--red: #ff718f;
-	--yellow: #e0c27a;
-	/* The rose Dot's badge (S9) keeps its own amber. */
-	--amber: #f5a524;
-	--radius-sm: 8px;
-	--radius-md: 12px;
-	--radius-lg: 16px;
-	--radius-pill: 999px;
-	--radius: 20px;
+	/* Nexo World tokens (nexo-tokens.css); the names below are the ones this UI uses. */
+	--bg: var(--nexo-bg);
+	--bg-glass: var(--nexo-bg-glass);
+	--surface: var(--nexo-surface);
+	--surface-2: var(--nexo-surface-2);
+	--line: var(--nexo-line);
+	--text: var(--nexo-text);
+	--muted: var(--nexo-text-muted);
+	--accent: var(--nexo-accent);
+	--accent-ink: var(--nexo-accent-ink);
+	--accent-hover: color-mix(in srgb, var(--accent) 80%, white);
+	--accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+	--accent-line: color-mix(in srgb, var(--accent) 35%, transparent);
+	--accent-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 30%, transparent);
+	--neon: var(--nexo-neon);
+	--neon-soft: color-mix(in srgb, var(--neon) 35%, transparent);
+	--core: var(--nexo-core);
+	--green: var(--nexo-success);
+	--red: var(--nexo-danger);
+	--yellow: var(--nexo-warning);
+	--amber: var(--nexo-attention);
+	/* "Needs you" (rim and badge, S9): Nexo World's cyan, so it stands out from the Dot's amber. */
+	--call: var(--nexo-app-world);
+	--radius-sm: var(--nexo-radius-sm);
+	--radius-md: var(--nexo-radius-md);
+	--radius-lg: var(--nexo-radius-lg);
+	--radius-pill: var(--nexo-radius-pill);
+	--radius: var(--nexo-radius-xl);
 	/* The reading column of the web page and of the full-screen panel (S26.2). */
 	--reading-width: 780px;
-	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-	--font-text: Inter, "SF Pro Text", system-ui, -apple-system, "Segoe UI", sans-serif;
-	--font-mono: "IosevkaTerm NF", "Iosevka Term", "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+	--ease: var(--nexo-ease);
+	--font-text: var(--nexo-font-text);
+	--font-mono: var(--nexo-font-mono);
 	color-scheme: dark;
 	font: 14px / 20px var(--font-text);
 	color: var(--text);
@@ -46,7 +53,13 @@ body,
 }
 
 body {
-	background: radial-gradient(900px 480px at 12% -12%, rgba(240, 149, 200, 0.1), transparent 70%), var(--bg);
+	background:
+		radial-gradient(
+			900px 480px at 12% -12%,
+			color-mix(in srgb, var(--accent) 10%, transparent),
+			transparent 70%
+		),
+		var(--bg);
 }
 
 html[data-surface="dot"] body,
@@ -94,8 +107,8 @@ button.primary {
 }
 
 button.primary:hover:not(:disabled) {
-	background: #f4aad4;
-	border-color: #f4aad4;
+	background: var(--accent-hover);
+	border-color: var(--accent-hover);
 }
 
 button.primary:disabled {
@@ -196,13 +209,10 @@ textarea:focus {
 	background: var(--surface);
 }
 
-/* ---------- Dot: the rose in a black circle (docs/brand/rose-design.html) ---------- */
+/* ---------- Dot: the glyph in a black circle (docs/brand/glyph-design.html) ---------- */
 
 /* The window is this square (DOT_SIZE in shell.rs); outside the disc it stays transparent. */
 .dot {
-	--neon: #ff2d7a;
-	--neon-soft: rgba(255, 45, 122, 0.35);
-	--core: #ffd6e8;
 	position: relative;
 	display: block;
 	width: 72px;
@@ -223,16 +233,16 @@ textarea:focus {
 	outline-offset: -2px;
 }
 
-/* The black disc, as on the app icon: a near-black radial fill with a faint pink rim.
+/* The black disc, as on the app icon: a near-black radial fill with a faint rim in the app's neon.
    The 3 px inset leaves room for its outer shadow inside the window. The rim carries a
-   subtle state cue; the glow and the traveling light stay on the rose's strokes. */
+   subtle state cue; the glow and the traveling light stay on the glyph's strokes. */
 .dot-disc {
-	--rim: rgba(255, 45, 122, 0.22);
-	--rim-glow: rgba(255, 45, 122, 0);
+	--rim: color-mix(in srgb, var(--neon) 22%, transparent);
+	--rim-glow: color-mix(in srgb, var(--neon) 0%, transparent);
 	position: absolute;
 	inset: 3px;
 	border-radius: 50%;
-	background: radial-gradient(circle at 50% 40%, #1a0a12, #050506 75%);
+	background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--neon) 8%, #050506), #050506 75%);
 	box-shadow:
 		0 1px 2px rgba(0, 0, 0, 0.6),
 		0 0 1px rgba(0, 0, 0, 0.5),
@@ -243,17 +253,17 @@ textarea:focus {
 }
 
 .dot-thinking .dot-disc {
-	--rim: rgba(255, 45, 122, 0.32);
+	--rim: color-mix(in srgb, var(--neon) 32%, transparent);
 }
 
 .dot-working .dot-disc {
-	--rim: rgba(255, 45, 122, 0.45);
-	--rim-glow: rgba(255, 45, 122, 0.22);
+	--rim: color-mix(in srgb, var(--neon) 45%, transparent);
+	--rim-glow: color-mix(in srgb, var(--neon) 22%, transparent);
 }
 
 .dot-needs_you .dot-disc {
-	--rim: rgba(245, 165, 36, 0.55);
-	--rim-glow: rgba(245, 165, 36, 0.2);
+	--rim: color-mix(in srgb, var(--call) 55%, transparent);
+	--rim-glow: color-mix(in srgb, var(--call) 20%, transparent);
 }
 
 .dot-starting .dot-disc,
@@ -267,8 +277,8 @@ textarea:focus {
 
 /* In control of the Mac (S24.6): the accent rim glows steadily over every other state. */
 .dot-in_control .dot-disc {
-	--rim: rgba(240, 149, 200, 0.8);
-	--rim-glow: rgba(240, 149, 200, 0.35);
+	--rim: color-mix(in srgb, var(--accent) 80%, transparent);
+	--rim-glow: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 /* Yolo mode (S24.9): the rim turns amber while risky actions run unasked; after in-control so it wins. */
@@ -277,14 +287,14 @@ textarea:focus {
 	--rim-glow: rgba(224, 194, 122, 0.45);
 }
 
-.rose {
+.glyph {
 	position: relative;
 	display: block;
 	width: 100%;
 	height: 100%;
 }
 
-.rose svg {
+.glyph svg {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -292,149 +302,149 @@ textarea:focus {
 	overflow: visible;
 }
 
-.rose path {
+.glyph path {
 	fill: none;
 	stroke-linecap: round;
 	stroke-linejoin: round;
 	vector-effect: non-scaling-stroke;
 }
 
-.rose-base {
+.glyph-base {
 	opacity: 0.8;
 	filter: drop-shadow(0 0 1px var(--neon)) drop-shadow(0 0 4px var(--neon-soft));
 }
 
-.rose-base path {
+.glyph-base path {
 	stroke: var(--neon);
 	stroke-width: 1.1;
 }
 
 /* The light layer: one dash per stroke that travels from start to end. */
-.rose-light {
+.glyph-light {
 	opacity: 0;
 	filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px var(--neon));
 }
 
-.rose-light path {
+.glyph-light path {
 	stroke: var(--core);
 	stroke-width: 1.6;
 	stroke-dasharray: 0 1;
 }
 
-.rose-sparkles {
+.glyph-sparkles {
 	filter: drop-shadow(0 0 2px var(--neon));
 }
 
-.rose-sparkles circle {
+.glyph-sparkles circle {
 	fill: var(--core);
 	opacity: 0.8;
 }
 
-.rose-idle .rose-base {
-	animation: rose-breathe 3.6s ease-in-out infinite;
+.glyph-idle .glyph-base {
+	animation: glyph-breathe 3.6s ease-in-out infinite;
 }
 
-.rose-idle .rose-sparkles circle {
-	animation: rose-twinkle 2.8s ease-in-out infinite;
+.glyph-idle .glyph-sparkles circle {
+	animation: glyph-twinkle 2.8s ease-in-out infinite;
 	animation-delay: calc(var(--i) * -0.37s);
 }
 
-.rose-thinking .rose-base {
+.glyph-thinking .glyph-base {
 	opacity: 0.65;
 }
 
-.rose-thinking .rose-light {
+.glyph-thinking .glyph-light {
 	opacity: 1;
 }
 
-.rose-thinking .rose-light path {
+.glyph-thinking .glyph-light path {
 	stroke-dasharray: 0.16 1.2;
-	animation: rose-run calc(var(--d) * 1.6) linear infinite;
+	animation: glyph-run calc(var(--d) * 1.6) linear infinite;
 	animation-delay: calc(var(--i) * -0.53s);
 }
 
-.rose-thinking .rose-sparkles {
+.glyph-thinking .glyph-sparkles {
 	opacity: 0.35;
 }
 
-.rose-working .rose-base {
+.glyph-working .glyph-base {
 	opacity: 0.9;
 }
 
-.rose-working .rose-light {
+.glyph-working .glyph-light {
 	opacity: 1;
 }
 
-.rose-working .rose-light path {
+.glyph-working .glyph-light path {
 	stroke-dasharray: 0.22 0.5;
-	animation: rose-run calc(var(--d) * 0.55) linear infinite;
+	animation: glyph-run calc(var(--d) * 0.55) linear infinite;
 	animation-delay: calc(var(--i) * -0.29s);
 }
 
-.rose-working .rose-sparkles circle {
-	animation: rose-twinkle 0.9s ease-in-out infinite;
+.glyph-working .glyph-sparkles circle {
+	animation: glyph-twinkle 0.9s ease-in-out infinite;
 	animation-delay: calc(var(--i) * -0.13s);
 }
 
-.rose-needs .rose-base {
+.glyph-needs .glyph-base {
 	opacity: 1;
-	animation: rose-call 1.4s ease-in-out infinite;
+	animation: glyph-call 1.4s ease-in-out infinite;
 }
 
-.rose-needs .rose-sparkles circle {
-	animation: rose-twinkle 1.4s ease-in-out infinite;
+.glyph-needs .glyph-sparkles circle {
+	animation: glyph-twinkle 1.4s ease-in-out infinite;
 }
 
-.rose-restarting {
+.glyph-restarting {
 	filter: grayscale(1) brightness(0.8);
 }
 
-.rose-restarting .rose-base {
+.glyph-restarting .glyph-base {
 	opacity: 0.4;
 }
 
-.rose-restarting .rose-light {
+.glyph-restarting .glyph-light {
 	opacity: 0.8;
 }
 
-.rose-restarting .rose-light path {
+.glyph-restarting .glyph-light path {
 	stroke-dasharray: 0.1 2;
-	animation: rose-run calc(var(--d) * 2.4) linear infinite;
+	animation: glyph-run calc(var(--d) * 2.4) linear infinite;
 	animation-delay: calc(var(--i) * -0.71s);
 }
 
-.rose-restarting .rose-sparkles,
-.rose-offline .rose-sparkles {
+.glyph-restarting .glyph-sparkles,
+.glyph-offline .glyph-sparkles {
 	display: none;
 }
 
-.rose-offline {
+.glyph-offline {
 	filter: grayscale(0.85) brightness(0.6);
 }
 
-.rose-offline .rose-base {
+.glyph-offline .glyph-base {
 	opacity: 0.55;
 	filter: none;
 }
 
-/* In control: the whole rose lit and calling, with a steady, quick light along every stroke. */
-.rose-control .rose-base {
+/* In control: the whole glyph lit and calling, with a steady, quick light along every stroke. */
+.glyph-control .glyph-base {
 	opacity: 1;
-	animation: rose-call 2s ease-in-out infinite;
+	animation: glyph-call 2s ease-in-out infinite;
 }
 
-.rose-control .rose-light {
+.glyph-control .glyph-light {
 	opacity: 1;
 }
 
-.rose-control .rose-light path {
+.glyph-control .glyph-light path {
 	stroke-dasharray: 0.3 0.4;
-	animation: rose-run calc(var(--d) * 0.8) linear infinite;
+	animation: glyph-run calc(var(--d) * 0.8) linear infinite;
 	animation-delay: calc(var(--i) * -0.2s);
 }
 
-.rose-control .rose-sparkles circle {
-	animation: rose-twinkle 1.2s ease-in-out infinite;
+.glyph-control .glyph-sparkles circle {
+	animation: glyph-twinkle 1.2s ease-in-out infinite;
 	animation-delay: calc(var(--i) * -0.17s);
 }
 
@@ -446,32 +456,32 @@ textarea:focus {
 	width: 16px;
 	height: 16px;
 	border-radius: 50%;
-	background: var(--amber);
-	color: #241600;
+	background: var(--call);
+	color: #062330;
 	font-size: 11px;
 	font-weight: 800;
 	line-height: 16px;
 	text-align: center;
 	box-shadow:
 		0 0 0 1.5px #050506,
-		0 0 4px rgba(245, 165, 36, 0.7);
+		0 0 4px color-mix(in srgb, var(--call) 70%, transparent);
 }
 
 /* Reduce motion: no traveling light (frozen dashes would look broken); the glow stays, stronger when busy.
    Glow radii stay small so the glow stays inside the disc. */
 @media (prefers-reduced-motion: reduce) {
-	.rose-light {
+	.glyph-light {
 		display: none;
 	}
 
-	.rose-working .rose-base,
-	.rose-needs .rose-base,
-	.rose-control .rose-base {
+	.glyph-working .glyph-base,
+	.glyph-needs .glyph-base,
+	.glyph-control .glyph-base {
 		filter: drop-shadow(0 0 1.5px var(--neon)) drop-shadow(0 0 4px var(--neon));
 	}
 }
 
-@keyframes rose-run {
+@keyframes glyph-run {
 	from {
 		stroke-dashoffset: 1.2;
 	}
@@ -480,7 +490,7 @@ textarea:focus {
 	}
 }
 
-@keyframes rose-breathe {
+@keyframes glyph-breathe {
 	0%,
 	100% {
 		filter: drop-shadow(0 0 1px var(--neon)) drop-shadow(0 0 2px var(--neon-soft));
@@ -490,7 +500,7 @@ textarea:focus {
 	}
 }
 
-@keyframes rose-call {
+@keyframes glyph-call {
 	0%,
 	100% {
 		filter: drop-shadow(0 0 1px var(--neon)) drop-shadow(0 0 4px var(--neon-soft));
@@ -500,7 +510,7 @@ textarea:focus {
 	}
 }
 
-@keyframes rose-twinkle {
+@keyframes glyph-twinkle {
 	50% {
 		opacity: 0.15;
 	}
@@ -574,10 +584,10 @@ html[data-effects="none"] .chat-panel {
 	gap: 8px;
 }
 
-.rose-glyph {
+.dot-glyph {
 	flex: none;
-	color: #ff2d7a;
-	filter: drop-shadow(0 0 4px rgba(255, 45, 122, 0.45));
+	color: var(--neon);
+	filter: drop-shadow(0 0 4px color-mix(in srgb, var(--neon) 45%, transparent));
 }
 
 .state-dot {
@@ -596,7 +606,7 @@ html[data-effects="none"] .chat-panel {
 .state-thinking,
 .state-working {
 	background: var(--accent);
-	box-shadow: 0 0 8px rgba(240, 149, 200, 0.6);
+	box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
 	animation: pulse 1s var(--ease) infinite;
 }
 
@@ -843,7 +853,7 @@ html[data-effects="none"] .chat-panel {
 	padding: 9px 13px;
 	border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg);
 	border: 1px solid var(--accent-line);
-	background: rgba(240, 149, 200, 0.16);
+	background: color-mix(in srgb, var(--accent) 16%, transparent);
 	color: var(--text);
 }
 
@@ -1157,12 +1167,12 @@ html[data-effects="none"] .chat-panel {
 }
 
 .composer-send:hover:not(:disabled) {
-	background: #f4aad4;
-	border-color: #f4aad4;
+	background: var(--accent-hover);
+	border-color: var(--accent-hover);
 }
 
 .composer-send:not(:disabled) {
-	box-shadow: 0 6px 18px rgba(240, 149, 200, 0.3);
+	box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .composer-send:disabled {
@@ -1274,7 +1284,7 @@ html[data-effects="none"] .chat-panel {
 	border-radius: var(--radius-md);
 	border: 1px solid var(--accent-line);
 	background: var(--surface);
-	box-shadow: 0 10px 30px rgba(240, 149, 200, 0.08);
+	box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .onboarding p {
@@ -1425,7 +1435,7 @@ button.link:hover:not(:disabled) {
 }
 
 /* The glow where the agent acts (S28), in the desktop's click-through overlay: the accent pink, like
-   the neon rose. A pulse on a click, a trail along a drag, short markers for moves and scrolls, and an
+   the neon glyph. A pulse on a click, a trail along a drag, short markers for moves and scrolls, and an
    outline around the focused element for keys. Shown while the agent acts, faded about 1.5 s later. */
 html[data-surface="glow"] body {
 	background: transparent;
@@ -1454,11 +1464,11 @@ html[data-surface="glow"] body {
 		circle,
 		rgba(255, 255, 255, 0.9) 0 12%,
 		var(--accent) 28%,
-		rgba(240, 149, 200, 0) 70%
+		color-mix(in srgb, var(--accent) 0%, transparent) 70%
 	);
 	box-shadow:
-		0 0 12px 4px rgba(240, 149, 200, 0.55),
-		0 0 32px 10px rgba(240, 149, 200, 0.25);
+		0 0 12px 4px color-mix(in srgb, var(--accent) 55%, transparent),
+		0 0 32px 10px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .glow-click::after {
@@ -1475,7 +1485,7 @@ html[data-surface="glow"] body {
 	width: 16px;
 	height: 16px;
 	margin: -8px 0 0 -8px;
-	box-shadow: 0 0 10px 3px rgba(240, 149, 200, 0.45);
+	box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 45%, transparent);
 	animation: glow-blip 600ms var(--ease) both;
 }
 
@@ -1485,8 +1495,8 @@ html[data-surface="glow"] body {
 	margin-top: -3px;
 	border-radius: var(--radius-pill);
 	transform-origin: 0 50%;
-	background: linear-gradient(90deg, rgba(240, 149, 200, 0), var(--accent));
-	box-shadow: 0 0 14px 3px rgba(240, 149, 200, 0.45);
+	background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 0%, transparent), var(--accent));
+	box-shadow: 0 0 14px 3px color-mix(in srgb, var(--accent) 45%, transparent);
 	animation: glow-trail 450ms var(--ease) both;
 }
 
@@ -1498,8 +1508,8 @@ html[data-surface="glow"] body {
 	border-radius: var(--radius-sm);
 	background: var(--accent-soft);
 	box-shadow:
-		0 0 14px 2px rgba(240, 149, 200, 0.5),
-		inset 0 0 10px rgba(240, 149, 200, 0.3);
+		0 0 14px 2px color-mix(in srgb, var(--accent) 50%, transparent),
+		inset 0 0 10px color-mix(in srgb, var(--accent) 30%, transparent);
 	animation: glow-blip 600ms var(--ease) both;
 }
 
@@ -1545,7 +1555,7 @@ html[data-surface="glow"] body {
 }
 
 /* While the Dot steps aside for an operation: the top edge of the controlled display glows in the
-   rose's neon, and a light travels along it, like the light on the rose's strokes. No text, no
+   glyph's neon, and a light travels along it, like the light on the glyph's strokes. No text, no
    logo. It sits apart from the fading marks and ignores the pointer. Reduce motion: the edge stays
    lit and the traveling light is left out (frozen, it would look like a stray spot). */
 .glow-working {
@@ -1557,14 +1567,14 @@ html[data-surface="glow"] body {
 	overflow: hidden;
 	background: linear-gradient(
 		90deg,
-		rgba(255, 45, 122, 0.15),
-		rgba(255, 45, 122, 0.55) 50%,
-		rgba(255, 45, 122, 0.15)
+		color-mix(in srgb, var(--neon) 15%, transparent),
+		color-mix(in srgb, var(--neon) 55%, transparent) 50%,
+		color-mix(in srgb, var(--neon) 15%, transparent)
 	);
 	box-shadow:
-		0 0 6px rgba(255, 45, 122, 0.55),
-		0 0 14px rgba(255, 45, 122, 0.3);
-	border-bottom: 1px solid #ff2d7a;
+		0 0 6px color-mix(in srgb, var(--neon) 55%, transparent),
+		0 0 14px color-mix(in srgb, var(--neon) 30%, transparent);
+	border-bottom: 1px solid var(--neon);
 	pointer-events: none;
 }
 
@@ -1574,8 +1584,8 @@ html[data-surface="glow"] body {
 	bottom: 0;
 	left: 0;
 	width: 22%;
-	background: linear-gradient(90deg, transparent, #ffd6e8 50%, transparent);
-	filter: drop-shadow(0 0 4px #ff2d7a);
+	background: linear-gradient(90deg, transparent, var(--core) 50%, transparent);
+	filter: drop-shadow(0 0 4px var(--neon));
 	animation: glow-travel 1.6s ease-in-out infinite;
 }
 

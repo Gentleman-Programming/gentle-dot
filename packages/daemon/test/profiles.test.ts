@@ -11,7 +11,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import type { AuthProvider } from "@gentle-dot/protocol";
+import type { AuthProvider } from "@nexo-dot/protocol";
 import { describe, expect, it } from "vitest";
 import {
 	discoverRoles,

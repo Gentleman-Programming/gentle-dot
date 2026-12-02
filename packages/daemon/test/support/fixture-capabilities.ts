@@ -41,7 +41,7 @@ let probed: boolean | undefined;
 
 /** Creates a directory, clears its write bit, and reports whether a write inside it was refused. */
 function probeUnwritableDirectory(): boolean {
-	const scratch = mkdtempSync(join(tmpdir(), "gentle-dot-fixture-capability-"));
+	const scratch = mkdtempSync(join(tmpdir(), "nexo-dot-fixture-capability-"));
 	const folder = join(scratch, "unwritable");
 	try {
 		mkdirSync(folder);
@@ -109,7 +109,7 @@ function refusalReason(error: unknown): string {
 
 /** Makes one attempt on a file in a scratch directory and removes the scratch directory. */
 function runFileSymlinkProbe(attempt: SymlinkAttempt): FileSymlinkCapability {
-	const scratch = mkdtempSync(join(tmpdir(), "gentle-dot-fixture-capability-"));
+	const scratch = mkdtempSync(join(tmpdir(), "nexo-dot-fixture-capability-"));
 	const target = join(scratch, "target");
 	const link = join(scratch, "link");
 	try {

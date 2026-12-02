@@ -36,27 +36,26 @@ function fakeShell(answer: string | undefined): string {
 	return touch(join(tempDir(), "shell"), `#!/bin/sh\n${body}\n`, 0o755);
 }
 
-describe("installed runtime (GENTLE_DOT_RUNTIME)", () => {
-	it("serves the runtime's web UI, and GENTLE_DOT_UI_DIR still wins", () => {
+describe("installed runtime (NEXO_DOT_RUNTIME)", () => {
+	it("serves the runtime's web UI, and NEXO_DOT_UI_DIR still wins", () => {
 		const runtime = fakeRuntime();
 		const dataDir = tempDir();
-		expect(loadConfig({ GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_RUNTIME: runtime }).uiDir).toBe(
+		expect(loadConfig({ NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_RUNTIME: runtime }).uiDir).toBe(
 			join(runtime, "ui"),
 		);
 		const override = join(dataDir, "ui");
 		expect(
-			loadConfig({ GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_RUNTIME: runtime, GENTLE_DOT_UI_DIR: override })
-				.uiDir,
+			loadConfig({ NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_RUNTIME: runtime, NEXO_DOT_UI_DIR: override }).uiDir,
 		).toBe(override);
 	});
 
 	it("runs the launcher and the engine's command line from the runtime's node_modules", () => {
 		const runtime = fakeRuntime();
 		const modules = join(runtime, "daemon", "node_modules");
-		const config = loadConfig({ GENTLE_DOT_DATA_DIR: tempDir(), GENTLE_DOT_RUNTIME: runtime });
+		const config = loadConfig({ NEXO_DOT_DATA_DIR: tempDir(), NEXO_DOT_RUNTIME: runtime });
 		expect(config.agentCommand).toBe(process.execPath);
 		expect(config.agentArgs).toEqual([join(modules, "gentle-pi", "bin", "gentle-shell.mjs")]);
-		expect(bundledMcpCli({ GENTLE_DOT_RUNTIME: runtime })).toEqual({
+		expect(bundledMcpCli({ NEXO_DOT_RUNTIME: runtime })).toEqual({
 			command: process.execPath,
 			args: [join(modules, ENGINE_CLI)],
 		});
@@ -64,10 +63,10 @@ describe("installed runtime (GENTLE_DOT_RUNTIME)", () => {
 
 	it("never falls back to the build machine's engine when the runtime lacks it", () => {
 		const runtime = tempDir();
-		expect(() => loadConfig({ GENTLE_DOT_DATA_DIR: tempDir(), GENTLE_DOT_RUNTIME: runtime })).toThrow(
+		expect(() => loadConfig({ NEXO_DOT_DATA_DIR: tempDir(), NEXO_DOT_RUNTIME: runtime })).toThrow(
 			join(runtime, "daemon", "node_modules"),
 		);
-		expect(() => bundledMcpCli({ GENTLE_DOT_RUNTIME: runtime })).toThrow("assistant engine is missing");
+		expect(() => bundledMcpCli({ NEXO_DOT_RUNTIME: runtime })).toThrow("assistant engine is missing");
 	});
 
 	it("puts the runtime's `pi` first on the engine's PATH, never the pnpm one", () => {
@@ -75,7 +74,7 @@ describe("installed runtime (GENTLE_DOT_RUNTIME)", () => {
 		const base = {
 			PATH: ["/usr/bin", "/bin"].join(delimiter),
 			HOME: tempDir(),
-			GENTLE_DOT_RUNTIME: runtime,
+			NEXO_DOT_RUNTIME: runtime,
 			ENGRAM_BIN: "/x/engram",
 		};
 		const env = isolatedAgentEnv(base, tempDir());
@@ -87,7 +86,7 @@ describe("installed runtime (GENTLE_DOT_RUNTIME)", () => {
 	it("passes the user's ENGRAM_BIN to the engine and keeps the global memory", () => {
 		const realHome = tempDir();
 		const env = isolatedAgentEnv(
-			{ PATH: "/bin", HOME: realHome, GENTLE_DOT_RUNTIME: fakeRuntime(), ENGRAM_BIN: "/x/engram" },
+			{ PATH: "/bin", HOME: realHome, NEXO_DOT_RUNTIME: fakeRuntime(), ENGRAM_BIN: "/x/engram" },
 			tempDir(),
 		);
 		expect(env).toMatchObject({ ENGRAM_BIN: "/x/engram", ENGRAM_DATA_DIR: join(realHome, ".engram") });
@@ -97,7 +96,7 @@ describe("installed runtime (GENTLE_DOT_RUNTIME)", () => {
 		const runtime = fakeRuntime();
 		const userEngram = touch(join(tempDir(), "engram"), "", 0o755);
 		const env = isolatedAgentEnv(
-			{ PATH: "/bin", HOME: tempDir(), GENTLE_DOT_RUNTIME: runtime, SHELL: fakeShell(userEngram) },
+			{ PATH: "/bin", HOME: tempDir(), NEXO_DOT_RUNTIME: runtime, SHELL: fakeShell(userEngram) },
 			tempDir(),
 		);
 		// Windows has no login shell and no `command -v`, so there is no probe to consult and the
@@ -116,20 +115,20 @@ describe("runtimeDir", () => {
 	// entry it collapses to a bare drive (`C:`) and dies with EISDIR, which is what an installed
 	// copy did (W30). Win32 needs the prefix; Node does not.
 	it.runIf(process.platform === "win32")("drops the verbatim prefix Windows canonical paths carry", () => {
-		expect(runtimeDir({ GENTLE_DOT_RUNTIME: "\\\\?\\C:\\Users\\me\\Gentle Dot\\runtime" })).toBe(
-			"C:\\Users\\me\\Gentle Dot\\runtime",
+		expect(runtimeDir({ NEXO_DOT_RUNTIME: "\\\\?\\C:\\Users\\me\\Nexo Dot\\runtime" })).toBe(
+			"C:\\Users\\me\\Nexo Dot\\runtime",
 		);
 	});
 
 	it.runIf(process.platform === "win32")("turns a verbatim UNC root back into a UNC path", () => {
-		expect(runtimeDir({ GENTLE_DOT_RUNTIME: "\\\\?\\UNC\\server\\share\\runtime" })).toBe(
+		expect(runtimeDir({ NEXO_DOT_RUNTIME: "\\\\?\\UNC\\server\\share\\runtime" })).toBe(
 			"\\\\server\\share\\runtime",
 		);
 	});
 
 	it("leaves an ordinary root alone, and reports no runtime without one", () => {
 		const root = join(process.cwd(), "runtime-stub");
-		expect(runtimeDir({ GENTLE_DOT_RUNTIME: root })).toBe(root);
+		expect(runtimeDir({ NEXO_DOT_RUNTIME: root })).toBe(root);
 		expect(runtimeDir({})).toBeUndefined();
 	});
 });
@@ -279,7 +278,7 @@ describe("refusalGuard", () => {
 			const inherited = touch(join(tempDir(), "engram"), "", 0o644);
 			const lines: string[] = [];
 			const env = isolatedAgentEnv(
-				{ PATH: "/bin", HOME: tempDir(), GENTLE_DOT_RUNTIME: runtime, ENGRAM_BIN: inherited },
+				{ PATH: "/bin", HOME: tempDir(), NEXO_DOT_RUNTIME: runtime, ENGRAM_BIN: inherited },
 				tempDir(),
 				undefined,
 				(line) => lines.push(line),
@@ -299,9 +298,9 @@ describe("refusalGuard", () => {
 	});
 });
 
-describe("source checkout (no GENTLE_DOT_RUNTIME)", () => {
+describe("source checkout (no NEXO_DOT_RUNTIME)", () => {
 	it("keeps the workspace UI, the pnpm engine, the pnpm `pi`, and no ENGRAM_BIN", () => {
-		const config = loadConfig({ GENTLE_DOT_DATA_DIR: tempDir() });
+		const config = loadConfig({ NEXO_DOT_DATA_DIR: tempDir() });
 		expect(config.uiDir).toBe(join(PACKAGE, "..", "ui", "dist", "app"));
 		expect(config.agentArgs).toEqual([join(PACKAGE, "node_modules", "gentle-pi", "bin", "gentle-shell.mjs")]);
 		expect(bundledMcpCli({}).args).toEqual([join(PACKAGE, "node_modules", ENGINE_CLI)]);

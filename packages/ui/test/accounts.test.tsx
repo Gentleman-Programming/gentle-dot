@@ -1,4 +1,4 @@
-import type { ServerMessage, ServerPayload } from "@gentle-dot/protocol";
+import type { ServerMessage, ServerPayload } from "@nexo-dot/protocol";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";

@@ -17,7 +17,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { McpClient, StreamableHttpTransport, type Tool } from "@earendil-works/pi-mcp";
-import type { ServerMessage, ServerPayload } from "@gentle-dot/protocol";
+import type { ServerMessage, ServerPayload } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { AppChannel } from "../src/app-channel.ts";
@@ -136,7 +136,7 @@ describe("the app's secret store over its channel", () => {
 		await expect(source.get("connector/x")).rejects.toThrow(NO_APP);
 		await expect(source.put("connector/x", "s")).rejects.toThrow(NO_APP);
 		await expect(new AppSecretSource(undefined).list()).rejects.toThrow(NO_APP);
-		expect(NO_APP).toBe("Open the Gentle Dot app to use this connector.");
+		expect(NO_APP).toBe("Open the Nexo Dot app to use this connector.");
 	});
 
 	it("passes on why the app's secret store is unavailable, so the assistant can say it (S25.7)", async () => {

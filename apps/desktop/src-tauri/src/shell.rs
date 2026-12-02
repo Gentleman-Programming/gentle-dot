@@ -1,5 +1,5 @@
 //! Tauri wiring: windows, commands, tray menu, global shortcut, Dot snapping,
-//! hiding the rose, the full-screen panel, voice input, the shortcut chosen in Settings,
+//! hiding the glyph, the full-screen panel, voice input, the shortcut chosen in Settings,
 //! the daemon lifecycle (design §9), and the app's private channel to the daemon (S25.1–S25.3).
 
 use crate::app_channel;
@@ -41,8 +41,8 @@ use tauri_plugin_opener::OpenerExt;
 pub(crate) const DOT: &str = "dot";
 pub(crate) const PANEL: &str = "panel";
 const TRAY: &str = "main";
-/// The Dot window, in points: a 66 pt black disc with the rose, plus a 3 pt
-/// ring for its shadow. About the screen area of the earlier 64 × 84 rose.
+/// The Dot window, in points: a 66 pt black disc with the glyph, plus a 3 pt
+/// ring for its shadow. About the screen area of the earlier 64 × 84 glyph.
 const DOT_SIZE: (f64, f64) = (72.0, 72.0);
 const PANEL_SIZE: (f64, f64) = (420.0, 640.0);
 /// All placement runs in points (see `geometry`), so margins never depend on a scale factor.
@@ -62,7 +62,7 @@ struct Shell {
     /// False on native Wayland, where the compositor places windows (Hyprland window rules).
     places_windows: bool,
     /// The user hid the Dot window (S26.1); saved in `desktop.json`.
-    rose_hidden: AtomicBool,
+    glyph_hidden: AtomicBool,
     /// Where the panel was when it was last hidden, for placing it without the Dot.
     panel_spot: Mutex<Option<(i32, i32)>>,
     /// While the panel fills the screen (S26.2): its frame before, to restore.
@@ -75,7 +75,7 @@ struct Shell {
 }
 
 /// The Dot and the panel as computer control hides them during a call (S1, S5): never through
-/// `hide_panel` or `show_panel`, so the remembered spot, the full-screen frame, the rose choice,
+/// `hide_panel` or `show_panel`, so the remembered spot, the full-screen frame, the glyph choice,
 /// and the keyboard focus stay as they were. Main thread only.
 struct ShellWindows(AppHandle);
 
@@ -111,7 +111,7 @@ impl working::Windows for ShellWindows {
         #[cfg(not(any(target_os = "macos", windows)))]
         let shown = window.show().map_err(err);
         if let Err(error) = shown {
-            eprintln!("gentle-dot: cannot show the {part:?} again: {error}");
+            eprintln!("nexo-dot: cannot show the {part:?} again: {error}");
         }
     }
 
@@ -125,20 +125,20 @@ impl working::Windows for ShellWindows {
         crate::computer::win::abandon_call_affinities(operation);
     }
 
-    fn rose_hidden(&self) -> bool {
-        self.0.try_state::<Shell>().is_some_and(|shell| shell.rose_hidden.load(Ordering::SeqCst))
+    fn glyph_hidden(&self) -> bool {
+        self.0.try_state::<Shell>().is_some_and(|shell| shell.glyph_hidden.load(Ordering::SeqCst))
     }
 }
 
-/// The tray's rose item, relabeled when the rose is hidden or shown.
-struct RoseMenuItem(MenuItem<tauri::Wry>);
+/// The tray's glyph item, relabeled when the glyph is hidden or shown.
+struct GlyphMenuItem(MenuItem<tauri::Wry>);
 
 /// The tray's "Open" item, whose accelerator label follows the shortcut (S33.3).
 struct OpenMenuItem(MenuItem<tauri::Wry>);
 
-/// On native Wayland the desktop binds `gentle-dot --toggle` itself.
+/// On native Wayland the desktop binds `nexo-dot --toggle` itself.
 const DESKTOP_OWNS_SHORTCUTS: &str =
-    "On this desktop, global shortcuts are set in the system keyboard settings: bind `gentle-dot --toggle` there.";
+    "On this desktop, global shortcuts are set in the system keyboard settings: bind `nexo-dot --toggle` there.";
 
 /// Where `show_panel` puts the panel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -146,26 +146,26 @@ enum Placement {
     /// Leave it where it is: full screen, or a compositor that places windows itself.
     Keep,
     BesideDot,
-    /// The rose is hidden: the remembered spot or the default one on the current display.
+    /// The glyph is hidden: the remembered spot or the default one on the current display.
     Alone,
 }
 
 /// Opening the panel never depends on the Dot window being visible.
-fn panel_placement(places_windows: bool, full_screen: bool, rose_hidden: bool) -> Placement {
+fn panel_placement(places_windows: bool, full_screen: bool, glyph_hidden: bool) -> Placement {
     if !places_windows || full_screen {
         Placement::Keep
-    } else if rose_hidden {
+    } else if glyph_hidden {
         Placement::Alone
     } else {
         Placement::BesideDot
     }
 }
 
-fn rose_menu_label(hidden: bool) -> &'static str {
+fn glyph_menu_label(hidden: bool) -> &'static str {
     if hidden {
-        "Show the rose"
+        "Show the Dot"
     } else {
-        "Hide the rose"
+        "Hide the Dot"
     }
 }
 
@@ -217,7 +217,7 @@ impl app_channel::Handler for ChannelService {
         thread::spawn(move || {
             let params = serde_json::json!({ "url": endpoint.url, "token": endpoint.token });
             if let Err(error) = channel.request("computer_register", params, REGISTER_TIMEOUT) {
-                eprintln!("gentle-dot: computer control was not registered with the assistant: {error}");
+                eprintln!("nexo-dot: computer control was not registered with the assistant: {error}");
             }
         });
     }
@@ -285,16 +285,16 @@ fn hide_panel(app: AppHandle) -> CommandResult {
 }
 
 #[tauri::command]
-fn rose_hidden(app: AppHandle) -> bool {
-    rose_hidden_state(&app)
+fn glyph_hidden(app: AppHandle) -> bool {
+    glyph_hidden_state(&app)
 }
 
 /// Hides or shows the Dot window and remembers the choice. Returns whether it is hidden.
 #[tauri::command]
-fn set_rose_hidden(app: AppHandle, hidden: bool) -> CommandResult<bool> {
+fn set_glyph_hidden(app: AppHandle, hidden: bool) -> CommandResult<bool> {
     let shell = app.state::<Shell>();
-    position::save_rose_hidden(&desktop_file(&shell.config), hidden).map_err(err)?;
-    shell.rose_hidden.store(hidden, Ordering::SeqCst);
+    position::save_glyph_hidden(&desktop_file(&shell.config), hidden).map_err(err)?;
+    shell.glyph_hidden.store(hidden, Ordering::SeqCst);
     let dot = window(&app, DOT)?;
     #[cfg(windows)]
     let _change = computer::window_change();
@@ -305,10 +305,10 @@ fn set_rose_hidden(app: AppHandle, hidden: bool) -> CommandResult<bool> {
     }
     #[cfg(windows)]
     computer::set_shown(&dot, !hidden)?;
-    if let Some(item) = app.try_state::<RoseMenuItem>() {
-        item.0.set_text(rose_menu_label(hidden)).map_err(err)?;
+    if let Some(item) = app.try_state::<GlyphMenuItem>() {
+        item.0.set_text(glyph_menu_label(hidden)).map_err(err)?;
     }
-    app.emit("dot://rose", serde_json::json!({ "hidden": hidden })).map_err(err)?;
+    app.emit("dot://glyph", serde_json::json!({ "hidden": hidden })).map_err(err)?;
     Ok(hidden)
 }
 
@@ -471,7 +471,7 @@ impl shortcut::Host for ShortcutHost<'_> {
 
     fn unbind(&self, shortcut: &str) {
         if let Err(error) = self.app.global_shortcut().unregister(shortcut) {
-            eprintln!("gentle-dot: cannot release shortcut `{shortcut}`: {error}");
+            eprintln!("nexo-dot: cannot release shortcut `{shortcut}`: {error}");
         }
     }
 
@@ -560,7 +560,7 @@ fn keep_dot_size(dot: &WebviewWindow, current: Rect) -> CommandResult {
 fn place_panel(app: &AppHandle) -> CommandResult {
     let shell = app.state::<Shell>();
     let full_screen = shell.full_screen.lock().unwrap().is_some();
-    match panel_placement(shell.places_windows, full_screen, shell.rose_hidden.load(Ordering::SeqCst)) {
+    match panel_placement(shell.places_windows, full_screen, shell.glyph_hidden.load(Ordering::SeqCst)) {
         Placement::Keep => Ok(()),
         Placement::BesideDot => place_panel_next_to_dot(app),
         Placement::Alone => place_panel_alone(app),
@@ -647,7 +647,7 @@ fn spawn_snapper(app: AppHandle) -> mpsc::Sender<()> {
                 }
             }
             if let Err(error) = snap_dot(&app) {
-                eprintln!("gentle-dot: cannot snap the Dot: {error}");
+                eprintln!("nexo-dot: cannot snap the Dot: {error}");
             }
         }
     });
@@ -690,7 +690,7 @@ fn build_windows(
     app: &AppHandle,
     config: &DesktopConfig,
     places_windows: bool,
-    rose_hidden: bool,
+    glyph_hidden: bool,
 ) -> tauri::Result<()> {
     let dot = WebviewWindowBuilder::new(app, DOT, WebviewUrl::App("index.html?surface=dot".into()))
         .title(DOT_TITLE)
@@ -741,7 +741,7 @@ fn build_windows(
 
     if !places_windows {
         // Native Wayland ignores positions; Hyprland window rules place and pin the Dot.
-        if !rose_hidden {
+        if !glyph_hidden {
             dot.show()?;
         }
         return Ok(());
@@ -760,14 +760,14 @@ fn build_windows(
     }
     // Set the size again once the window is in place, so it is exactly DOT_SIZE points there.
     dot.set_size(LogicalSize::new(DOT_SIZE.0, DOT_SIZE.1))?;
-    // A hidden rose stays placed, ready for "Show the rose".
-    if !rose_hidden {
+    // A hidden glyph stays placed, ready for "Show the Dot".
+    if !glyph_hidden {
         dot.show()?;
     }
     Ok(())
 }
 
-/// Whether the conversations list is on, read like the daemon reads it (`GENTLE_DOT_CONVERSATIONS=1`).
+/// Whether the conversations list is on, read like the daemon reads it (`NEXO_DOT_CONVERSATIONS=1`).
 fn conversations_on(value: Option<&str>) -> bool {
     value == Some("1")
 }
@@ -775,13 +775,13 @@ fn conversations_on(value: Option<&str>) -> bool {
 /// The tray menu, top to bottom (`-` is a separator). "New conversation" only exists with the
 /// conversations list on; in the single continuous chat there is nothing new to start.
 /// "Stop computer control" and "Yolo mode" exist where computer control does (macOS, S24.3, S24.9).
-/// "rose" hides or shows the floating Dot (S26.1).
+/// "glyph" hides or shows the floating Dot (S26.1).
 fn tray_menu_ids(conversations: bool, computer_control: bool) -> Vec<&'static str> {
     let mut ids = vec!["open"];
     if conversations {
         ids.push("new");
     }
-    ids.extend(["browser", "rose"]);
+    ids.extend(["browser", "glyph"]);
     if computer_control {
         ids.extend(["computer-stop", "computer-yolo"]);
     }
@@ -789,23 +789,23 @@ fn tray_menu_ids(conversations: bool, computer_control: bool) -> Vec<&'static st
     ids
 }
 
-fn build_tray(app: &AppHandle, config: &DesktopConfig, rose_hidden: bool) -> tauri::Result<TrayIcon> {
+fn build_tray(app: &AppHandle, config: &DesktopConfig, glyph_hidden: bool) -> tauri::Result<TrayIcon> {
     let autostart = app.autolaunch().is_enabled().unwrap_or(false);
     // The accelerator is only a label here; an unparsable one must not break the menu.
     let open = MenuItem::with_id(app, "open", "Open", true, Some(config.shortcut.as_str()))
         .or_else(|_| MenuItem::with_id(app, "open", "Open", true, None::<&str>))?;
     app.manage(OpenMenuItem(open.clone()));
     let menu = Menu::new(app)?;
-    let conversations = conversations_on(std::env::var("GENTLE_DOT_CONVERSATIONS").ok().as_deref());
+    let conversations = conversations_on(std::env::var("NEXO_DOT_CONVERSATIONS").ok().as_deref());
     for id in tray_menu_ids(conversations, cfg!(any(target_os = "macos", windows))) {
         match id {
             "open" => menu.append(&open)?,
             "new" => menu.append(&MenuItem::with_id(app, "new", "New conversation", true, None::<&str>)?)?,
             "browser" => menu.append(&MenuItem::with_id(app, "browser", "Open in browser", true, None::<&str>)?)?,
-            "rose" => {
-                let item = MenuItem::with_id(app, "rose", rose_menu_label(rose_hidden), true, None::<&str>)?;
+            "glyph" => {
+                let item = MenuItem::with_id(app, "glyph", glyph_menu_label(glyph_hidden), true, None::<&str>)?;
                 menu.append(&item)?;
-                app.manage(RoseMenuItem(item));
+                app.manage(GlyphMenuItem(item));
             }
             "computer-stop" => menu.append(&MenuItem::with_id(
                 app,
@@ -838,7 +838,7 @@ fn build_tray(app: &AppHandle, config: &DesktopConfig, rose_hidden: bool) -> tau
     TrayIconBuilder::with_id(TRAY)
         .icon(Image::from_bytes(TrayGlyph::Unavailable.image(Os::CURRENT))?)
         .icon_as_template(is_template(Os::CURRENT))
-        .tooltip("Gentle Dot")
+        .tooltip("Nexo Dot")
         .menu(&menu)
         .show_menu_on_left_click(true)
         .on_menu_event(move |app, event| {
@@ -846,7 +846,7 @@ fn build_tray(app: &AppHandle, config: &DesktopConfig, rose_hidden: bool) -> tau
                 "open" => show_panel(app),
                 "new" => show_panel(app).and_then(|()| app.emit("dot://new-conversation", ()).map_err(err)),
                 "browser" => open_in_browser(app),
-                "rose" => set_rose_hidden(app.clone(), !rose_hidden_state(app)).map(|_| ()),
+                "glyph" => set_glyph_hidden(app.clone(), !glyph_hidden_state(app)).map(|_| ()),
                 "computer-stop" => {
                     computer::stop(app, Reason::Stopped);
                     Ok(())
@@ -873,21 +873,21 @@ fn build_tray(app: &AppHandle, config: &DesktopConfig, rose_hidden: bool) -> tau
         .build(app)
 }
 
-fn rose_hidden_state(app: &AppHandle) -> bool {
-    app.state::<Shell>().rose_hidden.load(Ordering::SeqCst)
+fn glyph_hidden_state(app: &AppHandle) -> bool {
+    app.state::<Shell>().glyph_hidden.load(Ordering::SeqCst)
 }
 
 fn show_message(app: &AppHandle, kind: MessageDialogKind, text: &str) {
-    // Gentle Dot's own task dialog on Windows: its life is known exactly, so computer-control
+    // Nexo Dot's own task dialog on Windows: its life is known exactly, so computer-control
     // captures are held off while it shows (the plugin's box closes on another thread, and its
     // close can be reported late or not at all).
     #[cfg(windows)]
     {
         let _ = app;
-        crate::alert::tell("Gentle Dot", text, matches!(kind, MessageDialogKind::Error));
+        crate::alert::tell("Nexo Dot", text, matches!(kind, MessageDialogKind::Error));
     }
     #[cfg(not(windows))]
-    app.dialog().message(text).title("Gentle Dot").kind(kind).show(|_| {});
+    app.dialog().message(text).title("Nexo Dot").kind(kind).show(|_| {});
 }
 
 fn open_in_browser(app: &AppHandle) -> CommandResult {
@@ -934,7 +934,7 @@ fn register_panic_shortcut(app: &AppHandle) {
     let registered = app.global_shortcut().on_shortcut(computer::PANIC_SHORTCUT, handler);
     computer::set_panic_shortcut_registered(registered.is_ok());
     if let Err(error) = registered {
-        eprintln!("gentle-dot: the computer-control panic shortcut is unavailable: {error}");
+        eprintln!("nexo-dot: the computer-control panic shortcut is unavailable: {error}");
         show_message(app, MessageDialogKind::Warning, computer::PANIC_UNAVAILABLE_TEXT);
     }
 }
@@ -943,7 +943,7 @@ fn register_panic_shortcut(app: &AppHandle) {
 fn toggle_on_press(app: &AppHandle, _: &Shortcut, event: ShortcutEvent) {
     if event.state() == ShortcutState::Pressed {
         if let Err(error) = toggle_panel(app.clone()) {
-            eprintln!("gentle-dot: cannot toggle the panel: {error}");
+            eprintln!("nexo-dot: cannot toggle the panel: {error}");
         }
     }
 }
@@ -953,7 +953,7 @@ fn register_shortcut(app: &AppHandle, shortcut: &str) -> Option<String> {
     let default = config::default_shortcut();
     match app.global_shortcut().on_shortcut(shortcut, toggle_on_press) {
         Ok(()) => return Some(shortcut.to_string()),
-        Err(error) => eprintln!("gentle-dot: shortcut `{shortcut}` is unavailable ({error}); using {default}"),
+        Err(error) => eprintln!("nexo-dot: shortcut `{shortcut}` is unavailable ({error}); using {default}"),
     }
     if shortcut != default && app.global_shortcut().on_shortcut(default, toggle_on_press).is_ok() {
         return Some(default.to_string());
@@ -961,14 +961,14 @@ fn register_shortcut(app: &AppHandle, shortcut: &str) -> Option<String> {
     None
 }
 
-/// A launch of `gentle-dot` (usually `--toggle` from a desktop shortcut) reaches the running app.
+/// A launch of `nexo-dot` (usually `--toggle` from a desktop shortcut) reaches the running app.
 fn handle_launch(app: &AppHandle, args: &[String]) {
     let result = match platform::launch_request(args) {
         LaunchRequest::Toggle => toggle_panel(app.clone()),
         LaunchRequest::Show => show_panel(app),
     };
     if let Err(error) = result {
-        eprintln!("gentle-dot: cannot show the panel: {error}");
+        eprintln!("nexo-dot: cannot show the panel: {error}");
     }
 }
 
@@ -980,12 +980,12 @@ pub fn run() {
         std::env::set_var("GDK_BACKEND", backend);
     }
     let places_windows = !platform::compositor_places_windows(|key| std::env::var(key).ok());
-    // No home folder and no `GENTLE_DOT_DATA_DIR`: there is nowhere to keep anything, and
+    // No home folder and no `NEXO_DOT_DATA_DIR`: there is nowhere to keep anything, and
     // guessing a relative folder is the W22 bug. Fail before a window exists rather than after.
     let config = match config::load_config() {
         Ok(config) => config,
         Err(error) => {
-            eprintln!("gentle-dot: {error}");
+            eprintln!("nexo-dot: {error}");
             std::process::exit(1);
         }
     };
@@ -1001,8 +1001,8 @@ pub fn run() {
             toggle_panel,
             hide_panel,
             set_dot_state,
-            rose_hidden,
-            set_rose_hidden,
+            glyph_hidden,
+            set_glyph_hidden,
             set_panel_fullscreen,
             shortcut_get,
             shortcut_set,
@@ -1045,27 +1045,27 @@ pub fn run() {
                     .with_channel(Arc::new(service))
                     .on_ready(Arc::new(move || {
                         if let Err(error) = announcer.emit(ASSISTANT_READY, ()) {
-                            eprintln!("gentle-dot: cannot tell the windows the assistant is ready: {error}");
+                            eprintln!("nexo-dot: cannot tell the windows the assistant is ready: {error}");
                         }
                     })),
             );
             let (starter, notifier) = (daemon.clone(), handle.clone());
             thread::spawn(move || {
                 if let Err(error) = starter.ensure_running(DAEMON_START_TIMEOUT) {
-                    eprintln!("gentle-dot: {error}");
+                    eprintln!("nexo-dot: {error}");
                     // Another daemon holds the port (S35.2): say so, with the way out, instead of using it.
                     if starter.refusal().is_some() {
                         show_message(&notifier, MessageDialogKind::Warning, &error);
                     }
                 }
             });
-            let rose_hidden = position::load_rose_hidden(&desktop_file(&config));
+            let glyph_hidden = position::load_glyph_hidden(&desktop_file(&config));
             app.manage(Shell {
                 config: config.clone(),
                 daemon,
                 snap: spawn_snapper(handle.clone()),
                 places_windows,
-                rose_hidden: AtomicBool::new(rose_hidden),
+                glyph_hidden: AtomicBool::new(glyph_hidden),
                 panel_spot: Mutex::new(None),
                 full_screen: Mutex::new(None),
                 shortcut: Mutex::new(None),
@@ -1081,8 +1081,8 @@ pub fn run() {
             // built, and the UI calls `set_dot_state` as soon as it runs, which needs `tray_by_id`
             // to find one. Building the tray second lost that race and the UI reported
             // "tray icon is missing" while the tray appeared a moment later anyway.
-            build_tray(&handle, &config, rose_hidden)?;
-            build_windows(&handle, &config, places_windows, rose_hidden)?;
+            build_tray(&handle, &config, glyph_hidden)?;
+            build_windows(&handle, &config, places_windows, glyph_hidden)?;
             if places_windows {
                 let bound = register_shortcut(&handle, &config.shortcut);
                 match &bound {
@@ -1099,7 +1099,7 @@ pub fn run() {
                 });
             } else {
                 eprintln!(
-                    "gentle-dot: native Wayland: the desktop places the windows and owns shortcuts; bind `gentle-dot --toggle` (docs/linux-testing.md)"
+                    "nexo-dot: native Wayland: the desktop places the windows and owns shortcuts; bind `nexo-dot --toggle` (docs/linux-testing.md)"
                 );
             }
             // Started by the shortcut while not running: open the panel right away.
@@ -1110,14 +1110,14 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("failed to build Gentle Dot")
+        .expect("failed to build Nexo Dot")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 #[cfg(unix)]
                 app.state::<Shell>().daemon.stop();
                 #[cfg(windows)]
                 if let Err(reason) = app.state::<Shell>().daemon.stop() {
-                    eprintln!("gentle-dot: Windows shutdown was not confirmed: {reason}");
+                    eprintln!("nexo-dot: Windows shutdown was not confirmed: {reason}");
                 }
             }
         });
@@ -1131,7 +1131,7 @@ mod tests {
     fn tray_hides_new_conversation_in_the_single_chat() {
         assert_eq!(
             tray_menu_ids(false, false),
-            vec!["open", "browser", "rose", "-", "restart", "autostart", "-", "quit"]
+            vec!["open", "browser", "glyph", "-", "restart", "autostart", "-", "quit"]
         );
     }
 
@@ -1139,7 +1139,7 @@ mod tests {
     fn tray_shows_new_conversation_with_the_conversations_list() {
         assert_eq!(
             tray_menu_ids(true, false),
-            vec!["open", "new", "browser", "rose", "-", "restart", "autostart", "-", "quit"]
+            vec!["open", "new", "browser", "glyph", "-", "restart", "autostart", "-", "quit"]
         );
     }
 
@@ -1147,18 +1147,18 @@ mod tests {
     fn tray_offers_stop_computer_control_where_it_exists() {
         assert_eq!(
             tray_menu_ids(false, true),
-            vec!["open", "browser", "rose", "computer-stop", "computer-yolo", "-", "restart", "autostart", "-", "quit"]
+            vec!["open", "browser", "glyph", "computer-stop", "computer-yolo", "-", "restart", "autostart", "-", "quit"]
         );
     }
 
     #[test]
-    fn the_rose_item_offers_the_opposite_of_its_state() {
-        assert_eq!(rose_menu_label(false), "Hide the rose");
-        assert_eq!(rose_menu_label(true), "Show the rose");
+    fn the_glyph_item_offers_the_opposite_of_its_state() {
+        assert_eq!(glyph_menu_label(false), "Hide the Dot");
+        assert_eq!(glyph_menu_label(true), "Show the Dot");
     }
 
     #[test]
-    fn shortcut_and_tray_open_place_the_panel_without_the_rose_when_it_is_hidden() {
+    fn shortcut_and_tray_open_place_the_panel_without_the_glyph_when_it_is_hidden() {
         // `toggle_panel` (the shortcut) and the tray's Open both go through `show_panel`.
         assert_eq!(panel_placement(true, false, false), Placement::BesideDot);
         assert_eq!(panel_placement(true, false, true), Placement::Alone);

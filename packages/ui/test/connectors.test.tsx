@@ -6,7 +6,7 @@ import {
 	type ConnectorInfo,
 	type ServerMessage,
 	type ServerPayload,
-} from "@gentle-dot/protocol";
+} from "@nexo-dot/protocol";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useReducer } from "react";
@@ -345,13 +345,13 @@ describe("connector changes outside the desktop app (S25.2)", () => {
 					requestId: "app-1",
 					method: "app",
 					title: "Allow Notion to create pages?",
-					message: "Waiting for your answer in the Gentle Dot app.",
+					message: "Waiting for your answer in the Nexo Dot app.",
 				}}
 				send={vi.fn()}
 			/>,
 		);
 		expect(screen.getByText("Allow Notion to create pages?")).toBeInTheDocument();
-		expect(screen.getByText("Waiting for your answer in the Gentle Dot app.")).toBeInTheDocument();
+		expect(screen.getByText("Waiting for your answer in the Nexo Dot app.")).toBeInTheDocument();
 		expect(screen.queryByRole("button")).toBeNull();
 	});
 });

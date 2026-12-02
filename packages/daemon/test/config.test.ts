@@ -8,7 +8,7 @@ describe("packaged agent spawn environment", () => {
 	const runtime = join(process.cwd(), "packaged-runtime");
 	const script = join(runtime, "daemon", "node_modules", "gentle-pi", "bin", "gentle-shell.mjs");
 	const env = {
-		GENTLE_DOT_RUNTIME: runtime,
+		NEXO_DOT_RUNTIME: runtime,
 		GENTLE_SHELL_NO_AUTO_SETUP: "0",
 		GENTLE_PI_SKIP_GENTLE_AI_INSTALL: "0",
 	};
@@ -51,13 +51,13 @@ describe("packaged agent spawn environment", () => {
 
 	it("preserves Windows source and explicit launch choices", () => {
 		const cases = [
-			{ command: process.execPath, args: [script], env: { ...env, GENTLE_DOT_RUNTIME: "" } },
+			{ command: process.execPath, args: [script], env: { ...env, NEXO_DOT_RUNTIME: "" } },
 			{ command: "custom-node", args: [script], env },
 			{ command: process.execPath, args: ["external-shell.mjs"], env },
 			...[
-				{ GENTLE_DOT_AGENT_SCRIPT: script },
-				{ GENTLE_DOT_AGENT_BIN: process.execPath },
-				{ GENTLE_DOT_AGENT_ARGS: "[]" },
+				{ NEXO_DOT_AGENT_SCRIPT: script },
+				{ NEXO_DOT_AGENT_BIN: process.execPath },
+				{ NEXO_DOT_AGENT_ARGS: "[]" },
 			].map((override) => ({ command: process.execPath, args: [script], env: { ...env, ...override } })),
 		];
 		for (const choice of cases)
@@ -68,7 +68,7 @@ describe("packaged agent spawn environment", () => {
 describe("loadConfig", () => {
 	it("uses local-only defaults and the bundled Gentle Shell with the assistant's own home", () => {
 		const dataDir = tempDir();
-		const config = loadConfig({ GENTLE_DOT_DATA_DIR: dataDir });
+		const config = loadConfig({ NEXO_DOT_DATA_DIR: dataDir });
 		expect(config).toMatchObject({
 			port: 4317,
 			host: "127.0.0.1",
@@ -88,13 +88,13 @@ describe("loadConfig", () => {
 
 	it("keeps the assistant's own home for an explicit gentle-shell binary, and honors an override", () => {
 		const dataDir = tempDir();
-		expect(loadConfig({ GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_AGENT_BIN: "gentle-shell" })).toMatchObject({
+		expect(loadConfig({ NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_AGENT_BIN: "gentle-shell" })).toMatchObject({
 			agentCommand: "gentle-shell",
 			agentArgs: [],
 			agentHome: join(dataDir, "agent"),
 		});
 		const explicitHome = join(dataDir, "h");
-		expect(loadConfig({ GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_AGENT_HOME: explicitHome }).agentHome).toBe(
+		expect(loadConfig({ NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_AGENT_HOME: explicitHome }).agentHome).toBe(
 			explicitHome,
 		);
 	});
@@ -102,7 +102,7 @@ describe("loadConfig", () => {
 	it("runs an explicit Gentle Shell script with Node and keeps its separate home", () => {
 		const dataDir = tempDir();
 		const script = String.raw`C:\Users\test user\.pnpm\gentle-shell.mjs`;
-		const env = { GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_AGENT_SCRIPT: script };
+		const env = { NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_AGENT_SCRIPT: script };
 		expect(loadConfig(env)).toMatchObject({
 			agentCommand: process.execPath,
 			agentArgs: [script],
@@ -111,21 +111,21 @@ describe("loadConfig", () => {
 		});
 		const home = join(dataDir, "separate-home");
 		expect(
-			loadConfig({ ...env, GENTLE_DOT_AGENT_BIN: "custom-node", GENTLE_DOT_AGENT_HOME: home }),
+			loadConfig({ ...env, NEXO_DOT_AGENT_BIN: "custom-node", NEXO_DOT_AGENT_HOME: home }),
 		).toMatchObject({ agentCommand: "custom-node", agentArgs: [script], agentHome: home });
 		// Empty selection preserves the existing bundled default.
-		expect(loadConfig({ ...env, GENTLE_DOT_AGENT_SCRIPT: "" })).toEqual(
-			loadConfig({ GENTLE_DOT_DATA_DIR: dataDir }),
+		expect(loadConfig({ ...env, NEXO_DOT_AGENT_SCRIPT: "" })).toEqual(
+			loadConfig({ NEXO_DOT_DATA_DIR: dataDir }),
 		);
 	});
 
 	it("runs a custom agent script without the Gentle Shell home", () => {
 		const dataDir = tempDir();
 		const config = loadConfig({
-			GENTLE_DOT_DATA_DIR: dataDir,
-			GENTLE_DOT_AGENT_BIN: "node",
-			GENTLE_DOT_AGENT_ARGS: '["fake.ts"]',
-			GENTLE_DOT_AGENT_SCRIPT: "ignored-gentle-shell.mjs",
+			NEXO_DOT_DATA_DIR: dataDir,
+			NEXO_DOT_AGENT_BIN: "node",
+			NEXO_DOT_AGENT_ARGS: '["fake.ts"]',
+			NEXO_DOT_AGENT_SCRIPT: "ignored-gentle-shell.mjs",
 		});
 		expect(config).toMatchObject({ agentCommand: "node", agentArgs: ["fake.ts"] });
 		expect(config.agentHome).toBeUndefined();
@@ -135,39 +135,39 @@ describe("loadConfig", () => {
 		const dataDir = tempDir();
 		const projects = join(dataDir, "projects");
 		writeFileSync(join(dataDir, "config.json"), JSON.stringify({ port: 5000, workspace: projects }));
-		expect(loadConfig({ GENTLE_DOT_DATA_DIR: dataDir })).toMatchObject({
+		expect(loadConfig({ NEXO_DOT_DATA_DIR: dataDir })).toMatchObject({
 			port: 5000,
 			preferredFolder: projects,
 		});
-		expect(loadConfig({ GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_PORT: "6000" }).port).toBe(6000);
+		expect(loadConfig({ NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_PORT: "6000" }).port).toBe(6000);
 	});
 
 	it("keeps the engine in its own workspace and treats a custom one as the user's preferred folder", () => {
 		const dataDir = tempDir();
 		const repo = join(dataDir, "repo");
-		const config = loadConfig({ GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_WORKSPACE: repo });
+		const config = loadConfig({ NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_WORKSPACE: repo });
 		// The workspace holds the memory project setting, so the engine always works there.
 		expect(config).toMatchObject({ workspace: join(dataDir, "workspace"), preferredFolder: repo });
 		const same = loadConfig({
-			GENTLE_DOT_DATA_DIR: dataDir,
-			GENTLE_DOT_WORKSPACE: join(dataDir, "workspace"),
+			NEXO_DOT_DATA_DIR: dataDir,
+			NEXO_DOT_WORKSPACE: join(dataDir, "workspace"),
 		});
 		expect(same.preferredFolder).toBeUndefined();
 	});
 
 	it("reads the memory mode, absent meaning the user's shared Engram", () => {
 		const dataDir = tempDir();
-		expect(loadConfig({ GENTLE_DOT_DATA_DIR: dataDir }).memory).toBe("shared");
+		expect(loadConfig({ NEXO_DOT_DATA_DIR: dataDir }).memory).toBe("shared");
 		writeFileSync(join(dataDir, "config.json"), JSON.stringify({ memory: "private" }));
-		expect(loadConfig({ GENTLE_DOT_DATA_DIR: dataDir }).memory).toBe("private");
+		expect(loadConfig({ NEXO_DOT_DATA_DIR: dataDir }).memory).toBe("private");
 	});
 
-	it("lets GENTLE_DOT_ENGRAM win over the file, as GENTLE_DOT_PORT does for port", () => {
+	it("lets NEXO_DOT_ENGRAM win over the file, as NEXO_DOT_PORT does for port", () => {
 		const dataDir = tempDir();
 		writeFileSync(join(dataDir, "config.json"), JSON.stringify({ memory: "shared" }));
-		expect(loadConfig({ GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_ENGRAM: "private" }).memory).toBe("private");
+		expect(loadConfig({ NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_ENGRAM: "private" }).memory).toBe("private");
 		writeFileSync(join(dataDir, "config.json"), JSON.stringify({ memory: "private" }));
-		expect(loadConfig({ GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_ENGRAM: "shared" }).memory).toBe("shared");
+		expect(loadConfig({ NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_ENGRAM: "shared" }).memory).toBe("shared");
 	});
 
 	it("refuses an unknown memory value and leaves the file alone", () => {
@@ -175,19 +175,15 @@ describe("loadConfig", () => {
 		const file = join(dataDir, "config.json");
 		const written = JSON.stringify({ memory: "secret", port: 5000 });
 		writeFileSync(file, written);
-		expect(() => loadConfig({ GENTLE_DOT_DATA_DIR: dataDir })).toThrow(
-			"Invalid memory in config.json: secret",
-		);
+		expect(() => loadConfig({ NEXO_DOT_DATA_DIR: dataDir })).toThrow("Invalid memory in config.json: secret");
 		expect(readFileSync(file, "utf8")).toBe(written);
 	});
 
 	it("rejects an invalid port and a malformed argument list", () => {
 		const dataDir = tempDir();
-		expect(() => loadConfig({ GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_PORT: "abc" })).toThrow(
-			"Invalid port",
-		);
-		expect(() => loadConfig({ GENTLE_DOT_DATA_DIR: dataDir, GENTLE_DOT_AGENT_ARGS: '{"a":1}' })).toThrow(
-			"GENTLE_DOT_AGENT_ARGS must be a JSON array of strings",
+		expect(() => loadConfig({ NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_PORT: "abc" })).toThrow("Invalid port");
+		expect(() => loadConfig({ NEXO_DOT_DATA_DIR: dataDir, NEXO_DOT_AGENT_ARGS: '{"a":1}' })).toThrow(
+			"NEXO_DOT_AGENT_ARGS must be a JSON array of strings",
 		);
 	});
 });

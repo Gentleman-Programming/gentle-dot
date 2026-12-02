@@ -1,4 +1,4 @@
-// A4: with GENTLE_DOT_ENGRAM=private, the memory server the engine starts outlives it. The daemon
+// A4: with NEXO_DOT_ENGRAM=private, the memory server the engine starts outlives it. The daemon
 // stops it when it closes, only when the daemon caused it (nothing listened on the private port
 // at start) and it serves the private data folder. The memory server here is a stand-in on a
 // free port; nothing is stopped by name, only the PIDs this test started.
@@ -76,8 +76,8 @@ async function daemon(port: number) {
 		agentEnv: {
 			PATH: process.env.PATH,
 			HOME: tempDir(),
-			GENTLE_DOT_ENGRAM: "private",
-			GENTLE_DOT_ENGRAM_PORT: String(port),
+			NEXO_DOT_ENGRAM: "private",
+			NEXO_DOT_ENGRAM_PORT: String(port),
 		},
 	});
 }
@@ -89,7 +89,7 @@ describe("privateMemory's contract", () => {
 		const lines: string[] = [];
 		const log = (line: string) => lines.push(line);
 		expect(await privateMemory({}, tempDir(), log)).toBeUndefined();
-		expect(await privateMemory({ GENTLE_DOT_ENGRAM: "shared" }, tempDir(), log)).toBeUndefined();
+		expect(await privateMemory({ NEXO_DOT_ENGRAM: "shared" }, tempDir(), log)).toBeUndefined();
 		expect(lines).toEqual([]);
 	});
 
@@ -98,7 +98,7 @@ describe("privateMemory's contract", () => {
 		const already = await memoryServer(Number(port), "private-instance");
 		const lines: string[] = [];
 		const handle = await privateMemory(
-			{ GENTLE_DOT_ENGRAM: "private", GENTLE_DOT_ENGRAM_PORT: port },
+			{ NEXO_DOT_ENGRAM: "private", NEXO_DOT_ENGRAM_PORT: port },
 			tempDir(),
 			(line) => lines.push(line),
 		);
@@ -114,7 +114,7 @@ describe("privateMemory's contract", () => {
 		const port = String(await freePort());
 		const lines: string[] = [];
 		const handle = await privateMemory(
-			{ GENTLE_DOT_ENGRAM: "private", GENTLE_DOT_ENGRAM_PORT: port },
+			{ NEXO_DOT_ENGRAM: "private", NEXO_DOT_ENGRAM_PORT: port },
 			dataDir,
 			(line) => lines.push(line),
 		);
@@ -133,7 +133,7 @@ describe("privateMemory's contract", () => {
 		const port = String(await freePort());
 		const lines: string[] = [];
 		const handle = await privateMemory(
-			{ GENTLE_DOT_ENGRAM: "private", GENTLE_DOT_ENGRAM_PORT: port },
+			{ NEXO_DOT_ENGRAM: "private", NEXO_DOT_ENGRAM_PORT: port },
 			dataDir,
 			(line) => lines.push(line),
 		);
@@ -171,7 +171,7 @@ describe.skipIf(!hasLsof)("private memory server (A4)", () => {
 });
 
 // The seam in daemon.ts (SW9, W26): the file's `memory` reaches the engine's environment through
-// `GENTLE_DOT_ENGRAM`, so it behaves exactly like exporting the variable does today. No engine is
+// `NEXO_DOT_ENGRAM`, so it behaves exactly like exporting the variable does today. No engine is
 // spawned and no Engram binary is run: `isolatedAgentEnv` is what translates the switch.
 describe("the daemon's memory setting seam", () => {
 	const engineEnv = (memory: "shared" | "private", dataDir: string, base: NodeJS.ProcessEnv) =>
@@ -199,11 +199,11 @@ describe("the daemon's memory setting seam", () => {
 		expect(env.ENGRAM_PORT).toBeUndefined();
 	});
 
-	it("behaves exactly like GENTLE_DOT_ENGRAM=private does today", () => {
+	it("behaves exactly like NEXO_DOT_ENGRAM=private does today", () => {
 		const dataDir = tempDir();
 		const base = { HOME: tempDir(), ENGRAM_PORT: "7437", ENGRAM_URL: "http://127.0.0.1:7437" };
 		expect(engineEnv("private", dataDir, base)).toEqual(
-			isolatedAgentEnv({ ...base, GENTLE_DOT_ENGRAM: "private" }, dataDir),
+			isolatedAgentEnv({ ...base, NEXO_DOT_ENGRAM: "private" }, dataDir),
 		);
 	});
 });
@@ -220,7 +220,7 @@ describe.runIf(process.platform === "win32")("private memory listener lookup on 
 		const server = createServer();
 		await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
 		const port = String((server.address() as AddressInfo).port);
-		const env = { GENTLE_DOT_ENGRAM: "private", GENTLE_DOT_ENGRAM_PORT: port };
+		const env = { NEXO_DOT_ENGRAM: "private", NEXO_DOT_ENGRAM_PORT: port };
 		try {
 			// Someone already listens (this process): private memory claims nothing.
 			expect(await privateMemory(env, tempDir(), () => {})).toBeUndefined();
@@ -248,7 +248,7 @@ describe("private memory ownership safeguards", () => {
 		const kill = vi.fn();
 		const health = vi.fn(async () => ({ instance_id: instance }));
 		const port = String(await freePort());
-		const base = { GENTLE_DOT_ENGRAM: "private", GENTLE_DOT_ENGRAM_PORT: port };
+		const base = { NEXO_DOT_ENGRAM: "private", NEXO_DOT_ENGRAM_PORT: port };
 		const options = { platform: "win32" as const, runListenerCommand, kill, health };
 		return { dataDir, base, options, kill, runListenerCommand, port };
 	}
@@ -354,7 +354,7 @@ describe("private memory ownership safeguards", () => {
 		async (port) => {
 			const f = await fixture([]);
 			await expect(
-				privateMemory({ ...f.base, GENTLE_DOT_ENGRAM_PORT: port }, f.dataDir, () => {}, undefined, f.options),
+				privateMemory({ ...f.base, NEXO_DOT_ENGRAM_PORT: port }, f.dataDir, () => {}, undefined, f.options),
 			).rejects.toThrow("private memory");
 			expect(f.runListenerCommand).not.toHaveBeenCalled();
 			expect(f.kill).not.toHaveBeenCalled();

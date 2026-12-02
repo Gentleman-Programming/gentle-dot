@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { ImportCandidate, ServerPayload } from "@gentle-dot/protocol";
+import type { ImportCandidate, ServerPayload } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import { importLocations, scanClientConfigs } from "../src/connector-import.ts";
 import { ConnectorManager, ConnectorStore } from "../src/connectors.ts";

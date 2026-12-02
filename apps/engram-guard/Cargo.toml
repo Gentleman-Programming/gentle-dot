@@ -1,7 +1,7 @@
 [package]
 name = "engram-guard"
 version = "0.1.0"
-description = "Gentle Dot's Engram guard: refuses to run Engram instead of opening a store"
+description = "Nexo Dot's Engram guard: refuses to run Engram instead of opening a store"
 edition = "2021"
 publish = false
 

@@ -6,14 +6,14 @@
 // npm) render into an mcp.json the engine accepts (`mcp list --json`); and that the new servers'
 // tools stay hidden from the model in read-only mode.
 // Opt-in (it installs the engine's companion packages on the first start and needs `engram` and `lsof`):
-//   GENTLE_DOT_T18B_PROBE=1 npx vitest run packages/daemon/test/connector-draft-probe.test.ts
+//   NEXO_DOT_T18B_PROBE=1 npx vitest run packages/daemon/test/connector-draft-probe.test.ts
 import { type ChildProcess, execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ServerMessage } from "@gentle-dot/protocol";
+import type { ServerMessage } from "@nexo-dot/protocol";
 import { describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { bundledMcpCli } from "../src/connectors.ts";
@@ -21,7 +21,7 @@ import { tempDir, waitFor } from "./helpers.ts";
 
 const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 const FAKE_SERVER = fileURLToPath(new URL("./fixtures/fake-mcp-server.ts", import.meta.url));
-const enabled = process.env.GENTLE_DOT_T18B_PROBE === "1";
+const enabled = process.env.NEXO_DOT_T18B_PROBE === "1";
 
 type Rec = Record<string, unknown>;
 
@@ -157,11 +157,11 @@ describe.skipIf(!enabled)("@real-agent T18b connector probe", () => {
 			env: {
 				PATH: process.env.PATH,
 				HOME: home,
-				GENTLE_DOT_DATA_DIR: dataDir,
-				GENTLE_DOT_PORT: "0",
-				GENTLE_DOT_ENGRAM: "private",
-				GENTLE_DOT_ENGRAM_PORT: String(memoryPort),
-				GENTLE_DOT_IMPORT_HOME: importHome,
+				NEXO_DOT_DATA_DIR: dataDir,
+				NEXO_DOT_PORT: "0",
+				NEXO_DOT_ENGRAM: "private",
+				NEXO_DOT_ENGRAM_PORT: String(memoryPort),
+				NEXO_DOT_IMPORT_HOME: importHome,
 			},
 			stdio: ["ignore", "pipe", "pipe"],
 		});
@@ -175,7 +175,7 @@ describe.skipIf(!enabled)("@real-agent T18b connector probe", () => {
 		const exited = new Promise<void>((resolve) => child.on("close", () => resolve()));
 		const messages: ServerMessage[] = [];
 		try {
-			await waitFor(() => /Gentle Dot is running|failed to start/.test(output), 300_000);
+			await waitFor(() => /Nexo Dot is running|failed to start/.test(output), 300_000);
 			const port = /127\.0\.0\.1:(\d+)/.exec(output)?.[1];
 			const health = async () =>
 				((await (await fetch(`http://127.0.0.1:${port}/health`)).json()) as { agentState: string })

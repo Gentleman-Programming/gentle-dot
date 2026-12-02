@@ -73,7 +73,7 @@ function buildInstallers(runtime) {
 	// pnpm through its JavaScript entry: a bare "pnpm" spawn misses the .cmd shim on Windows.
 	const tauriBuild = pnpmInvocation([
 		"--filter",
-		"@gentle-dot/desktop",
+		"@nexo-dot/desktop",
 		"exec",
 		"tauri",
 		"build",
@@ -187,7 +187,7 @@ async function main() {
 	say(
 		`Checking the payloads against the staged runtime (${stagedFiles.length} files, ${formatSize(treeSize(runtime))})`,
 	);
-	const scratch = mkdtempSync(join(tmpdir(), "gentle-dot-windows-check-"));
+	const scratch = mkdtempSync(join(tmpdir(), "nexo-dot-windows-check-"));
 	try {
 		const extractedNsis = extractNsis(installers.NSIS, join(scratch, "nsis"));
 		await verifyPayload("NSIS", extractedNsis, runtime, stagedFiles);

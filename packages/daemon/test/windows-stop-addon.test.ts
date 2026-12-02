@@ -64,16 +64,16 @@ Add-Type -MemberDefinition @'
 public static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, uint share, System.IntPtr security, uint disposition, uint flags, System.IntPtr template);
 [DllImport("kernel32.dll", SetLastError=true)]
 public static extern bool WriteFile(Microsoft.Win32.SafeHandles.SafeFileHandle handle, byte[] buffer, uint count, out uint written, System.IntPtr overlapped);
-'@ -Name StopPipeClient -Namespace GentleDot
+'@ -Name StopPipeClient -Namespace NexoDot
 # FILE_READ_DATA | FILE_WRITE_DATA | FILE_READ_ATTRIBUTES | SYNCHRONIZE: the pipe DACL's exact grant.
-$handle = [GentleDot.StopPipeClient]::CreateFileW("\\.\pipe\gentle-dot-stop-$PipeId", 0x100083, 0, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
+$handle = [NexoDot.StopPipeClient]::CreateFileW("\\.\pipe\nexo-dot-stop-$PipeId", 0x100083, 0, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
 if ($handle.IsInvalid) { throw "CreateFileW failed: $([System.Runtime.InteropServices.Marshal]::GetLastWin32Error())" }
 try {
 	$frame = [System.Collections.Generic.List[byte]]::new()
 	$frame.AddRange([System.Text.Encoding]::ASCII.GetBytes('GDS1'))
 	for ($i = 0; $i -lt $CapabilityHex.Length; $i += 2) { $frame.Add([Convert]::ToByte($CapabilityHex.Substring($i, 2), 16)) }
 	$written = 0
-	if (-not [GentleDot.StopPipeClient]::WriteFile($handle, $frame.ToArray(), [uint32]$frame.Count, [ref]$written, [IntPtr]::Zero)) { throw "WriteFile failed: $([System.Runtime.InteropServices.Marshal]::GetLastWin32Error())" }
+	if (-not [NexoDot.StopPipeClient]::WriteFile($handle, $frame.ToArray(), [uint32]$frame.Count, [ref]$written, [IntPtr]::Zero)) { throw "WriteFile failed: $([System.Runtime.InteropServices.Marshal]::GetLastWin32Error())" }
 	if ($written -ne 36) { throw "wrote $written of 36 bytes" }
 } finally { $handle.Dispose() }
 `;
@@ -109,7 +109,7 @@ function writeRecord(
 	const path = join(dir, `stop-${id}.record`);
 	writeFileSync(
 		path,
-		`gentle-dot-stop-v1\n${process.pid}\n${identity.ticks}\n${id}\n${capability.toString("hex")}\n`,
+		`nexo-dot-stop-v1\n${process.pid}\n${identity.ticks}\n${id}\n${capability.toString("hex")}\n`,
 	);
 	protectRecord(path, identity.sid);
 	return path;
@@ -117,7 +117,7 @@ function writeRecord(
 
 describe.skipIf(Boolean(skipReason))(`real Windows stop listener addon (${skipReason ?? "built"})`, () => {
 	const require = createRequire(import.meta.url);
-	const dir = join(tmpdir(), `gentle-dot-stop-addon-${process.pid}-${Date.now()}`);
+	const dir = join(tmpdir(), `nexo-dot-stop-addon-${process.pid}-${Date.now()}`);
 	const listeners: StopListener[] = [];
 
 	afterEach(async () => {

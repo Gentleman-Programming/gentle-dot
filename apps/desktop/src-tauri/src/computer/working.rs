@@ -1,4 +1,4 @@
-//! The working rings (S1, S2, S5): while a screenshot or an action runs, Gentle Dot hides the
+//! The working rings (S1, S2, S5): while a screenshot or an action runs, Nexo Dot hides the
 //! Dot and the panel and shows pink rings at the top of the controlled display instead.
 //!
 //! An operation starts only from a confirmed state: the overlay is ordered in and told to draw
@@ -18,8 +18,8 @@ pub const WORKING_EVENT: &str = "computer://working";
 /// How long the overlay has to acknowledge the rings, and the main thread to hide the windows.
 pub const READY_TIMEOUT: Duration = Duration::from_secs(2);
 pub const UNAVAILABLE: &str =
-    "Gentle Dot could not show that it is working, so nothing was done. Try again.";
-pub const NOT_HIDDEN: &str = "Gentle Dot could not move its own windows out of the way, so nothing was done. Try again.";
+    "Nexo Dot could not show that it is working, so nothing was done. Try again.";
+pub const NOT_HIDDEN: &str = "Nexo Dot could not move its own windows out of the way, so nothing was done. Try again.";
 
 /// The `computer://working` payload.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -61,9 +61,9 @@ impl Visibility {
 }
 
 /// What to show again once an operation ends: what it hid and is still hidden, except a Dot
-/// the user hid meanwhile ("Hide the rose"). A window the user opened again stays as it is.
-pub fn to_restore(hidden: Visibility, now: Visibility, rose_hidden: bool) -> Visibility {
-    Visibility { dot: hidden.dot && !now.dot && !rose_hidden, panel: hidden.panel && !now.panel }
+/// the user hid meanwhile ("Hide the Dot"). A window the user opened again stays as it is.
+pub fn to_restore(hidden: Visibility, now: Visibility, glyph_hidden: bool) -> Visibility {
+    Visibility { dot: hidden.dot && !now.dot && !glyph_hidden, panel: hidden.panel && !now.panel }
 }
 
 /// The Dot and the panel. Main thread only.
@@ -81,8 +81,8 @@ pub trait Windows: Send + Sync {
     /// Dispatch failed: restore this call's capture affinities without showing its windows.
     /// May run off the main thread; failed native restores retain ownerless recovery values.
     fn abandon_restore(&self, _operation: u64) {}
-    /// The user's "Hide the rose" choice, as it is now.
-    fn rose_hidden(&self) -> bool;
+    /// The user's "Hide the Dot" choice, as it is now.
+    fn glyph_hidden(&self) -> bool;
 }
 
 /// The overlay's rings.
@@ -266,7 +266,7 @@ impl Inner {
             false
         });
         let now = Visibility { dot: self.windows.is_visible(Part::Dot), panel: self.windows.is_visible(Part::Panel) };
-        let show = to_restore(hidden, now, self.windows.rose_hidden());
+        let show = to_restore(hidden, now, self.windows.glyph_hidden());
         for part in PARTS.into_iter().filter(|part| show.get(*part)) {
             self.windows.show(part);
         }
@@ -285,7 +285,7 @@ impl Preparation for Working {
             state.last
         };
         if let Err(error) = self.0.rings.show(operation) {
-            eprintln!("gentle-dot: cannot show the working rings: {error}");
+            eprintln!("nexo-dot: cannot show the working rings: {error}");
             return Err(self.abandon(operation, UNAVAILABLE));
         }
         if self.wait(operation, |op| op.ready).is_err() {
@@ -293,7 +293,7 @@ impl Preparation for Working {
         }
         let inner = self.0.clone();
         if let Err(error) = self.0.main.run(Box::new(move || inner.hide(operation))) {
-            eprintln!("gentle-dot: cannot hide the Dot and the panel: {error}");
+            eprintln!("nexo-dot: cannot hide the Dot and the panel: {error}");
             return Err(self.abandon(operation, NOT_HIDDEN));
         }
         if let Err(gave) = self.wait(operation, |op| op.hid.is_some()) {
@@ -307,7 +307,7 @@ impl Preparation for Working {
         match hid {
             Some(Ok(())) => Ok(operation),
             Some(Err(error)) => {
-                eprintln!("gentle-dot: cannot hide the Dot and the panel: {error}");
+                eprintln!("nexo-dot: cannot hide the Dot and the panel: {error}");
                 Err(self.abandon(operation, NOT_HIDDEN))
             }
             None => Err(self.abandon(operation, UNAVAILABLE)),
@@ -332,7 +332,7 @@ impl Preparation for Working {
             let mut state = self.0.lock();
             state.hidden.retain(|&(_, owner)| owner != operation);
             self.0.windows.abandon_restore(operation);
-            eprintln!("gentle-dot: cannot show the Dot and the panel again: {error}");
+            eprintln!("nexo-dot: cannot show the Dot and the panel again: {error}");
         }
     }
 }
@@ -367,7 +367,7 @@ mod tests {
     struct FakeWindows {
         log: Log,
         visible: Mutex<Visibility>,
-        rose_hidden: AtomicBool,
+        glyph_hidden: AtomicBool,
         fails: Mutex<Option<Part>>,
         call_affinities: Mutex<Vec<(Option<u64>, (Part, u32))>>,
         affinities: Mutex<[u32; 2]>,
@@ -453,8 +453,8 @@ mod tests {
             self.finish_restore(operation);
         }
 
-        fn rose_hidden(&self) -> bool {
-            self.rose_hidden.load(Ordering::SeqCst)
+        fn glyph_hidden(&self) -> bool {
+            self.glyph_hidden.load(Ordering::SeqCst)
         }
     }
 
@@ -531,7 +531,7 @@ mod tests {
         let windows = Arc::new(FakeWindows {
             log: log.clone(),
             visible: Mutex::new(visible),
-            rose_hidden: AtomicBool::new(!visible.dot),
+            glyph_hidden: AtomicBool::new(!visible.dot),
             fails: Mutex::new(None),
             call_affinities: Mutex::new(Vec::new()),
             affinities: Mutex::new([1, 0]),
@@ -590,7 +590,7 @@ mod tests {
 
     #[test]
     fn only_what_was_visible_is_hidden_and_shown_again() {
-        // The user hid the rose and the panel is open.
+        // The user hid the glyph and the panel is open.
         let rig = rig_with(Visibility { dot: false, panel: true }, SHORT);
         let operation = rig.working.begin().unwrap();
         rig.working.finish(operation);
@@ -684,11 +684,11 @@ mod tests {
     }
 
     #[test]
-    fn restore_releases_call_affinities_even_when_the_user_hid_the_rose() {
+    fn restore_releases_call_affinities_even_when_the_user_hid_the_glyph() {
         let rig = rig();
         let operation = rig.working.begin().unwrap();
         assert_eq!(*rig.windows.call_affinities.lock().unwrap(), [(Some(operation), (Part::Dot, 1)), (Some(operation), (Part::Panel, 0))]);
-        rig.windows.rose_hidden.store(true, Ordering::SeqCst);
+        rig.windows.glyph_hidden.store(true, Ordering::SeqCst);
         rig.working.finish(operation);
         assert_eq!(rig.visible(), Visibility { dot: false, panel: true });
         assert!(rig.windows.call_affinities.lock().unwrap().is_empty(),
@@ -698,7 +698,7 @@ mod tests {
     #[test]
     fn restoring_keeps_what_the_user_changed_meanwhile() {
         let hidden = BOTH;
-        // "Hide the rose" during the call keeps the Dot hidden; a reopened panel is left alone.
+        // "Hide the Dot" during the call keeps the Dot hidden; a reopened panel is left alone.
         assert_eq!(to_restore(hidden, Visibility::default(), true), Visibility { dot: false, panel: true });
         assert_eq!(to_restore(hidden, Visibility { dot: false, panel: true }, false), Visibility { dot: true, panel: false });
         assert_eq!(to_restore(hidden, Visibility::default(), false), BOTH);
@@ -707,7 +707,7 @@ mod tests {
 
         let rig = rig();
         let operation = rig.working.begin().unwrap();
-        rig.windows.rose_hidden.store(true, Ordering::SeqCst);
+        rig.windows.glyph_hidden.store(true, Ordering::SeqCst);
         rig.windows.visible.lock().unwrap().panel = true;
         rig.working.finish(operation);
         assert_eq!(rig.log(), ["rings on 1", "hide dot", "hide panel", "rings off 1"]);

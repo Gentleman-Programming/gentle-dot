@@ -5,7 +5,7 @@
 import { createHmac } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ServerMessage, ServerPayload } from "@gentle-dot/protocol";
+import type { ServerMessage, ServerPayload } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import {
@@ -54,7 +54,7 @@ function canonical(value: unknown): string {
 function expectedMac(keyHex: string, record: Record<string, unknown>): string {
 	const { mac: _mac, ...rest } = record;
 	return createHmac("sha256", Buffer.from(keyHex, "hex"))
-		.update(`gentle-dot/connectors.json/v1\n${canonical(rest)}`)
+		.update(`nexo-dot/connectors.json/v1\n${canonical(rest)}`)
 		.digest("hex");
 }
 
@@ -198,7 +198,7 @@ describe("a file changed while the daemon was down is set aside", () => {
 			expect(readRecord(dataDir).connectors).toEqual({});
 			expect(validlySigned(dataDir, source.values)).toBe(true);
 			expect(notices).toEqual([SET_ASIDE_NOTICE]);
-			expect(logs.filter((line) => line.includes("changed while Gentle Dot was closed"))).toHaveLength(1);
+			expect(logs.filter((line) => line.includes("changed while Nexo Dot was closed"))).toHaveLength(1);
 			// The secrets in the app's store are not touched.
 			expect(source.values.get("connector/discord/value/token")).toBe(TOKEN);
 			store.enforce();
@@ -282,7 +282,7 @@ describe("when the check itself cannot run (A1, A3, L120)", () => {
 		expect((await next.credentials("discord")).env).toEqual({ DISCORD_TOKEN: TOKEN });
 	});
 
-	it("a signed file deleted while Gentle Dot was closed is reported once", async () => {
+	it("a signed file deleted while Nexo Dot was closed is reported once", async () => {
 		const { dataDir, source } = await signedInstall();
 		rmSync(join(dataDir, "connectors.json"));
 		const { store, notices } = await started(dataDir, source);
@@ -531,7 +531,7 @@ describe("the daemon checks connectors.json with the app (S25.6)", () => {
 		expect(setAsideToasts(messages)).toHaveLength(1);
 		expect(setAsideToasts(messages)[0]).toMatchObject({ level: "warning" });
 		expect(rejectedFiles(dataDir)).toHaveLength(1);
-		expect(logs.filter((line) => line.includes("changed while Gentle Dot was closed"))).toHaveLength(1);
+		expect(logs.filter((line) => line.includes("changed while Nexo Dot was closed"))).toHaveLength(1);
 		const mcp = JSON.parse(readFileSync(join(dataDir, "agent", "mcp.json"), "utf8"));
 		expect(Object.keys(mcp.mcpServers ?? {})).not.toContain("plain");
 		await d.close();

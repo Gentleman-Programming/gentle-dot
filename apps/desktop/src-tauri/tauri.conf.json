@@ -1,13 +1,13 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
-	"productName": "Gentle Dot",
+	"productName": "Nexo Dot",
 	"version": "0.1.0",
-	"identifier": "dev.gentleman.gentle-dot",
+	"identifier": "dev.jenpay.nexo-dot",
 	"build": {
 		"frontendDist": "../../../packages/ui/dist/app",
 		"devUrl": "http://127.0.0.1:5173",
-		"beforeDevCommand": "pnpm --filter @gentle-dot/ui dev --host 127.0.0.1 --port 5173 --strictPort",
-		"beforeBuildCommand": "pnpm --filter @gentle-dot/ui build"
+		"beforeDevCommand": "pnpm --filter @nexo-dot/ui dev --host 127.0.0.1 --port 5173 --strictPort",
+		"beforeBuildCommand": "pnpm --filter @nexo-dot/ui build"
 	},
 	"app": {
 		"macOSPrivateApi": true,

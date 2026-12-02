@@ -61,35 +61,35 @@ describe("parseCheckArgs", () => {
 
 describe("artifact names", () => {
 	it("follow Debian and pacman conventions for each architecture", () => {
-		expect(debFileName("0.1.0", "arm64")).toBe("gentle-dot_0.1.0_arm64.deb");
-		expect(debFileName("0.1.0", "amd64")).toBe("gentle-dot_0.1.0_amd64.deb");
-		expect(archPackageFileName("0.1.0", "amd64")).toBe("gentle-dot-0.1.0-1-x86_64.pkg.tar.zst");
-		expect(archPackageFileName("0.2.0", "arm64", 3)).toBe("gentle-dot-0.2.0-3-aarch64.pkg.tar.zst");
+		expect(debFileName("0.1.0", "arm64")).toBe("nexo-dot_0.1.0_arm64.deb");
+		expect(debFileName("0.1.0", "amd64")).toBe("nexo-dot_0.1.0_amd64.deb");
+		expect(archPackageFileName("0.1.0", "amd64")).toBe("nexo-dot-0.1.0-1-x86_64.pkg.tar.zst");
+		expect(archPackageFileName("0.2.0", "arm64", 3)).toBe("nexo-dot-0.2.0-3-aarch64.pkg.tar.zst");
 	});
 
 	it("pick the package each distribution installs", () => {
-		expect(packageFileFor("ubuntu", "0.1.0", "arm64")).toBe("gentle-dot_0.1.0_arm64.deb");
-		expect(packageFileFor("arch", "0.1.0", "amd64")).toBe("gentle-dot-0.1.0-1-x86_64.pkg.tar.zst");
+		expect(packageFileFor("ubuntu", "0.1.0", "arm64")).toBe("nexo-dot_0.1.0_arm64.deb");
+		expect(packageFileFor("arch", "0.1.0", "amd64")).toBe("nexo-dot-0.1.0-1-x86_64.pkg.tar.zst");
 	});
 
 	it("name images and cache volumes per architecture", () => {
-		expect(builderImage("amd64")).toBe("gentle-dot-linux-builder:amd64");
+		expect(builderImage("amd64")).toBe("nexo-dot-linux-builder:amd64");
 		const volumes = cacheVolumes("arm64");
 		expect(volumes.map((volume) => volume.name)).toEqual([
-			"gentle-dot-linux-arm64-cargo",
-			"gentle-dot-linux-arm64-target",
-			"gentle-dot-linux-arm64-cache",
-			"gentle-dot-linux-arm64-pnpm",
+			"nexo-dot-linux-arm64-cargo",
+			"nexo-dot-linux-arm64-target",
+			"nexo-dot-linux-arm64-cache",
+			"nexo-dot-linux-arm64-pnpm",
 		]);
 		expect(volumes.every((volume) => volume.target.startsWith("/"))).toBe(true);
 	});
 
 	it("check the crate in an image and a target volume of their own, sharing the downloads", () => {
-		expect(checkImage("arm64")).toBe("gentle-dot-linux-check:arm64");
+		expect(checkImage("arm64")).toBe("nexo-dot-linux-check:arm64");
 		expect(cargoCheckVolumes("arm64")).toEqual([
-			{ name: "gentle-dot-linux-arm64-cargo", target: "/usr/local/cargo/registry" },
-			{ name: "gentle-dot-linux-arm64-pnpm", target: "/pnpm-store" },
-			{ name: "gentle-dot-linux-arm64-check-target", target: "/work/apps/desktop/src-tauri/target" },
+			{ name: "nexo-dot-linux-arm64-cargo", target: "/usr/local/cargo/registry" },
+			{ name: "nexo-dot-linux-arm64-pnpm", target: "/pnpm-store" },
+			{ name: "nexo-dot-linux-arm64-check-target", target: "/work/apps/desktop/src-tauri/target" },
 		]);
 	});
 });
@@ -120,7 +120,7 @@ describe("fillPkgbuild", () => {
 	it("names the .deb that debFileName produces", () => {
 		const filled = fillPkgbuild(pkgbuild, { version: "0.1.0", arch: "amd64", sha256: SHA });
 		const source = /^source_x86_64=\("\$\{pkgname\}_\$\{pkgver\}_(\w+)\.deb"\)$/m.exec(filled);
-		expect(`gentle-dot_0.1.0_${source?.[1]}.deb`).toBe(debFileName("0.1.0", "amd64"));
+		expect(`nexo-dot_0.1.0_${source?.[1]}.deb`).toBe(debFileName("0.1.0", "amd64"));
 	});
 
 	it("refuses a bad checksum or a PKGBUILD without the fields", () => {

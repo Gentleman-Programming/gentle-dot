@@ -1,6 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { HistoryMessage, ServerPayload } from "@gentle-dot/protocol";
+import type { HistoryMessage, ServerPayload } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import { DotBridge } from "../src/bridge.ts";
 import {
@@ -223,11 +223,11 @@ describe("rotation guards", () => {
 	it("reads its limits from the environment, defaulting to 20 MB or 10 compactions", () => {
 		expect(DEFAULT_ROTATION).toEqual({ bytes: 20 * 1024 * 1024, compactions: 10 });
 		expect(rotationLimits({})).toEqual(DEFAULT_ROTATION);
-		expect(rotationLimits({ GENTLE_DOT_ROTATE_BYTES: "4096", GENTLE_DOT_ROTATE_COMPACTIONS: "3" })).toEqual({
+		expect(rotationLimits({ NEXO_DOT_ROTATE_BYTES: "4096", NEXO_DOT_ROTATE_COMPACTIONS: "3" })).toEqual({
 			bytes: 4096,
 			compactions: 3,
 		});
-		expect(rotationLimits({ GENTLE_DOT_ROTATE_BYTES: "lots", GENTLE_DOT_ROTATE_COMPACTIONS: "0" })).toEqual(
+		expect(rotationLimits({ NEXO_DOT_ROTATE_BYTES: "lots", NEXO_DOT_ROTATE_COMPACTIONS: "0" })).toEqual(
 			DEFAULT_ROTATION,
 		);
 	});

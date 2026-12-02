@@ -1,17 +1,17 @@
-# Gentle Dot on a server. Create .env first (docs/deploy-vps.md, step 3).
+# Nexo Dot on a server. Create .env first (docs/deploy-vps.md, step 3).
 # Default: the daemon listens on the VPS loopback only, and the existing web server
 # (Apache on a cPanel/WHM VPS such as HostGator) proxies HTTPS to it.
 # Without a web server, start the bundled Caddy too: docker compose --profile caddy up -d
 services:
-  gentle-dot:
+  nexo-dot:
     build: .
     restart: unless-stopped
     environment:
-      GENTLE_DOT_ALLOWED_ORIGINS: '["https://${DOT_DOMAIN}"]'
+      NEXO_DOT_ALLOWED_ORIGINS: '["https://${DOT_DOMAIN}"]'
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       # Encrypts connector secrets at rest; only the daemon sees it (docs/deploy-vps.md, step 3).
-      GENTLE_DOT_SECRETS_KEY: ${GENTLE_DOT_SECRETS_KEY:-}
+      NEXO_DOT_SECRETS_KEY: ${NEXO_DOT_SECRETS_KEY:-}
     # The daemon runs as root in the container only to start the engine (dot) and connector servers
     # (dotmcp) as their own users; it keeps nothing else (docs/deploy-vps.md, "What runs as whom").
     security_opt:
@@ -35,7 +35,7 @@ services:
     profiles: ["caddy"]
     restart: unless-stopped
     depends_on:
-      - gentle-dot
+      - nexo-dot
     environment:
       DOT_DOMAIN: ${DOT_DOMAIN}
       DOT_USER: ${DOT_USER:-}

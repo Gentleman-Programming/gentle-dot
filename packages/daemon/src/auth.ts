@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { AuthEvent, AuthMethod, AuthPrompt, AuthProvider, ServerPayload } from "@gentle-dot/protocol";
+import type { AuthEvent, AuthMethod, AuthPrompt, AuthProvider, ServerPayload } from "@nexo-dot/protocol";
 import { presentText } from "./white-label.ts";
 
 type PromptRequest = {
@@ -54,7 +54,7 @@ export interface AuthRuntime {
 
 /** The assistant's own engine home: never the user's Gentle Shell or Pi home unless explicitly overridden. */
 export function resolveAgentHome(env: NodeJS.ProcessEnv, dataDir: string): string {
-	return resolve(env.GENTLE_DOT_AGENT_HOME ?? join(dataDir, "agent"));
+	return resolve(env.NEXO_DOT_AGENT_HOME ?? join(dataDir, "agent"));
 }
 
 /**

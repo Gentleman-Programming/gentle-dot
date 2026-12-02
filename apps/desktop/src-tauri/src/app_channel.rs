@@ -65,8 +65,8 @@ pub const PANEL_COMMANDS: &[&str] = &[
 ];
 
 /// Why the panel cannot change connectors: the daemon was not started by this app.
-pub const NO_CHANNEL: &str = "Gentle Dot did not start this assistant, so its connectors cannot be changed from here. \
-Quit the assistant that is running and open Gentle Dot again.";
+pub const NO_CHANNEL: &str = "Nexo Dot did not start this assistant, so its connectors cannot be changed from here. \
+Quit the assistant that is running and open Nexo Dot again.";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -286,7 +286,7 @@ impl AppChannel {
             match (&mut reader).take(MAX_FRAME + 1).read_until(b'\n', &mut line) {
                 Ok(0) | Err(_) => break,
                 Ok(_) if line.last() != Some(&b'\n') => {
-                    eprintln!("gentle-dot: the assistant's channel sent a frame that is too long; closing it");
+                    eprintln!("nexo-dot: the assistant's channel sent a frame that is too long; closing it");
                     break;
                 }
                 Ok(_) => {}
@@ -314,7 +314,7 @@ impl AppChannel {
                         let _ = self.write(&Frame::Response { id, result: None, error: Some("busy".into()) });
                     }
                 }
-                Err(_) => eprintln!("gentle-dot: the assistant's channel sent a frame that is not understood"),
+                Err(_) => eprintln!("nexo-dot: the assistant's channel sent a frame that is not understood"),
             }
         }
         #[cfg(unix)]

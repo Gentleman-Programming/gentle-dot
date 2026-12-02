@@ -93,18 +93,18 @@ const SUBAGENT_VARIABLES = [
 ];
 
 /** What only the daemon may hold: the server's connector secrets key (S25.8). */
-const DAEMON_ONLY = ["GENTLE_DOT_SECRETS_KEY"];
+const DAEMON_ONLY = ["NEXO_DOT_SECRETS_KEY"];
 
-/** Subagents are on unless `GENTLE_DOT_SUBAGENTS` is `off`, `0`, or `false`. */
+/** Subagents are on unless `NEXO_DOT_SUBAGENTS` is `off`, `0`, or `false`. */
 export function subagentsEnabled(base: NodeJS.ProcessEnv): boolean {
-	const value = base.GENTLE_DOT_SUBAGENTS?.trim().toLowerCase();
+	const value = base.NEXO_DOT_SUBAGENTS?.trim().toLowerCase();
 	return !(value === "off" || value === "0" || value === "false");
 }
 
 /** The memory project every memory the assistant saves or searches belongs to. */
-export const MEMORY_PROJECT = "gentle-dot";
+export const MEMORY_PROJECT = "nexo-dot";
 
-/** The memory server port of the private memory (`GENTLE_DOT_ENGRAM=private`). */
+/** The memory server port of the private memory (`NEXO_DOT_ENGRAM=private`). */
 export const PRIVATE_ENGRAM_PORT = "7438";
 
 /**
@@ -130,20 +130,20 @@ export function ensureMemoryProject(workspace: string, access: EngineAccess = di
  *
  * Memory is the user's global Engram: Engram ties a server to its data folder
  * (by default under HOME), so `ENGRAM_DATA_DIR` points at the user's real one
- * (`GENTLE_DOT_ENGRAM_DATA_DIR` overrides it) and the memory plugin accepts the
+ * (`NEXO_DOT_ENGRAM_DATA_DIR` overrides it) and the memory plugin accepts the
  * user's server. The user's own `ENGRAM_PORT` and `ENGRAM_URL` are kept.
- * `GENTLE_DOT_ENGRAM=private` instead runs a memory of its own under
- * the engine's home, on port 7438 (`GENTLE_DOT_ENGRAM_PORT` overrides it), with the store named
+ * `NEXO_DOT_ENGRAM=private` instead runs a memory of its own under
+ * the engine's home, on port 7438 (`NEXO_DOT_ENGRAM_PORT` overrides it), with the store named
  * (`ENGRAM_DATA_DIR=<dataDir>/home/.engram`) rather than left to Engram's default.
- * The server's connector secrets key (`GENTLE_DOT_SECRETS_KEY`, S25.8) is never passed on.
- * Subagents are on (`GENTLE_PI_AGENTS=1`) unless `GENTLE_DOT_SUBAGENTS=off`: their child engines
+ * The server's connector secrets key (`NEXO_DOT_SECRETS_KEY`, S25.8) is never passed on.
+ * Subagents are on (`GENTLE_PI_AGENTS=1`) unless `NEXO_DOT_SUBAGENTS=off`: their child engines
  * reach connectors only through the daemon's proxy, like the engine itself (S25.4).
  *
  * Without a `TMPDIR` (the installed app's launch on Linux), the engine gets a
  * private one under its home: it caches compiled extensions in the temporary
  * folder, and a shared `/tmp` would let another local user plant that cache.
  *
- * An installed app (`GENTLE_DOT_RUNTIME`) also names the Engram binary
+ * An installed app (`NEXO_DOT_RUNTIME`) also names the Engram binary
  * (`ENGRAM_BIN`, see `resolveEngramBin`), since its PATH has no user folders.
  */
 export function isolatedAgentEnv(
@@ -209,8 +209,8 @@ export function isolatedAgentEnv(
 	}
 	// The user's own Gentle Shell setting is not the assistant's.
 	env.GENTLE_PI_AGENTS = subagentsEnabled(base) ? "1" : "0";
-	if (base.GENTLE_DOT_ENGRAM === "private") {
-		env.ENGRAM_PORT = base.GENTLE_DOT_ENGRAM_PORT || PRIVATE_ENGRAM_PORT;
+	if (base.NEXO_DOT_ENGRAM === "private") {
+		env.ENGRAM_PORT = base.NEXO_DOT_ENGRAM_PORT || PRIVATE_ENGRAM_PORT;
 		delete env.ENGRAM_URL;
 		// The store is **named**, not left to Engram's default: that default follows `HOME`, which is a
 		// POSIX convention, and on Windows Engram resolves the user profile instead — measured, the
@@ -218,8 +218,7 @@ export function isolatedAgentEnv(
 		// already reads when it decides whether the server on the private port is ours to stop.
 		env.ENGRAM_DATA_DIR = join(home, ".engram");
 	} else {
-		env.ENGRAM_DATA_DIR =
-			base.GENTLE_DOT_ENGRAM_DATA_DIR || base.ENGRAM_DATA_DIR || join(realHome, ".engram");
+		env.ENGRAM_DATA_DIR = base.NEXO_DOT_ENGRAM_DATA_DIR || base.ENGRAM_DATA_DIR || join(realHome, ".engram");
 	}
 	const runtime = runtimeDir(base);
 	if (runtime) {
@@ -275,8 +274,8 @@ export async function privateMemory(
 	access: EngineAccess = directAccess,
 	options: PrivateMemoryOptions = {},
 ): Promise<{ stop(): Promise<void> } | undefined> {
-	if (base.GENTLE_DOT_ENGRAM !== "private") return undefined;
-	const port = base.GENTLE_DOT_ENGRAM_PORT || PRIVATE_ENGRAM_PORT;
+	if (base.NEXO_DOT_ENGRAM !== "private") return undefined;
+	const port = base.NEXO_DOT_ENGRAM_PORT || PRIVATE_ENGRAM_PORT;
 	if (
 		!/^\d+$/.test(port) ||
 		!Number.isSafeInteger(Number(port)) ||

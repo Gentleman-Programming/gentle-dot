@@ -155,7 +155,7 @@ describe("isolatedAgentEnv memory", () => {
 		expect(env.ENGRAM_URL).toBeUndefined();
 	});
 
-	it("keeps the user's own Engram settings and honors GENTLE_DOT_ENGRAM_DATA_DIR", () => {
+	it("keeps the user's own Engram settings and honors NEXO_DOT_ENGRAM_DATA_DIR", () => {
 		const realHome = tempDir();
 		const base = {
 			HOME: realHome,
@@ -168,15 +168,15 @@ describe("isolatedAgentEnv memory", () => {
 			ENGRAM_PORT: "7500",
 			ENGRAM_URL: "http://127.0.0.1:7500",
 		});
-		const env = isolatedAgentEnv({ ...base, GENTLE_DOT_ENGRAM_DATA_DIR: "/data/engram" }, tempDir());
+		const env = isolatedAgentEnv({ ...base, NEXO_DOT_ENGRAM_DATA_DIR: "/data/engram" }, tempDir());
 		expect(env.ENGRAM_DATA_DIR).toBe("/data/engram");
 	});
 
-	it("runs a private memory on its own port with GENTLE_DOT_ENGRAM=private", () => {
+	it("runs a private memory on its own port with NEXO_DOT_ENGRAM=private", () => {
 		const dataDir = tempDir();
 		const base = {
 			HOME: tempDir(),
-			GENTLE_DOT_ENGRAM: "private",
+			NEXO_DOT_ENGRAM: "private",
 			ENGRAM_DATA_DIR: "/srv/engram",
 			ENGRAM_URL: "http://127.0.0.1:7437",
 			ENGRAM_PORT: "7437",
@@ -188,7 +188,7 @@ describe("isolatedAgentEnv memory", () => {
 		// to Engram's default: on Windows that default follows the user profile, not `HOME` (W25).
 		expect(env.ENGRAM_DATA_DIR).toBe(join(dataDir, "home", ".engram"));
 		expect(env.ENGRAM_URL).toBeUndefined();
-		expect(isolatedAgentEnv({ ...base, GENTLE_DOT_ENGRAM_PORT: "17438" }, dataDir).ENGRAM_PORT).toBe("17438");
+		expect(isolatedAgentEnv({ ...base, NEXO_DOT_ENGRAM_PORT: "17438" }, dataDir).ENGRAM_PORT).toBe("17438");
 	});
 });
 
@@ -200,14 +200,14 @@ describe("isolatedAgentEnv subagents", () => {
 		);
 	});
 
-	it("keeps them off with GENTLE_DOT_SUBAGENTS=off (or 0, false)", () => {
+	it("keeps them off with NEXO_DOT_SUBAGENTS=off (or 0, false)", () => {
 		for (const value of ["off", "0", "false", " OFF "])
 			expect(
-				isolatedAgentEnv({ HOME: tempDir(), GENTLE_DOT_SUBAGENTS: value }, tempDir()).GENTLE_PI_AGENTS,
+				isolatedAgentEnv({ HOME: tempDir(), NEXO_DOT_SUBAGENTS: value }, tempDir()).GENTLE_PI_AGENTS,
 			).toBe("0");
-		expect(
-			isolatedAgentEnv({ HOME: tempDir(), GENTLE_DOT_SUBAGENTS: "on" }, tempDir()).GENTLE_PI_AGENTS,
-		).toBe("1");
+		expect(isolatedAgentEnv({ HOME: tempDir(), NEXO_DOT_SUBAGENTS: "on" }, tempDir()).GENTLE_PI_AGENTS).toBe(
+			"1",
+		);
 	});
 
 	it("never passes on a parent run's subagent markers or a command line for its children", () => {
@@ -234,10 +234,10 @@ describe("isolatedAgentEnv subagents", () => {
 describe("isolatedAgentEnv secrets key", () => {
 	it("never passes the server's secrets key to the engine, and keeps everything else (S25.8)", () => {
 		const env = isolatedAgentEnv(
-			{ HOME: tempDir(), GENTLE_DOT_SECRETS_KEY: "server-only-key", OPENAI_API_KEY: "sk-model", LANG: "C" },
+			{ HOME: tempDir(), NEXO_DOT_SECRETS_KEY: "server-only-key", OPENAI_API_KEY: "sk-model", LANG: "C" },
 			tempDir(),
 		);
-		expect(env).not.toHaveProperty("GENTLE_DOT_SECRETS_KEY");
+		expect(env).not.toHaveProperty("NEXO_DOT_SECRETS_KEY");
 		// The model keys and the rest of the environment are the engine's, as before.
 		expect(env.OPENAI_API_KEY).toBe("sk-model");
 		expect(env.LANG).toBe("C");
@@ -262,15 +262,15 @@ describe("isolatedAgentEnv temporary folder", () => {
 });
 
 describe("ensureMemoryProject", () => {
-	it("names the workspace's memory project gentle-dot, replacing any other name", () => {
+	it("names the workspace's memory project nexo-dot, replacing any other name", () => {
 		const workspace = tempDir();
 		const file = join(workspace, ".engram", "config.json");
 		ensureMemoryProject(workspace);
-		expect(MEMORY_PROJECT).toBe("gentle-dot");
-		expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ project_name: "gentle-dot" });
+		expect(MEMORY_PROJECT).toBe("nexo-dot");
+		expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ project_name: "nexo-dot" });
 		writeFileSync(file, '{ "project_name": "other" }');
 		ensureMemoryProject(workspace);
-		expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ project_name: "gentle-dot" });
+		expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ project_name: "nexo-dot" });
 	});
 });
 
@@ -314,7 +314,7 @@ describe("engine memory and folders", () => {
 		};
 	}
 
-	it("uses the global Engram and the gentle-dot project from the assistant's own workspace", async () => {
+	it("uses the global Engram and the nexo-dot project from the assistant's own workspace", async () => {
 		const { dataDir, realHome, env, argv, cwd } = await start();
 		const workspace = join(dataDir, "workspace");
 		expect(env.ENGRAM_DATA_DIR).toBe(join(realHome, ".engram"));
@@ -322,7 +322,7 @@ describe("engine memory and folders", () => {
 		expect(env.HOME).toBe(join(dataDir, "home"));
 		expect(cwd).toBe(realpathSync(workspace));
 		expect(JSON.parse(readFileSync(join(workspace, ".engram", "config.json"), "utf8"))).toEqual({
-			project_name: "gentle-dot",
+			project_name: "nexo-dot",
 		});
 		expect(argv.join("\n")).not.toContain("preferred working folder");
 		// Nothing is written to the user's Engram data by the daemon itself.
@@ -330,7 +330,7 @@ describe("engine memory and folders", () => {
 	});
 
 	it("keeps the private memory opt-out", async () => {
-		const { dataDir, env } = await start({ env: { GENTLE_DOT_ENGRAM: "private" } });
+		const { dataDir, env } = await start({ env: { NEXO_DOT_ENGRAM: "private" } });
 		expect(env.ENGRAM_PORT).toBe("7438");
 		expect(env.ENGRAM_DATA_DIR).toBe(join(dataDir, "home", ".engram"));
 	});

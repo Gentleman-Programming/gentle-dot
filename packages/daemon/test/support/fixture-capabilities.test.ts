@@ -22,7 +22,7 @@ const scratchDirs: string[] = [];
 
 /** A temp directory outside the worktree, removed after the test. */
 function scratch(): string {
-	const dir = mkdtempSync(join(tmpdir(), "gentle-dot-fixture-capability-test-"));
+	const dir = mkdtempSync(join(tmpdir(), "nexo-dot-fixture-capability-test-"));
 	scratchDirs.push(dir);
 	return dir;
 }

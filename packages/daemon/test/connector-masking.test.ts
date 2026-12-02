@@ -3,7 +3,7 @@
 // wherever it sits in the command line or address, and still shows the useful shape (command, host, path).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { ImportCandidate } from "@gentle-dot/protocol";
+import type { ImportCandidate } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import { ConnectorManager, ConnectorStore, summarize } from "../src/connectors.ts";
 import { MemorySecretSource } from "../src/secret-source.ts";

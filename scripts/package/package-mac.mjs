@@ -141,7 +141,7 @@ async function verifyApp(app, runtime, nested) {
  * clean HOME, then from a read-only copy (`smoke-runtime.mjs`). The GUI is not launched.
  */
 function checkDmg(dmg) {
-	const scratch = mkdtempSync(join(tmpdir(), "gentle-dot-dmg-check-"));
+	const scratch = mkdtempSync(join(tmpdir(), "nexo-dot-dmg-check-"));
 	const mount = join(scratch, "mount");
 	const copy = join(scratch, "copy");
 	mkdirSync(mount);
@@ -209,7 +209,7 @@ async function main() {
 		"pnpm",
 		[
 			"--filter",
-			"@gentle-dot/desktop",
+			"@nexo-dot/desktop",
 			"exec",
 			"tauri",
 			"build",

@@ -74,7 +74,7 @@ async function main() {
 	if (!source || !existsSync(join(source, "daemon", "cli.mjs")))
 		throw new Error("usage: smoke-runtime --runtime <staged runtime dir> [--read-only] [--timeout <s>]");
 	const timeoutMs = Number(flag("--timeout") ?? 240) * 1000;
-	const scratch = mkdtempSync(join(tmpdir(), "gentle-dot-smoke-"));
+	const scratch = mkdtempSync(join(tmpdir(), "nexo-dot-smoke-"));
 	let runtime = resolve(source);
 	if (args.includes("--read-only")) {
 		runtime = join(scratch, "runtime");
@@ -98,11 +98,11 @@ async function main() {
 		env: {
 			HOME: home,
 			PATH: `${join(runtime, "bin")}:${join(runtime, "node", "bin")}:${SYSTEM_PATH}`,
-			GENTLE_DOT_RUNTIME: runtime,
-			GENTLE_DOT_DATA_DIR: dataDir,
-			GENTLE_DOT_PORT: "0",
-			GENTLE_DOT_ENGRAM: "private",
-			GENTLE_DOT_ENGRAM_PORT: String(engramPort),
+			NEXO_DOT_RUNTIME: runtime,
+			NEXO_DOT_DATA_DIR: dataDir,
+			NEXO_DOT_PORT: "0",
+			NEXO_DOT_ENGRAM: "private",
+			NEXO_DOT_ENGRAM_PORT: String(engramPort),
 		},
 		stdio: ["ignore", "pipe", log],
 	});

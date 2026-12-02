@@ -1,4 +1,4 @@
-// Server mode (S25.8): explicit, only when GENTLE_DOT_VPS is on; the daemon runs as root in its
+// Server mode (S25.8): explicit, only when NEXO_DOT_VPS is on; the daemon runs as root in its
 // container, the engine as another user, and stdio connector servers as a third one.
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -12,15 +12,15 @@ const PASSWD = [
 	"",
 ].join("\n");
 
-const base = { GENTLE_DOT_VPS: "1", GENTLE_DOT_ENGINE_USER: "dot", GENTLE_DOT_CONNECTOR_USER: "dotmcp" };
+const base = { NEXO_DOT_VPS: "1", NEXO_DOT_ENGINE_USER: "dot", NEXO_DOT_CONNECTOR_USER: "dotmcp" };
 
 describe("server mode", () => {
-	it("is on only when GENTLE_DOT_VPS says so", () => {
+	it("is on only when NEXO_DOT_VPS says so", () => {
 		expect(vpsEnabled({})).toBe(false);
-		expect(vpsEnabled({ GENTLE_DOT_VPS: "0" })).toBe(false);
-		expect(vpsEnabled({ GENTLE_DOT_VPS: "" })).toBe(false);
-		for (const value of ["1", "on", "true", "TRUE"]) expect(vpsEnabled({ GENTLE_DOT_VPS: value })).toBe(true);
-		expect(loadVpsOptions({ GENTLE_DOT_ENGINE_USER: "dot" }, { uid: 0, passwd: PASSWD })).toBeUndefined();
+		expect(vpsEnabled({ NEXO_DOT_VPS: "0" })).toBe(false);
+		expect(vpsEnabled({ NEXO_DOT_VPS: "" })).toBe(false);
+		for (const value of ["1", "on", "true", "TRUE"]) expect(vpsEnabled({ NEXO_DOT_VPS: value })).toBe(true);
+		expect(loadVpsOptions({ NEXO_DOT_ENGINE_USER: "dot" }, { uid: 0, passwd: PASSWD })).toBeUndefined();
 	});
 
 	it("finds the users by name or as uid:gid", () => {
@@ -32,7 +32,7 @@ describe("server mode", () => {
 	it("resolves the engine and connector users and the secrets key", () => {
 		const key = randomBytes(32);
 		const options = loadVpsOptions(
-			{ ...base, GENTLE_DOT_SECRETS_KEY: key.toString("base64") },
+			{ ...base, NEXO_DOT_SECRETS_KEY: key.toString("base64") },
 			{ uid: 0, passwd: PASSWD },
 		);
 		expect(options).toMatchObject({ engine: { uid: 1000, gid: 1000 }, connector: { uid: 1001, gid: 1001 } });
@@ -41,7 +41,7 @@ describe("server mode", () => {
 		const none = loadVpsOptions(base, { uid: 0, passwd: PASSWD });
 		expect(none?.secretsKey).toBeUndefined();
 		expect(none?.secretsKeyProblem).toBe(NO_SECRETS_KEY);
-		const bad = loadVpsOptions({ ...base, GENTLE_DOT_SECRETS_KEY: "short" }, { uid: 0, passwd: PASSWD });
+		const bad = loadVpsOptions({ ...base, NEXO_DOT_SECRETS_KEY: "short" }, { uid: 0, passwd: PASSWD });
 		expect(bad?.secretsKeyProblem).toMatch(/32 bytes/);
 	});
 
@@ -49,13 +49,13 @@ describe("server mode", () => {
 		// Only root can start the engine as another user.
 		expect(() => loadVpsOptions(base, { uid: 1000, passwd: PASSWD })).toThrow(/root/);
 		expect(() =>
-			loadVpsOptions({ ...base, GENTLE_DOT_ENGINE_USER: "root" }, { uid: 0, passwd: PASSWD }),
+			loadVpsOptions({ ...base, NEXO_DOT_ENGINE_USER: "root" }, { uid: 0, passwd: PASSWD }),
 		).toThrow(/must not be root/);
 		expect(() =>
-			loadVpsOptions({ ...base, GENTLE_DOT_CONNECTOR_USER: "dot" }, { uid: 0, passwd: PASSWD }),
+			loadVpsOptions({ ...base, NEXO_DOT_CONNECTOR_USER: "dot" }, { uid: 0, passwd: PASSWD }),
 		).toThrow(/different/);
 		expect(() =>
-			loadVpsOptions({ ...base, GENTLE_DOT_ENGINE_USER: "ghost" }, { uid: 0, passwd: PASSWD }),
+			loadVpsOptions({ ...base, NEXO_DOT_ENGINE_USER: "ghost" }, { uid: 0, passwd: PASSWD }),
 		).toThrow(/ghost/);
 	});
 

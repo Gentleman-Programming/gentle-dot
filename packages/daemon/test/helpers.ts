@@ -7,7 +7,7 @@ import { AgentSupervisor, type SupervisorEvent, type SupervisorOptions } from ".
 export const FAKE_AGENT = fileURLToPath(new URL("./fixtures/fake-agent.ts", import.meta.url));
 
 export function tempDir(): string {
-	return mkdtempSync(join(tmpdir(), "gentle-dot-test-"));
+	return mkdtempSync(join(tmpdir(), "nexo-dot-test-"));
 }
 
 export function fakeSupervisor(overrides: Partial<SupervisorOptions> = {}) {

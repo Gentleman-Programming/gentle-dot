@@ -238,7 +238,7 @@ pub fn channel_pair() -> io::Result<(ChannelStream, ChildEndpoint)> {
     getrandom::fill(&mut random).map_err(|_| io::Error::other("channel randomness unavailable"))?;
     let suffix: String = random.iter().map(|byte| format!("{byte:02x}")).collect();
     // Internal ephemeral name only: never returned, logged, persisted or passed to a child.
-    let name: Vec<u16> = format!(r"\\.\pipe\gentle-dot-{suffix}").encode_utf16().chain(Some(0)).collect();
+    let name: Vec<u16> = format!(r"\\.\pipe\nexo-dot-{suffix}").encode_utf16().chain(Some(0)).collect();
     pair_named(&name)
 }
 
@@ -364,7 +364,7 @@ mod tests {
         let mut random = [0; 32];
         getrandom::fill(&mut random).unwrap();
         let suffix: String = random.iter().map(|byte| format!("{byte:02x}")).collect();
-        let name: Vec<u16> = format!(r"\\.\pipe\gentle-dot-test-{suffix}").encode_utf16().chain(Some(0)).collect();
+        let name: Vec<u16> = format!(r"\\.\pipe\nexo-dot-test-{suffix}").encode_utf16().chain(Some(0)).collect();
         let (parent, child) = pair_named(&name).unwrap();
         assert!(pair_named(&name).is_err());
         parent.shutdown().unwrap();

@@ -1,6 +1,6 @@
 //! Spawns the daemon on macOS with its TCC responsibility disclaimed (S24.1).
 //!
-//! A plain spawn makes Gentle Dot.app the "responsible process" of the daemon, so the daemon,
+//! A plain spawn makes Nexo Dot.app the "responsible process" of the daemon, so the daemon,
 //! the engine, and the agent's shell would inherit the app's Accessibility and Screen Recording
 //! grants and could drive the Mac without the helper. With the responsibility disclaimed, the
 //! daemon answers for itself and holds no grant.
@@ -210,7 +210,7 @@ mod tests {
 
     fn scratch_log(name: &str) -> (PathBuf, File) {
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let dir = std::env::temp_dir().join(format!("gentle-dot-{name}-{}-{nanos}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("nexo-dot-{name}-{}-{nanos}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("daemon.log");
         let log = std::fs::OpenOptions::new().create(true).append(true).open(&path).unwrap();
@@ -236,8 +236,8 @@ mod tests {
     #[test]
     fn output_goes_to_the_log_with_the_extra_env_and_no_stdin() {
         let (path, log) = scratch_log("output");
-        let envs = [("GENTLE_DOT_TEST".to_string(), "from-spec".to_string())];
-        let script = "echo out; echo err >&2; echo \"$GENTLE_DOT_TEST\"; if read x; then echo input; else echo eof; fi";
+        let envs = [("NEXO_DOT_TEST".to_string(), "from-spec".to_string())];
+        let script = "echo out; echo err >&2; echo \"$NEXO_DOT_TEST\"; if read x; then echo input; else echo eof; fi";
         let mut child = sh(script, &envs, &log);
         assert!(child.wait().unwrap().success());
         assert_eq!(std::fs::read_to_string(path).unwrap(), "out\nerr\nfrom-spec\neof\n");
@@ -287,6 +287,6 @@ mod tests {
     #[test]
     fn a_missing_program_is_an_error() {
         let (_, log) = scratch_log("missing");
-        assert!(spawn_disclaimed("/nonexistent/gentle-dot-node", &[], &[], &log, None).is_err());
+        assert!(spawn_disclaimed("/nonexistent/nexo-dot-node", &[], &[], &log, None).is_err());
     }
 }

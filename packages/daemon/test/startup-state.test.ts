@@ -1,4 +1,4 @@
-import type { ServerPayload } from "@gentle-dot/protocol";
+import type { ServerPayload } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import { DotBridge } from "../src/bridge.ts";
 import type { AgentSupervisor } from "../src/supervisor.ts";

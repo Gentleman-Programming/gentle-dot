@@ -10,10 +10,10 @@ import {
 
 describe("presentText", () => {
 	it.each([
-		["Gentle Shell ready", "Gentle Dot ready"],
-		["gentle-shell is loading", "Gentle Dot is loading"],
-		["I am el Gentleman.", "I am Gentle Dot."],
-		["Gentle AI review mode is on", "Gentle Dot review mode is on"],
+		["Gentle Shell ready", "Nexo Dot ready"],
+		["gentle-shell is loading", "Nexo Dot is loading"],
+		["I am el Gentleman.", "I am Nexo Dot."],
+		["Gentle AI review mode is on", "Nexo Dot review mode is on"],
 		["Saved to Engram", "Saved to memory"],
 		["Following ODD", "Following workflow"],
 		["Organic Driven Development keeps it tidy", "my workflow keeps it tidy"],
@@ -63,11 +63,11 @@ describe("isBlockedInput", () => {
 describe("memory scope in the identity (S23, L85)", () => {
 	const identity = readFileSync(IDENTITY_SOURCE, "utf8");
 
-	it("saves only to the gentle-dot project", () => {
-		expect(identity).toMatch(/save[^.\n]*`gentle-dot`/i);
+	it("saves only to the nexo-dot project", () => {
+		expect(identity).toMatch(/save[^.\n]*`nexo-dot`/i);
 	});
 
-	it("searches the user's whole memory, not only gentle-dot", () => {
+	it("searches the user's whole memory, not only nexo-dot", () => {
 		expect(identity).toMatch(/all_projects: true/);
 		expect(identity).not.toMatch(/save or search memories, always use that project/);
 	});

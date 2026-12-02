@@ -4,9 +4,9 @@
 use std::io;
 
 pub(super) const MAX_BYTES: usize = 256;
-const VERSION: &[u8] = b"gentle-dot-stop-v1";
+const VERSION: &[u8] = b"nexo-dot-stop-v1";
 pub(super) const OWNER_MAX_BYTES: usize = 128;
-const OWNER_VERSION: &[u8] = b"gentle-dot-owner-v1";
+const OWNER_VERSION: &[u8] = b"nexo-dot-owner-v1";
 
 // Not Copy or Debug: callers must explicitly retain ownership and avoid secret logging.
 #[derive(PartialEq, Eq)]
@@ -74,14 +74,14 @@ impl Record {
     }
 
     pub(super) fn encode(&self) -> Vec<u8> {
-        format!("gentle-dot-stop-v1\n{}\n{}\n{}\n{}\n", self.pid, self.created,
+        format!("nexo-dot-stop-v1\n{}\n{}\n{}\n{}\n", self.pid, self.created,
             hex(&self.nonce), hex(&self.capability)).into_bytes()
     }
 
     pub(super) fn nonce(&self) -> [u8; 16] { self.nonce }
 
     pub(super) fn pipe_name(&self) -> String {
-        format!(r"\\.\pipe\gentle-dot-stop-{}", hex(&self.nonce))
+        format!(r"\\.\pipe\nexo-dot-stop-{}", hex(&self.nonce))
     }
 
     pub(super) fn frame(&self) -> [u8; 36] {
@@ -128,7 +128,7 @@ impl Owner {
     }
 
     pub(super) fn encode(&self) -> Vec<u8> {
-        format!("gentle-dot-owner-v1\n{}\n{}\n{}\n", hex(&self.nonce), self.pid, self.created).into_bytes()
+        format!("nexo-dot-owner-v1\n{}\n{}\n{}\n", hex(&self.nonce), self.pid, self.created).into_bytes()
     }
 
     pub(super) fn binds(&self, record: &Record) -> bool { self.nonce == record.nonce }
@@ -140,7 +140,7 @@ mod tests {
 
     fn record() -> Record { Record::new(42, 123, [0xab; 16], [0xcd; 32]).unwrap() }
     fn text(pid: &str, created: &str, nonce: &str, capability: &str) -> Vec<u8> {
-        format!("gentle-dot-stop-v1\n{pid}\n{created}\n{nonce}\n{capability}\n").into_bytes()
+        format!("nexo-dot-stop-v1\n{pid}\n{created}\n{nonce}\n{capability}\n").into_bytes()
     }
 
     #[test]
@@ -149,7 +149,7 @@ mod tests {
         let encoded = record.encode();
         assert!(encoded.len() <= MAX_BYTES);
         assert!(Record::parse(&encoded).unwrap() == record);
-        assert_eq!(record.pipe_name(), format!(r"\\.\pipe\gentle-dot-stop-{}", "ab".repeat(16)));
+        assert_eq!(record.pipe_name(), format!(r"\\.\pipe\nexo-dot-stop-{}", "ab".repeat(16)));
         let frame = record.frame();
         assert_eq!(frame.len(), 36);
         assert_eq!(&frame[..4], b"GDS1");
@@ -165,9 +165,9 @@ mod tests {
             let mut bytes = good.clone(); bytes.extend_from_slice(suffix);
             assert!(Record::parse(&bytes).is_err());
         }
-        let mut version = good.clone(); version[17] = b'2';
+        let mut version = good.clone(); version[VERSION.len() - 1] = b'2';
         assert!(Record::parse(&version).is_err());
-        assert!(Record::parse(b"gentle-dot-stop-v1\n42\n123\n").is_err());
+        assert!(Record::parse(b"nexo-dot-stop-v1\n42\n123\n").is_err());
         assert!(Record::parse(b"42 123\n").is_err());
         let crlf: Vec<_> = good.iter().flat_map(|byte| {
             if *byte == b'\n' { vec![b'\r', b'\n'] } else { vec![*byte] }
@@ -196,7 +196,7 @@ mod tests {
         let encoded = owner.encode();
         assert!(encoded.len() <= OWNER_MAX_BYTES);
         assert_eq!(Owner::parse(&encoded).unwrap(), owner);
-        assert_eq!(encoded, format!("gentle-dot-owner-v1\n{}\n4294967295\n18446744073709551615\n", "ab".repeat(16)).into_bytes());
+        assert_eq!(encoded, format!("nexo-dot-owner-v1\n{}\n4294967295\n18446744073709551615\n", "ab".repeat(16)).into_bytes());
         assert!(owner.binds(&record()));
         let other = Record::new(42, 123, [0xac; 16], [0xcd; 32]).unwrap();
         assert!(!owner.binds(&other));
@@ -206,7 +206,7 @@ mod tests {
     fn owner_rejects_noncanonical_or_partial_text() {
         let nonce = "ab".repeat(16);
         let owner = |nonce: &str, pid: &str, created: &str|
-            format!("gentle-dot-owner-v1\n{nonce}\n{pid}\n{created}\n").into_bytes();
+            format!("nexo-dot-owner-v1\n{nonce}\n{pid}\n{created}\n").into_bytes();
         assert!(Owner::parse(&owner(&nonce, "42", "123")).is_ok());
         for pid in ["", "0", "1", "042", "-42", "4294967296"] {
             assert!(Owner::parse(&owner(&nonce, pid, "123")).is_err());

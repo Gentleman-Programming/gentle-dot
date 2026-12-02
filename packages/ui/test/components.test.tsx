@@ -1,4 +1,4 @@
-import type { ClientMessage } from "@gentle-dot/protocol";
+import type { ClientMessage } from "@nexo-dot/protocol";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -212,7 +212,7 @@ describe("ChatSurface", () => {
 				dismiss={vi.fn()}
 			/>,
 		);
-		expect(screen.getByRole("status")).toHaveTextContent("Open the page again from the Gentle Dot menu");
+		expect(screen.getByRole("status")).toHaveTextContent("Open the page again from the Nexo Dot menu");
 	});
 
 	it("shows notices that can be dismissed", () => {

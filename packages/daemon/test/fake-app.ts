@@ -1,5 +1,5 @@
 import { type Duplex, duplexPair } from "node:stream";
-import { isAppCommand, parseClientMessage } from "@gentle-dot/protocol";
+import { isAppCommand, parseClientMessage } from "@nexo-dot/protocol";
 
 /** One approval the daemon asked the app for (the native dialog's content). */
 export interface AskedApproval {

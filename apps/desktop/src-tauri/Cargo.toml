@@ -1,12 +1,12 @@
 [package]
-name = "gentle-dot"
+name = "nexo-dot"
 version = "0.1.0"
-description = "Gentle Dot desktop shell"
+description = "Nexo Dot desktop shell"
 edition = "2021"
 publish = false
 
 [lib]
-name = "gentle_dot_lib"
+name = "nexo_dot_lib"
 crate-type = ["rlib"]
 
 [build-dependencies]
@@ -84,7 +84,7 @@ opt-level = 3
 [profile.dev.package.zune-core]
 opt-level = 3
 
-[profile.dev.package.gentle-dot]
+[profile.dev.package.nexo-dot]
 opt-level = 1
 
 # Installing the local voice model (S30.5) hashes a 487 MB download and unpacks 640 MB from

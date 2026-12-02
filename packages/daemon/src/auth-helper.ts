@@ -13,7 +13,7 @@
  * The desktop keeps ModelRuntime in the daemon (`createModelAuthRuntime`), as before.
  */
 import { type ChildProcess, spawn } from "node:child_process";
-import type { AuthMethod } from "@gentle-dot/protocol";
+import type { AuthMethod } from "@nexo-dot/protocol";
 import { type AuthInteraction, type AuthRuntime, createModelAuthRuntime } from "./auth.ts";
 import type { OsUser } from "./vps.ts";
 
@@ -48,8 +48,8 @@ type ToHelper =
 	| { kind: "abort"; id: number };
 
 const CALL_TIMEOUT_MS = 60_000;
-const HOME_VAR = "GENTLE_DOT_AUTH_HOME";
-const CWD_VAR = "GENTLE_DOT_AUTH_CWD";
+const HOME_VAR = "NEXO_DOT_AUTH_HOME";
+const CWD_VAR = "NEXO_DOT_AUTH_CWD";
 
 const isString = (value: unknown): value is string => typeof value === "string";
 const named = (value: unknown) =>

@@ -24,8 +24,8 @@ import type {
 	ConnectorMode,
 	ImportCandidate,
 	ServerPayload,
-} from "@gentle-dot/protocol";
-import { MAX_CONNECTOR_DRAFTS } from "@gentle-dot/protocol";
+} from "@nexo-dot/protocol";
+import { MAX_CONNECTOR_DRAFTS } from "@nexo-dot/protocol";
 import { childGuardFile, childGuardText } from "./child-guard.ts";
 import { resolveRecord, resolveValue, storedSignIn } from "./connector-credentials.ts";
 import { importLocations, type ScannedServer, scanClientConfigs, valueNotes } from "./connector-import.ts";
@@ -48,13 +48,13 @@ export { INTEGRITY_KEY_ID } from "./connector-integrity.ts";
 
 /** What windows are told once after a changed `connectors.json` was set aside (S25.6). */
 export const SET_ASIDE_NOTICE =
-	"Connectors were changed while Gentle Dot was closed, so they were set aside. Review them in Connectors.";
+	"Connectors were changed while Nexo Dot was closed, so they were set aside. Review them in Connectors.";
 /** The app is there but the integrity key could not be read or stored: nothing that needs a secret runs (A1, L120). */
 export const INTEGRITY_UNCHECKED =
-	"Gentle Dot could not check your connectors, so the ones that need a secret stay locked. Restart Gentle Dot to try again.";
-/** A signed `connectors.json` was deleted while Gentle Dot was closed (A3, L120). */
+	"Nexo Dot could not check your connectors, so the ones that need a secret stay locked. Restart Nexo Dot to try again.";
+/** A signed `connectors.json` was deleted while Nexo Dot was closed (A3, L120). */
 export const MISSING_NOTICE =
-	"Your connectors file was removed while Gentle Dot was closed. Add your connectors again in Connectors.";
+	"Your connectors file was removed while Nexo Dot was closed. Add your connectors again in Connectors.";
 
 /** A value the user types in the app (a token, client credentials); kept only in the assistant's private state. */
 export interface SetupField {
@@ -224,7 +224,7 @@ export const CATALOG: readonly CatalogEntry[] = [
 		],
 		guide: {
 			steps: [
-				"Open the Discord Developer Portal and choose New Application. Give it a name, for example Gentle Dot.",
+				"Open the Discord Developer Portal and choose New Application. Give it a name, for example Nexo Dot.",
 				"Open the Bot page and choose Reset Token. Copy the token and keep it for the last step.",
 				"On the same page, under Privileged Gateway Intents, turn on Message Content Intent and Server Members Intent, then save.",
 				"Open OAuth2, then URL Generator. Check the scope bot, then the permissions View Channels, Read Message History, Send Messages, Send Messages in Threads, and Add Reactions.",
@@ -1447,7 +1447,7 @@ export class ConnectorStore {
 		mkdirSync(this.options.dataDir, { recursive: true, mode: 0o700 });
 		writePrivateFile(this.file, this.recordText());
 		this.log(
-			`connectors.json was changed while Gentle Dot was closed (its signature does not match)${moved ? `; moved it to ${target}` : ""} and started with no connectors; the secrets in the app's secure store were not touched`,
+			`connectors.json was changed while Nexo Dot was closed (its signature does not match)${moved ? `; moved it to ${target}` : ""} and started with no connectors; the secrets in the app's secure store were not touched`,
 		);
 		this.onUpdated();
 		this.onSetAside(SET_ASIDE_NOTICE);

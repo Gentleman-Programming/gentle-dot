@@ -56,9 +56,9 @@ describe("windowsReleaseConfig", () => {
 describe("windowsInstallerNames", () => {
 	it("names the NSIS and MSI files the way Tauri's bundler does", () => {
 		// Measured on this host: W8's bundles are exactly these two names at 0.1.0.
-		expect(windowsInstallerNames("Gentle Dot", "0.1.0")).toEqual({
-			nsis: "Gentle Dot_0.1.0_x64-setup.exe",
-			msi: "Gentle Dot_0.1.0_x64_en-US.msi",
+		expect(windowsInstallerNames("Nexo Dot", "0.1.0")).toEqual({
+			nsis: "Nexo Dot_0.1.0_x64-setup.exe",
+			msi: "Nexo Dot_0.1.0_x64_en-US.msi",
 		});
 	});
 });
@@ -151,8 +151,8 @@ describe("package:windows", () => {
 
 describe("windowsBuildEnv", () => {
 	it("makes the release app require the packaged runtime, whatever the caller inherited", () => {
-		const env = windowsBuildEnv({ PATH: "C:\\bin", GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED: "0" });
-		expect(env).toEqual({ PATH: "C:\\bin", CI: "true", GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED: "1" });
+		const env = windowsBuildEnv({ PATH: "C:\\bin", NEXO_DOT_WINDOWS_PACKAGED_REQUIRED: "0" });
+		expect(env).toEqual({ PATH: "C:\\bin", CI: "true", NEXO_DOT_WINDOWS_PACKAGED_REQUIRED: "1" });
 	});
 
 	it("is the environment package-windows hands to tauri build", () => {
@@ -164,15 +164,15 @@ describe("windowsBuildEnv", () => {
 		const script = readFileSync(join(REPO, "scripts/package/package-windows.mjs"), "utf8");
 		expect(script).not.toMatch(/run\(\s*"pnpm"/);
 		expect(script).toMatch(
-			/pnpmInvocation\(\s*\[\s*"--filter",\s*"@gentle-dot\/desktop",\s*"exec",\s*"tauri",\s*"build"/,
+			/pnpmInvocation\(\s*\[\s*"--filter",\s*"@nexo-dot\/desktop",\s*"exec",\s*"tauri",\s*"build"/,
 		);
 	});
 
 	it("is the marker build.rs embeds and the release daemon checks", () => {
 		const build = readFileSync(join(REPO, "apps/desktop/src-tauri/build.rs"), "utf8");
 		const daemon = readFileSync(join(REPO, "apps/desktop/src-tauri/src/daemon.rs"), "utf8");
-		expect(build).toContain("cargo:rerun-if-env-changed=GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED");
-		expect(build).toContain("cargo:rustc-env=GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED=");
-		expect(daemon).toContain('option_env!("GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED") == Some("1")');
+		expect(build).toContain("cargo:rerun-if-env-changed=NEXO_DOT_WINDOWS_PACKAGED_REQUIRED");
+		expect(build).toContain("cargo:rustc-env=NEXO_DOT_WINDOWS_PACKAGED_REQUIRED=");
+		expect(daemon).toContain('option_env!("NEXO_DOT_WINDOWS_PACKAGED_REQUIRED") == Some("1")');
 	});
 });

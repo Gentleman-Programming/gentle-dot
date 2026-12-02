@@ -1,7 +1,7 @@
 // @real-agent: starts the real `gentle-shell` and calls the configured model.
-// Opt-in with GENTLE_DOT_REAL_AGENT=1 (`pnpm test:real`) so ordinary runs cost nothing.
+// Opt-in with NEXO_DOT_REAL_AGENT=1 (`pnpm test:real`) so ordinary runs cost nothing.
 import { execFileSync } from "node:child_process";
-import type { ServerMessage } from "@gentle-dot/protocol";
+import type { ServerMessage } from "@nexo-dot/protocol";
 import { afterAll, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { type DotDaemon, startDaemon } from "../src/daemon.ts";
@@ -17,7 +17,7 @@ function hasGentleShell(): boolean {
 	}
 }
 
-const enabled = process.env.GENTLE_DOT_REAL_AGENT === "1" && hasGentleShell();
+const enabled = process.env.NEXO_DOT_REAL_AGENT === "1" && hasGentleShell();
 
 describe.skipIf(!enabled)("@real-agent gentle-shell", () => {
 	let daemon: DotDaemon | undefined;
@@ -41,7 +41,7 @@ describe.skipIf(!enabled)("@real-agent gentle-shell", () => {
 		expect(names.some((name) => name.startsWith("gentle:"))).toBe(true);
 	});
 
-	it("answers as Gentle Dot without internal names", { timeout: 300_000 }, async () => {
+	it("answers as Nexo Dot without internal names", { timeout: 300_000 }, async () => {
 		if (!daemon) throw new Error("daemon not started");
 		const ws = new WebSocket(`ws://127.0.0.1:${daemon.port}/ws`);
 		const messages: ServerMessage[] = [];
@@ -57,7 +57,7 @@ describe.skipIf(!enabled)("@real-agent gentle-shell", () => {
 			.filter(Boolean)
 			.at(-1);
 		console.log(`identity answer: ${answer}`);
-		expect(answer).toMatch(/Gentle Dot/);
+		expect(answer).toMatch(/Nexo Dot/);
 		const shown = JSON.stringify(messages);
 		for (const name of HIDDEN_NAMES) expect(shown).not.toMatch(name);
 		ws.close();

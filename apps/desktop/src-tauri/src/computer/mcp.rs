@@ -13,7 +13,7 @@
 //! nothing. The sink only queues the mark; it never changes a check, the order, or a result.
 //!
 //! The working rings (S1, S5): once the session is granted, every call that captures or acts
-//! (all but `list_apps`) runs prepared: the rings show and Gentle Dot's own windows are out of
+//! (all but `list_apps`) runs prepared: the rings show and Nexo Dot's own windows are out of
 //! the way first, and they come back once the call ends, however it ends. A preparation that
 //! fails sends nothing, and a Stop during it drops the call. The guards stay as they are.
 
@@ -53,7 +53,7 @@ const TEXT_CHUNK_UNITS: usize = 20;
 
 const STOPPED: &str = "Computer control was stopped; this action was dropped.";
 const NOT_ALLOWED: &str = "Computer control was not allowed by the user. Nothing was done.";
-const NEEDS_PERMISSION: &str = "Gentle Dot needs the";
+const NEEDS_PERMISSION: &str = "Nexo Dot needs the";
 const GRANT_IT: &str = "Ask the user to grant it in Connectors → Computer.";
 const NEEDS_SCREENSHOT: &str = "Take a screenshot first: coordinates are pixels of the latest screenshot.";
 const UNKNOWN_TARGET: &str = "Cannot tell which app is under that point, so the action was refused. \
@@ -80,7 +80,7 @@ const SCREENSHOTS_UNSUPPORTED: &str =
     "Screenshots need Windows 10 version 2004 or later, so computer control is unavailable on this PC.";
 /// Why computer control is unavailable when Windows' build cannot be read.
 #[cfg(windows)]
-const SCREENSHOTS_UNKNOWN_VERSION: &str = "Gentle Dot cannot tell which Windows version this is, so it cannot \
+const SCREENSHOTS_UNKNOWN_VERSION: &str = "Nexo Dot cannot tell which Windows version this is, so it cannot \
 keep its own windows out of screenshots and computer control is unavailable on this PC.";
 
 /// The error for screenshots the system cannot take; one without a reason counts as too old.
@@ -474,7 +474,7 @@ impl Helper {
         json!({
             "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": false}},
-            "serverInfo": {"name": "gentle-dot-computer", "version": env!("CARGO_PKG_VERSION")},
+            "serverInfo": {"name": "nexo-dot-computer", "version": env!("CARGO_PKG_VERSION")},
             "instructions": INSTRUCTIONS,
         })
     }
@@ -525,7 +525,7 @@ impl Helper {
         self.act(epoch, &mut latest, call)
     }
 
-    /// Shows the working rings and hides Gentle Dot's windows (S1, S5), then checks the session
+    /// Shows the working rings and hides Nexo Dot's windows (S1, S5), then checks the session
     /// again: a Stop meanwhile drops the call. Nothing is captured or sent when this fails.
     fn prepare(&self, epoch: u64) -> Result<Prepared<'_>, Failed> {
         let operation = match self.working.begin() {
@@ -564,7 +564,7 @@ impl Helper {
         Ok(())
     }
 
-    /// Runs a dialog, then brings back the app that was in front (a dialog activates Gentle Dot).
+    /// Runs a dialog, then brings back the app that was in front (a dialog activates Nexo Dot).
     fn with_dialog(&self, dialog: impl FnOnce() -> bool) -> bool {
         let before = self.desktop.frontmost_app();
         let answer = dialog();
@@ -590,7 +590,7 @@ impl Helper {
 
     fn refuse_blocked(&self, app: &AppIdentity) -> Result<(), String> {
         match blocked_reason(app, self.own_pid) {
-            Some(label) => Err(format!("Gentle Dot does not control {label}. The action was refused.")),
+            Some(label) => Err(format!("Nexo Dot does not control {label}. The action was refused.")),
             None => Ok(()),
         }
     }
@@ -645,7 +645,7 @@ impl Helper {
         // The OK was for the app in front before the dialog; another app never gets the action.
         let Some(before) = before else {
             return Err(format!(
-                "The user allowed {action} in {target}, but Gentle Dot cannot tell which app was in front before it asked, so nothing was done."
+                "The user allowed {action} in {target}, but Nexo Dot cannot tell which app was in front before it asked, so nothing was done."
             ));
         };
         // The system hands the focus back a moment after the dialog closes.
@@ -911,7 +911,7 @@ impl Helper {
             }
             Tool::OpenApp { name } => {
                 if let Some(label) = blocked_name(&name) {
-                    return Err(format!("Gentle Dot does not control {label}. The app was not opened."));
+                    return Err(format!("Nexo Dot does not control {label}. The app was not opened."));
                 }
                 let action = format!("Open {name}");
                 self.confirm_if_risky(assess(Act::Other, intent), &action, SYSTEM)?;
@@ -1132,7 +1132,7 @@ mod tests {
         let result = &body["result"];
         assert_eq!(result["protocolVersion"], "2025-03-26");
         assert!(result["capabilities"]["tools"].is_object());
-        assert_eq!(result["serverInfo"]["name"], "gentle-dot-computer");
+        assert_eq!(result["serverInfo"]["name"], "nexo-dot-computer");
     }
 
     #[test]
@@ -1432,7 +1432,7 @@ mod tests {
         #[cfg(windows)]
         assert_eq!(
             first_text(&result),
-            "Gentle Dot cannot tell which Windows version this is, so it cannot keep its own windows out of \
+            "Nexo Dot cannot tell which Windows version this is, so it cannot keep its own windows out of \
 screenshots and computer control is unavailable on this PC."
         );
         assert_eq!(rig.desktop.captures.load(Ordering::SeqCst), 0);
@@ -1469,23 +1469,23 @@ screenshots and computer control is unavailable on this PC."
     }
 
     #[test]
-    fn gentle_dot_own_windows_are_refused() {
+    fn nexo_dot_own_windows_are_refused() {
         let rig = rig();
         rig.ready();
         *rig.desktop.owner_at.lock().unwrap() =
-            Box::new(|_| Some(AppIdentity { pid: OWN_PID, bundle_id: None, name: "gentle-dot".into() }));
+            Box::new(|_| Some(AppIdentity { pid: OWN_PID, bundle_id: None, name: "nexo-dot".into() }));
         assert!(is_error(&rig.call("click", json!({"x": 10, "y": 10}))));
     }
 
     #[test]
-    fn typing_stops_between_chunks_when_gentle_dot_comes_to_front() {
+    fn typing_stops_between_chunks_when_nexo_dot_comes_to_front() {
         let rig = rig();
         rig.ready();
         *rig.desktop.front_after_posts.lock().unwrap() = Some((1,
-            AppIdentity { pid: OWN_PID, bundle_id: None, name: "gentle-dot".into() }));
+            AppIdentity { pid: OWN_PID, bundle_id: None, name: "nexo-dot".into() }));
         let result = rig.call("type", json!({"text": "a".repeat(45)}));
         assert!(is_error(&result), "{result}");
-        assert!(first_text(&result).contains("Gentle Dot does not control Gentle Dot. The action was refused."), "{result}");
+        assert!(first_text(&result).contains("Nexo Dot does not control Nexo Dot. The action was refused."), "{result}");
         assert!(first_text(&result).contains("Typing stopped after 20 of 45 characters."), "{result}");
         assert_eq!(rig.desktop.events(), vec![InputEvent::Text("a".repeat(20))]);
     }
@@ -1537,7 +1537,7 @@ screenshots and computer control is unavailable on this PC."
         *rig.desktop.front_after_posts.lock().unwrap() = Some((1, app(302, KEYCHAIN.0, KEYCHAIN.1)));
         let result = rig.call("type", json!({"text": "\r\nnext"}));
         assert!(is_error(&result), "{result}");
-        assert_eq!(first_text(&result), format!("Gentle Dot does not control {}. The action was refused. Typing stopped after 1 of 5 characters.", KEYCHAIN.1));
+        assert_eq!(first_text(&result), format!("Nexo Dot does not control {}. The action was refused. Typing stopped after 1 of 5 characters.", KEYCHAIN.1));
         assert_eq!(rig.desktop.events(), vec![InputEvent::Key(parse_combo("return").unwrap())]);
     }
 
@@ -1691,7 +1691,7 @@ screenshots and computer control is unavailable on this PC."
         rig.desktop.elevated.lock().unwrap().push(200);
         let result = rig.call(tool, args);
         assert!(is_error(&result), "{result}");
-        assert_eq!(first_text(&result), "Safari runs as administrator, so Gentle Dot cannot send it keys.");
+        assert_eq!(first_text(&result), "Safari runs as administrator, so Nexo Dot cannot send it keys.");
         assert!(rig.desktop.events().is_empty());
         assert!(rig.desktop.typed_posts.lock().unwrap().is_empty());
     }
@@ -1857,7 +1857,7 @@ screenshots and computer control is unavailable on this PC."
         }));
         let result = rig.call("key", json!({"combo": "tab"}));
         assert!(is_error(&result), "{result}");
-        assert_eq!(first_text(&result), "Safari runs as administrator, so Gentle Dot cannot send it keys.");
+        assert_eq!(first_text(&result), "Safari runs as administrator, so Nexo Dot cannot send it keys.");
         assert!(rig.desktop.events().is_empty());
         assert!(rig.desktop.typed_posts.lock().unwrap().is_empty());
     }
@@ -1870,7 +1870,7 @@ screenshots and computer control is unavailable on this PC."
         rig.desktop.elevated.lock().unwrap().push(401);
         let result = rig.call("type", json!({"text": "hello"}));
         assert!(is_error(&result), "{result}");
-        assert_eq!(first_text(&result), "Panel runs as administrator, so Gentle Dot cannot send it keys.");
+        assert_eq!(first_text(&result), "Panel runs as administrator, so Nexo Dot cannot send it keys.");
         assert!(rig.desktop.events().is_empty());
         assert!(rig.desktop.typed_posts.lock().unwrap().is_empty());
     }
@@ -1882,7 +1882,7 @@ screenshots and computer control is unavailable on this PC."
         *rig.desktop.elevated_after_posts.lock().unwrap() = Some((1, 200));
         let result = rig.call("type", json!({"text": "a".repeat(45)}));
         assert!(is_error(&result), "{result}");
-        assert_eq!(first_text(&result), "Safari runs as administrator, so Gentle Dot cannot send it keys. Typing stopped after 20 of 45 characters.");
+        assert_eq!(first_text(&result), "Safari runs as administrator, so Nexo Dot cannot send it keys. Typing stopped after 20 of 45 characters.");
         let event = InputEvent::Text("a".repeat(20));
         assert_eq!(rig.desktop.events(), vec![event.clone()]);
         assert_eq!(*rig.desktop.typed_posts.lock().unwrap(), vec![(event, KeyboardRecipient { front_pid: 200, focused_pid: None })]);
@@ -1899,7 +1899,7 @@ screenshots and computer control is unavailable on this PC."
             {"tool": "type", "text": "later"}
         ])));
         assert!(is_error(&result), "{result}");
-        assert_eq!(first_text(&result), "Stopped at step 2 of 3 (type): Safari runs as administrator, so Gentle Dot cannot send it keys.\nRan 1 of 3 steps:\n1. Type 2 characters in Safari: done.");
+        assert_eq!(first_text(&result), "Stopped at step 2 of 3 (type): Safari runs as administrator, so Nexo Dot cannot send it keys.\nRan 1 of 3 steps:\n1. Type 2 characters in Safari: done.");
         let event = InputEvent::Text("hi".into());
         assert_eq!(rig.desktop.events(), vec![event.clone()]);
         assert_eq!(*rig.desktop.typed_posts.lock().unwrap(), vec![(event, KeyboardRecipient { front_pid: 200, focused_pid: None })]);
@@ -2069,7 +2069,7 @@ screenshots and computer control is unavailable on this PC."
         *rig.desktop.elements.lock().unwrap() = send_button();
         let frontmost = rig.desktop.clone();
         *rig.dialogs.during.lock().unwrap() = Some(Box::new(move || {
-            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.gentleman.gentle-dot", "Gentle Dot"));
+            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.jenpay.nexo-dot", "Nexo Dot"));
         }));
         let result = rig.call("click", json!({"x": 10, "y": 10}));
         assert!(is_error(&result), "{result}");
@@ -2104,7 +2104,7 @@ screenshots and computer control is unavailable on this PC."
             *rig.desktop.activations_needed.lock().unwrap() = needed;
             let frontmost = rig.desktop.clone();
             *rig.dialogs.during.lock().unwrap() = Some(Box::new(move || {
-                *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.gentleman.gentle-dot", "Gentle Dot"));
+                *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.jenpay.nexo-dot", "Nexo Dot"));
             }));
             let start = rig.clock.now_ms();
             let result = rig.call("click", json!({"x": 10, "y": 10}));
@@ -2125,7 +2125,7 @@ screenshots and computer control is unavailable on this PC."
         *rig.desktop.activates_to.lock().unwrap() = rig.desktop.frontmost_app();
         let frontmost = rig.desktop.clone();
         *rig.dialogs.during.lock().unwrap() = Some(Box::new(move || {
-            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.gentleman.gentle-dot", "Gentle Dot"));
+            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.jenpay.nexo-dot", "Nexo Dot"));
         }));
         let result = rig.call("click", json!({"x": 10, "y": 10}));
         assert!(!is_error(&result), "{result}");
@@ -2140,7 +2140,7 @@ screenshots and computer control is unavailable on this PC."
         *rig.desktop.activates_to.lock().unwrap() = rig.desktop.frontmost_app();
         let frontmost = rig.desktop.clone();
         *rig.dialogs.during.lock().unwrap() = Some(Box::new(move || {
-            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.gentleman.gentle-dot", "Gentle Dot"));
+            *frontmost.frontmost.lock().unwrap() = Some(app(OWN_PID, "dev.jenpay.nexo-dot", "Nexo Dot"));
         }));
         rig.call("click", json!({"x": 10, "y": 10}));
         assert_eq!(*rig.desktop.activated.lock().unwrap(), vec![200]);
@@ -2846,7 +2846,7 @@ screenshots and computer control is unavailable on this PC."
                 match p { Part::Dot => v.dot = true, Part::Panel => v.panel = true }
                 self.log.lock().unwrap().push(format!("show {p:?}"));
             }
-            fn rose_hidden(&self) -> bool { false }
+            fn glyph_hidden(&self) -> bool { false }
         }
         /// Overlay: acks with `ack_offset` added (None = never acks), after `delay`.
         struct Ring { w: Mutex<Option<std::sync::Weak<Working>>>, ack: Mutex<Option<i64>>, log: Mutex<Vec<String>>, last: AtomicU64 }

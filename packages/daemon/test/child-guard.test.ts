@@ -1,7 +1,7 @@
 // Subagents behind the proxy (S25.4, T23f): the assistant's engine runs with subagents on, and its
 // subagent child engines load the approval guard through a small file in the engine's own
 // extensions folder, which they discover on their own. That file does nothing in the main engine
-// (it loads the guard with `-e`) or in any engine Gentle Dot did not start, and the daemon writes it
+// (it loads the guard with `-e`) or in any engine Nexo Dot did not start, and the daemon writes it
 // at every engine start and puts it back when it changes. The proxy and the native approvals stay
 // the boundary; the guard in children is defense in depth.
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -14,7 +14,7 @@ import { FAKE_AGENT, tempDir, waitFor } from "./helpers.ts";
 import { canMakeDirectoryUnwritable, symlinkDirectory } from "./support/fixture-capabilities.ts";
 import { expectPosixLstatMode } from "./support/posix-modes.ts";
 
-const SHIM = "gentle-dot-child-guard.ts";
+const SHIM = "nexo-dot-child-guard.ts";
 
 const daemons: DotDaemon[] = [];
 const savedEnv = { ...process.env };
@@ -81,8 +81,8 @@ describe("subagents in the assistant's engine (S25.4)", () => {
 		expectPosixLstatMode(shim, 0o600);
 	});
 
-	it("keeps subagents off with GENTLE_DOT_SUBAGENTS=off", async () => {
-		const { env } = await start({ env: { GENTLE_DOT_SUBAGENTS: "off" } });
+	it("keeps subagents off with NEXO_DOT_SUBAGENTS=off", async () => {
+		const { env } = await start({ env: { NEXO_DOT_SUBAGENTS: "off" } });
 		expect(env().GENTLE_PI_AGENTS).toBe("0");
 	});
 
@@ -93,7 +93,7 @@ describe("subagents in the assistant's engine (S25.4)", () => {
 		expect(policy.protectedPaths).toContain(APPROVAL_GUARD);
 	});
 
-	it("is inert in the main engine and in engines Gentle Dot did not start; a child of the assistant's engine gets the guard", async () => {
+	it("is inert in the main engine and in engines Nexo Dot did not start; a child of the assistant's engine gets the guard", async () => {
 		const { env, shim } = await start();
 		const policy = env()[POLICY_ENV] ?? "";
 		// The main engine already loads the guard with -e: no second copy.
@@ -165,7 +165,7 @@ describe("subagents in the assistant's engine (S25.4)", () => {
 			"child-guard: starts with subagents off when the extensions folder cannot be written",
 		),
 	)("starts with subagents off when the extensions folder cannot be written, on or off", async () => {
-		for (const env of [{}, { GENTLE_DOT_SUBAGENTS: "off" }]) {
+		for (const env of [{}, { NEXO_DOT_SUBAGENTS: "off" }]) {
 			let folder = "";
 			try {
 				const started = await start({

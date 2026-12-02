@@ -1,4 +1,4 @@
-import type { ClientMessage } from "@gentle-dot/protocol";
+import type { ClientMessage } from "@nexo-dot/protocol";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ConnectionInfo, tokenFromLocation } from "./client.ts";
 import { ChatSurface } from "./components/ChatSurface.tsx";
@@ -86,7 +86,7 @@ function Assistant({ surface }: { surface: Surface }) {
 		},
 		[clientId, dispatch],
 	);
-	// The panel's own window (S26): hide the rose, full screen.
+	// The panel's own window (S26): hide the glyph, full screen.
 	const panel = usePanelWindow(desktop && surface === "panel");
 	const fullscreenNow = panel.fullscreenNow;
 	const setFullscreen = panel.controls.setFullscreen;
@@ -194,7 +194,7 @@ function Assistant({ surface }: { surface: Surface }) {
 			<div className="chat chat-web">
 				<div className="status" role="status">
 					{unreachable ??
-						"This page needs your access key. On your computer, open it from the Gentle Dot menu (Open in browser); on a server, open the link with #token=<your access key>."}
+						"This page needs your access key. On your computer, open it from the Nexo Dot menu (Open in browser); on a server, open the link with #token=<your access key>."}
 				</div>
 			</div>
 		);

@@ -7,8 +7,8 @@ const COMMANDS: &[&str] = &[
     "toggle_panel",
     "hide_panel",
     "set_dot_state",
-    "rose_hidden",
-    "set_rose_hidden",
+    "glyph_hidden",
+    "set_glyph_hidden",
     "set_panel_fullscreen",
     "computer_endpoint",
     "computer_permissions",
@@ -44,7 +44,7 @@ fn main() {
     // needs it to find `gentle-shell`). Runtime env vars override the first two.
     let path = env::var("PATH").unwrap_or_default();
     // Select for the Cargo target, not the build-script host (cross builds differ).
-    // GENTLE_DOT_NODE remains a runtime override; no bundled Windows runtime is implied.
+    // NEXO_DOT_NODE remains a runtime override; no bundled Windows runtime is implied.
     let program = if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") { "node.exe" } else { "node" };
     let node = find_in_path(program, &path)
         .map(|p| p.display().to_string())
@@ -57,15 +57,15 @@ fn main() {
     #[cfg(not(windows))]
     let script = script.canonicalize().unwrap_or(script);
 
-    println!("cargo:rustc-env=GENTLE_DOT_BUILD_NODE={node}");
-    println!("cargo:rustc-env=GENTLE_DOT_BUILD_DAEMON_SCRIPT={}", script.display());
-    println!("cargo:rustc-env=GENTLE_DOT_BUILD_PATH={path}");
+    println!("cargo:rustc-env=NEXO_DOT_BUILD_NODE={node}");
+    println!("cargo:rustc-env=NEXO_DOT_BUILD_DAEMON_SCRIPT={}", script.display());
+    println!("cargo:rustc-env=NEXO_DOT_BUILD_PATH={path}");
     println!("cargo:rerun-if-env-changed=PATH");
     // Only package-windows opts in. A normal release checkout must still run from source.
     let packaged_required = env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
-        && env::var("GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED").as_deref() == Ok("1");
-    println!("cargo:rustc-env=GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED={}", if packaged_required { "1" } else { "0" });
-    println!("cargo:rerun-if-env-changed=GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED");
+        && env::var("NEXO_DOT_WINDOWS_PACKAGED_REQUIRED").as_deref() == Ok("1");
+    println!("cargo:rustc-env=NEXO_DOT_WINDOWS_PACKAGED_REQUIRED={}", if packaged_required { "1" } else { "0" });
+    println!("cargo:rerun-if-env-changed=NEXO_DOT_WINDOWS_PACKAGED_REQUIRED");
     println!(
         "cargo:rerun-if-changed={}",
         Path::new("../../../packages/daemon/src/cli.ts").display()

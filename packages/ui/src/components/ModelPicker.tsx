@@ -1,4 +1,4 @@
-import type { ModelChoice, ProfilePick, ThinkingLevel } from "@gentle-dot/protocol";
+import type { ModelChoice, ProfilePick, ThinkingLevel } from "@nexo-dot/protocol";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import type { DotAction, ModelsState } from "../store.ts";
 import type { Send } from "./types.ts";

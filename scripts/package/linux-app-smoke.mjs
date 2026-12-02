@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Launches an installed Gentle Dot binary under Xvfb on a clean HOME, as a desktop session would,
+// Launches an installed Nexo Dot binary under Xvfb on a clean HOME, as a desktop session would,
 // and waits until the daemon the app spawned reports idle on a free port:
-// `node scripts/package/linux-app-smoke.mjs --binary /usr/bin/gentle-dot [--runtime <dir>] [--timeout <s>]`.
+// `node scripts/package/linux-app-smoke.mjs --binary /usr/bin/nexo-dot [--runtime <dir>] [--timeout <s>]`.
 // Also checks the app channel (S25.1, S25.7): the daemon holds the app's socket on fd 3, the log
 // shows no refusal, and no other process (the engine, Engram, their children) holds that socket.
 // Runs inside a Linux container (docker/linux-package/check-package.sh); needs xvfb-run and lsof.
@@ -113,12 +113,10 @@ async function health(port) {
 async function main() {
 	const binary = flag("--binary");
 	if (!binary || !existsSync(binary))
-		throw new Error(
-			"usage: linux-app-smoke --binary <installed gentle-dot> [--runtime <dir>] [--timeout <s>]",
-		);
+		throw new Error("usage: linux-app-smoke --binary <installed nexo-dot> [--runtime <dir>] [--timeout <s>]");
 	const runtime = flag("--runtime");
 	const timeoutMs = Number(flag("--timeout") ?? 240) * 1000;
-	const scratch = mkdtempSync(join(tmpdir(), "gentle-dot-app-smoke-"));
+	const scratch = mkdtempSync(join(tmpdir(), "nexo-dot-app-smoke-"));
 	const home = join(scratch, "home");
 	const dataDir = join(scratch, "data");
 	const runDir = join(scratch, "run");
@@ -139,10 +137,10 @@ async function main() {
 			HOME: home,
 			PATH: SYSTEM_PATH,
 			XDG_RUNTIME_DIR: runDir,
-			GENTLE_DOT_PORT: String(port),
-			GENTLE_DOT_DATA_DIR: dataDir,
-			GENTLE_DOT_ENGRAM: "private",
-			GENTLE_DOT_ENGRAM_PORT: String(engramPort),
+			NEXO_DOT_PORT: String(port),
+			NEXO_DOT_DATA_DIR: dataDir,
+			NEXO_DOT_ENGRAM: "private",
+			NEXO_DOT_ENGRAM_PORT: String(engramPort),
 		},
 		stdio: ["ignore", log, log],
 	});

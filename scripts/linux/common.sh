@@ -4,11 +4,11 @@
 # and install_packages(). Everything else here runs as the user, without sudo.
 
 NODE_MAJOR=24
-APP_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/gentle-dot"
+APP_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/nexo-dot"
 BIN_DIR="$HOME/.local/bin"
-DESKTOP_FILE="${XDG_DATA_HOME:-$HOME/.local/share}/applications/gentle-dot.desktop"
+DESKTOP_FILE="${XDG_DATA_HOME:-$HOME/.local/share}/applications/nexo-dot.desktop"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-APP_BINARY="$REPO_ROOT/apps/desktop/src-tauri/target/release/gentle-dot"
+APP_BINARY="$REPO_ROOT/apps/desktop/src-tauri/target/release/nexo-dot"
 ASSUME_YES=0
 LAUNCH=1
 STEP=0
@@ -20,7 +20,7 @@ for arg in "$@"; do
 	--help | -h)
 		echo "Usage: $0 [--yes] [--no-launch]"
 		echo "  --yes        answer yes to every question (sudo may still ask for your password)"
-		echo "  --no-launch  do not offer to start Gentle Dot at the end"
+		echo "  --no-launch  do not offer to start Nexo Dot at the end"
 		exit 0
 		;;
 	*)
@@ -92,7 +92,7 @@ node_major() {
 	"$1" -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0
 }
 
-# Node 24 from nodejs.org, unpacked under ~/.local/share/gentle-dot: no sudo, the same on
+# Node 24 from nodejs.org, unpacked under ~/.local/share/nexo-dot: no sudo, the same on
 # every distro, and it ships corepack, which provides the pnpm version the repo pins.
 install_private_node() {
 	local arch
@@ -184,7 +184,7 @@ build_app() {
 	pnpm build
 	step "Building the desktop app (a few minutes the first time)"
 	# build.rs records the node path and PATH seen here; the app starts the assistant with them.
-	pnpm --filter @gentle-dot/desktop tauri build --no-bundle
+	pnpm --filter @nexo-dot/desktop tauri build --no-bundle
 	[ -x "$APP_BINARY" ] || fail "the build finished but $APP_BINARY is missing"
 	info "Built $APP_BINARY"
 }
@@ -192,23 +192,23 @@ build_app() {
 install_launcher() {
 	step "Installing the launcher"
 	mkdir -p "$BIN_DIR" "$(dirname "$DESKTOP_FILE")"
-	ln -sfn "$APP_BINARY" "$BIN_DIR/gentle-dot"
-	info "Command: $BIN_DIR/gentle-dot (add --toggle to show or hide the panel)"
+	ln -sfn "$APP_BINARY" "$BIN_DIR/nexo-dot"
+	info "Command: $BIN_DIR/nexo-dot (add --toggle to show or hide the panel)"
 	cat >"$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Gentle Dot
+Name=Nexo Dot
 Comment=Your always-on assistant
-Exec=$BIN_DIR/gentle-dot
+Exec=$BIN_DIR/nexo-dot
 Icon=$REPO_ROOT/apps/desktop/src-tauri/icons/128x128.png
 Terminal=false
 Categories=Utility;
-StartupWMClass=gentle-dot
+StartupWMClass=nexo-dot
 Actions=toggle;
 
 [Desktop Action toggle]
 Name=Show or hide the panel
-Exec=$BIN_DIR/gentle-dot --toggle
+Exec=$BIN_DIR/nexo-dot --toggle
 EOF
 	info "Menu entry: $DESKTOP_FILE"
 	if command -v update-desktop-database >/dev/null; then
@@ -222,18 +222,18 @@ print_next_steps() {
 	case "${XDG_CURRENT_DESKTOP:-}" in
 	*Hyprland* | *hyprland*)
 		info "Hyprland: add the window rules and the SUPER + ALT + D binding from"
-		info "  $REPO_ROOT/scripts/linux/hyprland/gentle-dot.lua   (hyprland.lua, Omarchy 4)"
-		info "  $REPO_ROOT/scripts/linux/hyprland/gentle-dot.conf  (hyprland.conf)"
+		info "  $REPO_ROOT/scripts/linux/hyprland/nexo-dot.lua   (hyprland.lua, Omarchy 4)"
+		info "  $REPO_ROOT/scripts/linux/hyprland/nexo-dot.conf  (hyprland.conf)"
 		;;
 	*GNOME* | *gnome*)
 		info "GNOME: add a keyboard shortcut in Settings > Keyboard > Custom Shortcuts"
-		info "  command: $BIN_DIR/gentle-dot --toggle"
+		info "  command: $BIN_DIR/nexo-dot --toggle"
 		info "GNOME tray icon: the AppIndicator extension must be on (Ubuntu has it on already):"
 		info "  gnome-extensions enable ubuntu-appindicators@ubuntu.com, then log out and back in"
 		;;
 	*)
 		info "Bind this command to a keyboard shortcut in your desktop settings:"
-		info "  $BIN_DIR/gentle-dot --toggle"
+		info "  $BIN_DIR/nexo-dot --toggle"
 		;;
 	esac
 	case ":$PATH:" in
@@ -245,11 +245,11 @@ print_next_steps() {
 launch_app() {
 	[ "$LAUNCH" = 1 ] || return 0
 	if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${DISPLAY:-}" ]; then
-		info "No graphical session here; start Gentle Dot from your desktop's app menu."
+		info "No graphical session here; start Nexo Dot from your desktop's app menu."
 		return 0
 	fi
-	if confirm "Start Gentle Dot now?"; then
-		nohup "$BIN_DIR/gentle-dot" >/dev/null 2>&1 &
+	if confirm "Start Nexo Dot now?"; then
+		nohup "$BIN_DIR/nexo-dot" >/dev/null 2>&1 &
 		info "Started. The rose appears at the right edge of the screen."
 	fi
 }

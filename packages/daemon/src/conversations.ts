@@ -9,7 +9,7 @@ import {
 	statSync,
 } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
-import type { Activity, ConversationSummary, HistoryMessage } from "@gentle-dot/protocol";
+import type { Activity, ConversationSummary, HistoryMessage } from "@nexo-dot/protocol";
 import { describeTool, textOf } from "./presentation.ts";
 import { splitAttachments } from "./uploads.ts";
 import { presentText } from "./white-label.ts";

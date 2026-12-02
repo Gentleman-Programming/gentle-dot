@@ -18,13 +18,11 @@ describe("parseMacArgs", () => {
 			finderLayout: false,
 			identity: AD_HOC,
 		});
-		expect(parseMacArgs([], { GENTLE_DOT_SIGN_IDENTITY: "Gentle Dot Local" }).identity).toBe(
-			"Gentle Dot Local",
-		);
-		expect(parseMacArgs([], { GENTLE_DOT_SIGN_IDENTITY: "" }).identity).toBe(AD_HOC);
+		expect(parseMacArgs([], { NEXO_DOT_SIGN_IDENTITY: "Nexo Dot Local" }).identity).toBe("Nexo Dot Local");
+		expect(parseMacArgs([], { NEXO_DOT_SIGN_IDENTITY: "" }).identity).toBe(AD_HOC);
 		expect(
-			parseMacArgs(["--", "--sign", "Gentle Dot Local"], { GENTLE_DOT_SIGN_IDENTITY: "Other" }).identity,
-		).toBe("Gentle Dot Local");
+			parseMacArgs(["--", "--sign", "Nexo Dot Local"], { NEXO_DOT_SIGN_IDENTITY: "Other" }).identity,
+		).toBe("Nexo Dot Local");
 	});
 
 	it("reads the switches and the DMG to check", () => {
@@ -95,8 +93,8 @@ describe("signing plan", () => {
 	});
 
 	it("names the DMG the way Tauri does", () => {
-		expect(dmgFileName("Gentle Dot", "0.1.0", "arm64")).toBe("Gentle Dot_0.1.0_aarch64.dmg");
-		expect(() => dmgFileName("Gentle Dot", "0.1.0", "ia32")).toThrow(/ia32/);
+		expect(dmgFileName("Nexo Dot", "0.1.0", "arm64")).toBe("Nexo Dot_0.1.0_aarch64.dmg");
+		expect(() => dmgFileName("Nexo Dot", "0.1.0", "ia32")).toThrow(/ia32/);
 	});
 });
 

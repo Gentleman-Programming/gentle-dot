@@ -173,7 +173,7 @@ mod tests {
     fn the_first_recorder_found_streams_its_pcm_until_stopped() {
         // 1,600 zero samples, then silence while the recorder keeps running.
         let mic = PipeMicrophone::with(vec![
-            command(&["gentle-dot-no-such-recorder"]),
+            command(&["nexo-dot-no-such-recorder"]),
             command(&["/bin/sh", "-c", "head -c 6400 /dev/zero; exec sleep 30"]),
         ]);
         let (voice, recognizer) = voice(mic);
@@ -207,7 +207,7 @@ mod tests {
 
     #[test]
     fn no_recorder_on_the_system_explains_what_to_install() {
-        let mic = PipeMicrophone::with(vec![command(&["gentle-dot-no-such-recorder"])]);
+        let mic = PipeMicrophone::with(vec![command(&["nexo-dot-no-such-recorder"])]);
         let (voice, _) = voice(mic);
         assert_eq!(voice.start(None, Recorder::default().events()), Err(VoiceError::NoRecorder));
         assert!(VoiceError::NoRecorder.to_string().contains("pulseaudio-utils"));

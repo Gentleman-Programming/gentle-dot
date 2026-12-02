@@ -212,7 +212,7 @@ impl Recognizer for Parakeet {
         let (cache, warm, idle) = (self.cache.clone(), dir.clone(), self.idle);
         let _ = std::thread::Builder::new().name("voice-model-load".into()).spawn(move || {
             if let Err(error) = cache.get(&warm, idle) {
-                eprintln!("gentle-dot: {error}");
+                eprintln!("nexo-dot: {error}");
             }
         });
         let cancelled = Arc::new(AtomicBool::new(false));
@@ -319,7 +319,7 @@ impl Recognition for ParakeetRecognition {
                 Ok(Some(text)) => sink.finished(text.trim()),
                 Ok(None) => {}
                 Err(error) => {
-                    eprintln!("gentle-dot: {error}");
+                    eprintln!("nexo-dot: {error}");
                     sink.failed(&error);
                 }
             }
@@ -607,16 +607,16 @@ mod tests {
     }
 
     /// Decodes a short WAV with the real model. Run with
-    /// `GENTLE_DOT_PARAKEET_DIR=<dir with the four files> cargo test -- --ignored real_parakeet`;
-    /// `GENTLE_DOT_PARAKEET_WAV` picks the clip (default `<dir>/test_wavs/en.wav`).
+    /// `NEXO_DOT_PARAKEET_DIR=<dir with the four files> cargo test -- --ignored real_parakeet`;
+    /// `NEXO_DOT_PARAKEET_WAV` picks the clip (default `<dir>/test_wavs/en.wav`).
     #[test]
     #[ignore = "needs the real Parakeet model (about 640 MB)"]
     fn real_parakeet_decodes_a_wav() {
-        let Some(dir) = std::env::var_os("GENTLE_DOT_PARAKEET_DIR").map(PathBuf::from) else {
-            eprintln!("GENTLE_DOT_PARAKEET_DIR is not set; skipping");
+        let Some(dir) = std::env::var_os("NEXO_DOT_PARAKEET_DIR").map(PathBuf::from) else {
+            eprintln!("NEXO_DOT_PARAKEET_DIR is not set; skipping");
             return;
         };
-        let wav = std::env::var_os("GENTLE_DOT_PARAKEET_WAV")
+        let wav = std::env::var_os("NEXO_DOT_PARAKEET_WAV")
             .map(PathBuf::from)
             .unwrap_or_else(|| dir.join("test_wavs/en.wav"));
         let wave = sherpa_onnx::Wave::read(&wav.display().to_string()).expect("a readable WAV");

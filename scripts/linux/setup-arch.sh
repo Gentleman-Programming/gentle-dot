@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Gentle Dot from this source tree on Omarchy or Arch Linux and installs a launcher.
+# Builds Nexo Dot from this source tree on Omarchy or Arch Linux and installs a launcher.
 # Usage: scripts/linux/setup-arch.sh [--yes] [--no-launch]
 # Safe to run again: steps that are already done are skipped or refreshed.
 set -euo pipefail

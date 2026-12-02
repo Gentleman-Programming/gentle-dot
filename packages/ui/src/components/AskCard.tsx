@@ -1,4 +1,4 @@
-import type { Ask, PinStatus } from "@gentle-dot/protocol";
+import type { Ask, PinStatus } from "@nexo-dot/protocol";
 import { useEffect, useRef, useState } from "react";
 import { PinForm } from "./PinForm.tsx";
 import type { Send } from "./types.ts";

@@ -152,7 +152,7 @@ describe("recording a key combination", () => {
 describe("when the app cannot reach its assistant (S35.2)", () => {
 	it("the panel shows the app's own reason, not the browser's access-key note", async () => {
 		const reason =
-			"Another Gentle Dot assistant is already running on port 4317. Stop it, then choose Restart assistant.";
+			"Another Nexo Dot assistant is already running on port 4317. Stop it, then choose Restart assistant.";
 		const fallback = h.invoke.getMockImplementation();
 		h.invoke = vi.fn(async (command: string, args?: Record<string, unknown>) => {
 			if (command === "connection_info") throw reason;
@@ -170,7 +170,7 @@ describe("when the web page has no access key", () => {
 		await renderApp("?surface=web");
 		const status = await screen.findByRole("status");
 		expect(status).toHaveTextContent(
-			"This page needs your access key. On your computer, open it from the Gentle Dot menu (Open in browser); on a server, open the link with #token=<your access key>.",
+			"This page needs your access key. On your computer, open it from the Nexo Dot menu (Open in browser); on a server, open the link with #token=<your access key>.",
 		);
 	});
 });
@@ -263,12 +263,12 @@ describe("an invalid memory setting (S9)", () => {
 		h.memoryError = ERROR;
 		const base = h.invoke.getMockImplementation() as (command: string, args?: unknown) => Promise<unknown>;
 		h.invoke.mockImplementation(async (command: string, args?: unknown) => {
-			if (command === "memory_set") throw "Gentle Dot cannot save config.json (denied).";
+			if (command === "memory_set") throw "Nexo Dot cannot save config.json (denied).";
 			return base(command, args);
 		});
 		await openSettings();
 		await userEvent.click(await screen.findByRole("button", { name: "Use shared memory" }));
-		expect(await screen.findByText("Gentle Dot cannot save config.json (denied).")).toBeInTheDocument();
+		expect(await screen.findByText("Nexo Dot cannot save config.json (denied).")).toBeInTheDocument();
 		expect(screen.getByText(new RegExp(ERROR))).toBeInTheDocument();
 		expect(screen.queryByRole("switch", { name: "Private memory" })).toBeNull();
 	});
@@ -285,9 +285,9 @@ describe("voice language (S30.6)", () => {
 		const picker = screen.getByRole("combobox", { name: "Voice language" });
 		expect(picker).toHaveValue("");
 		await userEvent.selectOptions(picker, "es-ES");
-		expect(localStorage.getItem("gentle-dot-voice-language")).toBe("es-ES");
+		expect(localStorage.getItem("nexo-dot-voice-language")).toBe("es-ES");
 		await userEvent.selectOptions(picker, "");
-		expect(localStorage.getItem("gentle-dot-voice-language")).toBeNull();
+		expect(localStorage.getItem("nexo-dot-voice-language")).toBeNull();
 	});
 });
 

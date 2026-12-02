@@ -1,4 +1,4 @@
-import type { ClientMessage, ServerMessage, ServerPayload } from "@gentle-dot/protocol";
+import type { ClientMessage, ServerMessage, ServerPayload } from "@nexo-dot/protocol";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useReducer } from "react";
@@ -138,7 +138,7 @@ beforeEach(() => {
 	track.stop.mockClear();
 	localStorage.clear();
 	// These tests cover sending on stop; "review before sending" (the default) has its own below.
-	localStorage.setItem("gentle-dot-voice-send", "1");
+	localStorage.setItem("nexo-dot-voice-send", "1");
 	setSecure(true);
 	vi.stubGlobal("MediaRecorder", FakeRecorder);
 	vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
@@ -321,7 +321,7 @@ describe("talking on the desktop", () => {
 	});
 
 	it("listens in the language chosen in Settings instead of the system's", async () => {
-		localStorage.setItem("gentle-dot-voice-language", "es-ES");
+		localStorage.setItem("nexo-dot-voice-language", "es-ES");
 		desktop({ available: true });
 		render(<Harness initial={withVoice(false)} />);
 		await waitFor(() => expect(talk()).toBeEnabled());
@@ -479,7 +479,7 @@ describe("reviewing a dictation before sending (the default)", () => {
 	}
 	const box = () => screen.getByRole("textbox") as HTMLTextAreaElement;
 
-	beforeEach(() => localStorage.removeItem("gentle-dot-voice-send"));
+	beforeEach(() => localStorage.removeItem("nexo-dot-voice-send"));
 
 	it("leaves the transcript in the input, added to what was typed, and sends it on Enter", async () => {
 		desktop("hola mundo");
@@ -524,7 +524,7 @@ describe("reviewing a dictation before sending (the default)", () => {
 		expect(option).toHaveAttribute("aria-checked", "false");
 		await userEvent.click(option);
 		expect(option).toHaveAttribute("aria-checked", "true");
-		expect(localStorage.getItem("gentle-dot-voice-send")).toBe("1");
+		expect(localStorage.getItem("nexo-dot-voice-send")).toBe("1");
 		await userEvent.click(screen.getByRole("button", { name: "Stop and send" }));
 		await waitFor(() =>
 			expect(sentOf("send")).toEqual([{ type: "send", text: "hola", requestId: expect.any(String) }]),

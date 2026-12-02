@@ -1,4 +1,4 @@
-import type { ServerMessage } from "@gentle-dot/protocol";
+import type { ServerMessage } from "@nexo-dot/protocol";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DotClient, tokenFromLocation } from "../src/client.ts";
@@ -116,7 +116,7 @@ describe("tokenFromLocation", () => {
 			replace,
 		);
 		expect(token).toBe("abc");
-		expect(storage.get("gentle-dot-token")).toBe("abc");
+		expect(storage.get("nexo-dot-token")).toBe("abc");
 		expect(replace).toHaveBeenCalledWith("/");
 		const again = tokenFromLocation(
 			{ hash: "", pathname: "/", search: "" },

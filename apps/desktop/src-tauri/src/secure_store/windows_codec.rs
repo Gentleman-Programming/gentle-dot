@@ -7,7 +7,7 @@ use sha2::{Digest, Sha256};
 
 const MAGIC: &[u8; 8] = b"GDSEC\0\x01\0";
 const HEADER_LEN: usize = MAGIC.len() + 12;
-const NAME_DOMAIN: &[u8] = b"gentle-dot/windows-secret-filename/v1\0";
+const NAME_DOMAIN: &[u8] = b"nexo-dot/windows-secret-filename/v1\0";
 
 fn malformed() -> StoreError {
     StoreError::Failed("invalid Windows secret envelope".to_owned())

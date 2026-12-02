@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace gentle_dot::app_channel {
+namespace nexo_dot::app_channel {
 // Native-only opaque heap owner. All calls (including release) must be serialized
 // on one host-loop thread; no callbacks, worker, N-API environment or CRT alias.
 // A later adapter must adopt/create before ANY spawn, refuse failed startup, drive
@@ -58,4 +58,4 @@ void StopStream(Stream*, StopMode) noexcept;
 // error remains observable even when resources subsequently close successfully.
 // No operation is legal after release. Never report retained_failure as success.
 void ReleaseStream(Stream*) noexcept;
-}  // namespace gentle_dot::app_channel
+}  // namespace nexo_dot::app_channel

@@ -59,13 +59,13 @@ pub fn element(control_type: i32, name: Option<String>, help: Option<String>, va
     AxElement { role: role(control_type).into(), title: present(name), description: present(help), value: present(value) }
 }
 
-/// What the risk check gets for an element UI Automation does not report, or Gentle Dot's own
+/// What the risk check gets for an element UI Automation does not report, or Nexo Dot's own
 /// (its click-through glow) while another app owns the window there: an element that cannot be
 /// read stands in for it and asks for a confirmation, so a risky action is never let through unseen.
 pub fn unreadable() -> AxElement {
     AxElement {
         role: role(UIA_BUTTON).into(),
-        title: Some("an element Gentle Dot cannot read; confirm to act on it".into()),
+        title: Some("an element Nexo Dot cannot read; confirm to act on it".into()),
         description: None,
         value: None,
     }
@@ -149,7 +149,7 @@ mod tests {
     #[test]
     fn clicking_what_cannot_be_read_under_the_glow_needs_a_confirmation() {
         let reason = assess(Act::Click(&[unreadable()]), None).expect("a confirmation");
-        assert!(reason.contains("Gentle Dot cannot read"), "{reason}");
+        assert!(reason.contains("Nexo Dot cannot read"), "{reason}");
         assert!(assess(Act::Drag(&[named(UIA_TEXT, "x")], &[unreadable()]), None).is_some());
     }
 

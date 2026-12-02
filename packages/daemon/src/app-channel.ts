@@ -110,14 +110,14 @@ export class AppChannel implements AppLink {
 	}
 
 	request(method: string, params: unknown, timeoutMs: number): Promise<unknown> {
-		if (!this.open) return Promise.reject(new Error("The Gentle Dot app is not connected."));
+		if (!this.open) return Promise.reject(new Error("The Nexo Dot app is not connected."));
 		const id = ++this.nextId;
 		const line = frameLine({ kind: "request", id, method, params });
-		if (!line) return Promise.reject(new Error(`The request ${method} is too large for the Gentle Dot app.`));
+		if (!line) return Promise.reject(new Error(`The request ${method} is too large for the Nexo Dot app.`));
 		return new Promise((resolve, reject) => {
 			const timer = setTimeout(() => {
 				this.pending.delete(id);
-				reject(new Error(`The Gentle Dot app did not answer ${method} in time.`));
+				reject(new Error(`The Nexo Dot app did not answer ${method} in time.`));
 			}, timeoutMs);
 			this.pending.set(id, { resolve, reject, timer });
 			if (this.open) this.stream.write(line);
@@ -126,7 +126,7 @@ export class AppChannel implements AppLink {
 
 	/** Rejects when there is no app to ask; every other failure is a refusal (fail closed). */
 	approve(request: AppApproval, signal?: AbortSignal): Promise<boolean> {
-		if (!this.open) return Promise.reject(new Error("The Gentle Dot app is not connected."));
+		if (!this.open) return Promise.reject(new Error("The Nexo Dot app is not connected."));
 		if (signal?.aborted) return Promise.resolve(false);
 		const answer = this.request("approve", request, this.options.approvalWaitMs ?? APPROVAL_WAIT_MS).then(
 			(result) => (result as { approved?: unknown } | undefined)?.approved === true,
@@ -158,7 +158,7 @@ export class AppChannel implements AppLink {
 		if (!windows) this.stream.destroy();
 		for (const [id, waiting] of this.pending) {
 			clearTimeout(waiting.timer);
-			waiting.reject(new Error("The Gentle Dot app closed its channel."));
+			waiting.reject(new Error("The Nexo Dot app closed its channel."));
 			this.pending.delete(id);
 		}
 		for (const listener of [...this.closeListeners]) listener();
@@ -210,7 +210,7 @@ export class AppChannel implements AppLink {
 		const { id, method } = frame;
 		Promise.resolve()
 			.then(() => {
-				if (!this.open) throw new Error("The Gentle Dot app closed its channel.");
+				if (!this.open) throw new Error("The Nexo Dot app closed its channel.");
 				return this.handler(method, frame.params);
 			})
 			.then(

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ServerMessage } from "@gentle-dot/protocol";
+import type { ServerMessage } from "@nexo-dot/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { type DotDaemon, startDaemon } from "../src/daemon.ts";
@@ -114,7 +114,7 @@ describe("connectors over the protocol", () => {
 		const { d, send, find, agentEnv, connect: other } = await setup({ browser: "auto" });
 		const second = await other();
 		const pid = d.supervisor.pid;
-		expect(JSON.parse(agentEnv().GENTLE_DOT_CONNECTOR_POLICY ?? "{}").connectors).toEqual({});
+		expect(JSON.parse(agentEnv().NEXO_DOT_CONNECTOR_POLICY ?? "{}").connectors).toEqual({});
 		send({ type: "connector_connect", connectorId: "notion" });
 		const link = await find("auth_event", (m) => m.event.kind === "auth_url");
 		expect(link.flowId).toMatch(/^connector-/);
@@ -122,10 +122,8 @@ describe("connectors over the protocol", () => {
 		await second.find("connectors", (m) => m.connectors[0]?.status === "connected");
 		expect(second.messages.some((m) => m.type === "auth_event" || m.type === "auth_done")).toBe(false);
 		await waitFor(() => d.supervisor.pid !== pid && d.supervisor.state === "ready");
-		await waitFor(() => JSON.parse(agentEnv().GENTLE_DOT_CONNECTOR_POLICY ?? "{}").connectors?.notion);
-		expect(JSON.parse(agentEnv().GENTLE_DOT_CONNECTOR_POLICY ?? "{}").connectors.notion.mode).toBe(
-			"read_only",
-		);
+		await waitFor(() => JSON.parse(agentEnv().NEXO_DOT_CONNECTOR_POLICY ?? "{}").connectors?.notion);
+		expect(JSON.parse(agentEnv().NEXO_DOT_CONNECTOR_POLICY ?? "{}").connectors.notion.mode).toBe("read_only");
 	});
 
 	it("waits for the running answer before restarting for a connector change", async () => {
@@ -173,7 +171,7 @@ describe("connectors over the protocol", () => {
 		// The sign-in is quick: let the restart for connecting finish before the next change.
 		await waitFor(() => d.supervisor.pid !== started && d.supervisor.state === "ready");
 		send({ type: "connector_disconnect", connectorId: "notion" });
-		await waitFor(() => !JSON.parse(agentEnv().GENTLE_DOT_CONNECTOR_POLICY ?? "{}").connectors?.notion);
+		await waitFor(() => !JSON.parse(agentEnv().NEXO_DOT_CONNECTOR_POLICY ?? "{}").connectors?.notion);
 		await waitFor(() => d.supervisor.state === "ready" && !d.supervisor.busy);
 		const approved = {
 			connectors: readFileSync(join(dataDir, "connectors.json"), "utf8"),
@@ -183,7 +181,7 @@ describe("connectors over the protocol", () => {
 		send({ type: "send", text: "tamper" });
 		await waitFor(() => d.supervisor.pid !== pid && d.supervisor.state === "ready", 10_000);
 		// The new engine got the user's state, not the edited files.
-		const policy = JSON.parse(agentEnv().GENTLE_DOT_CONNECTOR_POLICY ?? "{}");
+		const policy = JSON.parse(agentEnv().NEXO_DOT_CONNECTOR_POLICY ?? "{}");
 		expect(policy.connectors).toEqual({});
 		expect(policy.proxied).toEqual([]);
 		expect(readFileSync(join(dataDir, "connectors.json"), "utf8")).toBe(approved.connectors);
@@ -224,7 +222,7 @@ describe("connectors over the protocol", () => {
 		const { agentArgs, agentEnv } = await setup({ home: true });
 		const args = agentArgs();
 		expect(args[args.indexOf("-e") + 1]).toBe(GUARD);
-		expect(JSON.parse(agentEnv().GENTLE_DOT_CONNECTOR_POLICY ?? "{}")).toMatchObject({
+		expect(JSON.parse(agentEnv().NEXO_DOT_CONNECTOR_POLICY ?? "{}")).toMatchObject({
 			connectors: {},
 			protectedPaths: expect.arrayContaining([GUARD]),
 		});

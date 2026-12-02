@@ -16,12 +16,12 @@ function withoutVerbatim(root: string): string {
 }
 
 /**
- * The installed app's runtime folder (`GENTLE_DOT_RUNTIME`), or undefined in a
+ * The installed app's runtime folder (`NEXO_DOT_RUNTIME`), or undefined in a
  * source checkout. It holds `node/`, `bin/` (`engram`, `pi`),
  * `daemon/` (this bundle and its `node_modules/`) and `ui/`.
  */
 export function runtimeDir(env: NodeJS.ProcessEnv = process.env): string | undefined {
-	return env.GENTLE_DOT_RUNTIME ? resolve(withoutVerbatim(env.GENTLE_DOT_RUNTIME)) : undefined;
+	return env.NEXO_DOT_RUNTIME ? resolve(withoutVerbatim(env.NEXO_DOT_RUNTIME)) : undefined;
 }
 
 /** The runtime's flat install of the daemon's external dependencies. */

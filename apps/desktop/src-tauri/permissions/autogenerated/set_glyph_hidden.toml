@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-glyph-hidden"
+description = "Enables the set_glyph_hidden command without any pre-configured scope."
+commands.allow = ["set_glyph_hidden"]
+
+[[permission]]
+identifier = "deny-set-glyph-hidden"
+description = "Denies the set_glyph_hidden command without any pre-configured scope."
+commands.deny = ["set_glyph_hidden"]

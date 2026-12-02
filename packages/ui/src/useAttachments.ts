@@ -1,4 +1,4 @@
-import { ATTACHMENT_LIMITS, type AttachmentRef, type UploadedFile } from "@gentle-dot/protocol";
+import { ATTACHMENT_LIMITS, type AttachmentRef, type UploadedFile } from "@nexo-dot/protocol";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { formatSize, type Uploader } from "./uploads.ts";
 

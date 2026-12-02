@@ -95,7 +95,7 @@ impl SecretStore for SecretServiceStore {
             other => store_error(other),
         })?;
         collection.ensure_unlocked().map_err(store_error)?;
-        let label = format!("Gentle Dot connector: {id}");
+        let label = format!("Nexo Dot connector: {id}");
         collection
             .create_item(&label, self.attributes(id), secret.expose().as_bytes(), true, "text/plain")
             .map_err(store_error)?;
@@ -153,14 +153,14 @@ mod tests {
         let mut random = [0u8; 8];
         getrandom::fill(&mut random).unwrap();
         let suffix: String = random.iter().map(|b| format!("{b:02x}")).collect();
-        SecretServiceStore::with_service(format!("dev.gentleman.gentle-dot.test.{suffix}"))
+        SecretServiceStore::with_service(format!("dev.jenpay.nexo-dot.test.{suffix}"))
     }
 
     #[test]
     fn the_store_shows_its_service_only() {
         assert_eq!(
             format!("{:?}", SecretServiceStore::new()),
-            "SecretServiceStore { service: \"dev.gentleman.gentle-dot.connectors\" }"
+            "SecretServiceStore { service: \"dev.jenpay.nexo-dot.connectors\" }"
         );
     }
 

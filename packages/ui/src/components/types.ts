@@ -1,4 +1,4 @@
-import type { ClientMessage } from "@gentle-dot/protocol";
+import type { ClientMessage } from "@nexo-dot/protocol";
 
 /** Sends to the daemon; `false` when the message could not be handed to an open connection. */
 // biome-ignore lint/suspicious/noConfusingVoidType: a sender that reports nothing (tests, wrappers) counts as sent.

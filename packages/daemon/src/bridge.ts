@@ -21,7 +21,7 @@ import {
 	type RoleRoute,
 	type ServerPayload,
 	type VoiceCapability,
-} from "@gentle-dot/protocol";
+} from "@nexo-dot/protocol";
 import { APPROVAL_WAIT_MS, type AppApproval, type AppLink } from "./app-channel.ts";
 import type { AuthManager } from "./auth.ts";
 import type { ConnectorManager, ConnectorRefusal } from "./connectors.ts";
@@ -107,7 +107,7 @@ type ProfileCommand = Extract<
 >;
 
 const DIALOG_METHODS = new Set(["select", "confirm", "input", "editor"]);
-const WAITING_IN_APP = "Waiting for your answer in the Gentle Dot app.";
+const WAITING_IN_APP = "Waiting for your answer in the Nexo Dot app.";
 const DECLINED = { code: "declined", message: "Nothing was changed." } as const;
 
 /**

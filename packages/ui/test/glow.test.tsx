@@ -205,7 +205,7 @@ describe("GlowSurface (S28)", () => {
 		const shown = edge(root) as HTMLElement;
 		expect(shown).not.toBeNull();
 		expect(shown.querySelector(".glow-working-light")).not.toBeNull();
-		expect(shown.querySelector(".rose, .dot-disc, svg")).toBeNull();
+		expect(shown.querySelector(".glyph, .dot-disc, svg")).toBeNull();
 		expect(shown).toHaveTextContent("");
 		expect(shown.closest('[aria-hidden="true"]')).not.toBeNull();
 		expect(root.querySelector("button, [role], [tabindex]")).toBeNull();
@@ -340,11 +340,11 @@ describe("GlowSurface (S28)", () => {
 		expect(rule(css, ".glow-static .glow-working-light")).toMatch(/display: none/);
 	});
 
-	it("styles the edge in the rose's neon, click-through, with a light that travels along it", () => {
+	it("styles the edge in the glyph's neon, click-through, with a light that travels along it", () => {
 		const css = stylesheet();
 		expect(rule(css, ".glow-working")).toMatch(/pointer-events: none/);
 		expect(rule(css, ".glow-working")).toMatch(/top: 0/);
-		expect(rule(css, ".glow-working")).toMatch(/#ff2d7a/);
+		expect(rule(css, ".glow-working")).toMatch(/var\(--neon\)/);
 		expect(rule(css, ".glow-working-light")).toMatch(/animation: glow-travel/);
 		expect(css).toMatch(/@keyframes glow-travel \{/);
 		expect(css).not.toMatch(/\.glow-ring/);
