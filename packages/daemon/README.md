@@ -1,4 +1,4 @@
-# Gentle Dot daemon
+# Nexo Dot daemon
 
 ## Explicit Windows addon build
 

@@ -1,6 +1,6 @@
-# Testing Gentle Dot on Linux
+# Testing Nexo Dot on Linux
 
-Thanks for testing! This guide walks you through installing Gentle Dot, from a package or from source, and checking that it works on your desktop. With a package it takes about 20 minutes; from source, about 30, most of it waiting for the first build.
+Thanks for testing! This guide walks you through installing Nexo Dot, from a package or from source, and checking that it works on your desktop. With a package it takes about 20 minutes; from source, about 30, most of it waiting for the first build.
 
 We test three setups. Pick the one you have:
 
@@ -10,7 +10,7 @@ We test three setups. Pick the one you have:
 | **B. Ubuntu 24.04 or later** | GNOME | Wayland (default) | Under XWayland, set automatically |
 | **C. Omarchy** (Arch) | Hyprland | Wayland | Native Wayland, with window rules you paste |
 
-The tray icon, the floating rose, the panel, and the toggle shortcut should work on all three. Where Wayland does not allow something, there is a workaround, explained below.
+The tray icon, the floating glyph, the panel, and the toggle shortcut should work on all three. Where Wayland does not allow something, there is a workaround, explained below.
 
 ## Before you start
 
@@ -28,21 +28,21 @@ The tray icon, the floating rose, the panel, and the toggle shortcut should work
 
 | | Package | From source |
 |---|---|---|
-| A. Debian or B. Ubuntu | `gentle-dot_<version>_amd64.deb` (or `_arm64.deb`; `dpkg --print-architecture` tells which) | `scripts/linux/setup-debian.sh` |
-| C. Omarchy (x86_64) | `gentle-dot-<version>-1-x86_64.pkg.tar.zst` | `scripts/linux/setup-arch.sh` |
-| The app command | `gentle-dot`, that is `/usr/bin/gentle-dot` | `~/.local/bin/gentle-dot` |
+| A. Debian or B. Ubuntu | `nexo-dot_<version>_amd64.deb` (or `_arm64.deb`; `dpkg --print-architecture` tells which) | `scripts/linux/setup-debian.sh` |
+| C. Omarchy (x86_64) | `nexo-dot-<version>-1-x86_64.pkg.tar.zst` | `scripts/linux/setup-arch.sh` |
+| The app command | `nexo-dot`, that is `/usr/bin/nexo-dot` | `~/.local/bin/nexo-dot` |
 
-The package needs nothing else installed: it carries its own Node.js, assistant engine, and Engram (in `/usr/lib/Gentle Dot/runtime`). In the steps below, **the app command** means `/usr/bin/gentle-dot` if you installed the package and `~/.local/bin/gentle-dot` if you built from source. To remove the package later, run `sudo apt remove gentle-dot` or `sudo pacman -R gentle-dot`; your assistant data in `~/.gentle-dot` stays.
+The package needs nothing else installed: it carries its own Node.js, assistant engine, and Engram (in `/usr/lib/Nexo Dot/runtime`). In the steps below, **the app command** means `/usr/bin/nexo-dot` if you installed the package and `~/.local/bin/nexo-dot` if you built from source. To remove the package later, run `sudo apt remove nexo-dot` or `sudo pacman -R nexo-dot`; your assistant data in `~/.nexo-dot` stays.
 
 ## What the setup script does (from source only)
 
 | Step | Uses sudo? |
 |---|---|
 | Installs the system libraries the app needs (WebKitGTK, tray support, compilers) | **Yes**, and it asks first |
-| Installs Node.js 24 in `~/.local/share/gentle-dot` (only if you do not already have Node.js 24 or later) | No |
+| Installs Node.js 24 in `~/.local/share/nexo-dot` (only if you do not already have Node.js 24 or later) | No |
 | Installs Rust with rustup in `~/.rustup` and `~/.cargo` (only if you do not have Rust 1.90 or later) | No |
 | Builds the app from the source folder | No |
-| Adds the `gentle-dot` command in `~/.local/bin` and a "Gentle Dot" entry in your app menu | No |
+| Adds the `nexo-dot` command in `~/.local/bin` and a "Nexo Dot" entry in your app menu | No |
 
 You can run the script again at any time; it skips what is already done. `scripts/linux/uninstall.sh` removes the command, the menu entry, and the private Node.js. It keeps your assistant data unless you pass `--purge`.
 
@@ -55,7 +55,7 @@ You can run the script again at any time; it skips what is already done. `script
 | Tray icon | Needs the AppIndicator extension. Ubuntu has it on already; Debian needs it enabled (step 6). | Shown by Waybar |
 | Panel background | Solid dark, with no blur behind it | Same |
 
-`gentle-dot --toggle` shows or hides the panel of the running app. If the app is not running, the command starts it and opens the panel.
+`nexo-dot --toggle` shows or hides the panel of the running app. If the app is not running, the command starts it and opens the panel.
 
 ## The checklist
 
@@ -65,12 +65,12 @@ Do each step in order and note **Pass**, **Fail**, or **Partial** for each one. 
 
 | Your setup | Package | From source |
 |---|---|---|
-| A. Debian or B. Ubuntu | `sudo apt install ./gentle-dot_<version>_<arch>.deb` | `scripts/linux/setup-debian.sh` |
-| C. Omarchy | `sudo pacman -U gentle-dot-<version>-1-x86_64.pkg.tar.zst` | `scripts/linux/setup-arch.sh` |
+| A. Debian or B. Ubuntu | `sudo apt install ./nexo-dot_<version>_<arch>.deb` | `scripts/linux/setup-debian.sh` |
+| C. Omarchy | `sudo pacman -U nexo-dot-<version>-1-x86_64.pkg.tar.zst` | `scripts/linux/setup-arch.sh` |
 
 **Expected with a package:** the package manager lists the libraries it adds (WebKitGTK and tray support), installs them, and finishes without errors. With `apt`, keep the `./` in front of the file name. A note that `_apt` could not access the file is harmless.
 
-**Expected from source:** each step prints a numbered heading (`==> 1. Checking the system` and so on). The script explains why it needs sudo before it asks for your password. It ends with `Done.` and asks "Start Gentle Dot now?". Answer **no** for now.
+**Expected from source:** each step prints a numbered heading (`==> 1. Checking the system` and so on). The script explains why it needs sudo before it asks for your password. It ends with `Done.` and asks "Start Nexo Dot now?". Answer **no** for now.
 
 If the build fails, copy the last 40 lines of the output into the report.
 
@@ -91,42 +91,42 @@ hyprctl version | head -n 1
 ls ~/.config/hypr/hyprland.lua ~/.config/hypr/hyprland.conf 2>/dev/null
 ```
 
-- If you have `hyprland.lua` (Omarchy 4, or Hyprland 0.55 and later), use [`scripts/linux/hyprland/gentle-dot.lua`](../scripts/linux/hyprland/gentle-dot.lua). Paste it at the end of `~/.config/hypr/hyprland.lua`. Omarchy 4 configures Hyprland in Lua: see `config/hypr/hyprland.lua` and `default/hypr/helpers.lua` (`o.window`, `o.bind`) in the Omarchy repository, tag [v4.0.4](https://github.com/basecamp/omarchy/tree/v4.0.4/config/hypr), released 2026-09-15 and checked on 2026-10-08.
-- If you have only `hyprland.conf`, use [`scripts/linux/hyprland/gentle-dot.conf`](../scripts/linux/hyprland/gentle-dot.conf). Paste it at the end of `~/.config/hypr/hyprland.conf`. It has one block for Hyprland 0.53 and 0.54, and one for 0.48 to 0.52 (before 0.48, write `windowrulev2` instead of `windowrule`). Keep only the block for your version.
+- If you have `hyprland.lua` (Omarchy 4, or Hyprland 0.55 and later), use [`scripts/linux/hyprland/nexo-dot.lua`](../scripts/linux/hyprland/nexo-dot.lua). Paste it at the end of `~/.config/hypr/hyprland.lua`. Omarchy 4 configures Hyprland in Lua: see `config/hypr/hyprland.lua` and `default/hypr/helpers.lua` (`o.window`, `o.bind`) in the Omarchy repository, tag [v4.0.4](https://github.com/basecamp/omarchy/tree/v4.0.4/config/hypr), released 2026-09-15 and checked on 2026-10-08.
+- If you have only `hyprland.conf`, use [`scripts/linux/hyprland/nexo-dot.conf`](../scripts/linux/hyprland/nexo-dot.conf). Paste it at the end of `~/.config/hypr/hyprland.conf`. It has one block for Hyprland 0.53 and 0.54, and one for 0.48 to 0.52 (before 0.48, write `windowrulev2` instead of `windowrule`). Keep only the block for your version.
 
-The snippets call `/usr/bin/gentle-dot`, the packaged app. If you built from source, switch to the `~/.local/bin/gentle-dot` line the snippet shows right below it.
+The snippets call `/usr/bin/nexo-dot`, the packaged app. If you built from source, switch to the `~/.local/bin/nexo-dot` line the snippet shows right below it.
 
 Hyprland reloads the file when you save it. If it shows a configuration error, write the error message in the report.
 
 ### 4. First launch
 
-Open **Gentle Dot** from your app menu (or run the app command in a terminal, which also shows its log messages).
+Open **Nexo Dot** from your app menu (or run the app command in a terminal, which also shows its log messages).
 
 **Expected:**
-- Within a few seconds, a black circle with a glowing pink rose appears at the right edge of the screen, vertically centered.
-- After up to 20 seconds the rose stops looking dimmed: the assistant is ready.
+- Within a few seconds, a black circle with a glowing pink glyph appears at the right edge of the screen, vertically centered.
+- After up to 20 seconds the glyph stops looking dimmed: the assistant is ready.
 - Around the circle, the desktop shows through. A black or white square around the circle is a **Fail**: write down your GPU and driver.
-- **Hyprland:** the rose has no border, shadow, or blur.
+- **Hyprland:** the glyph has no border, shadow, or blur.
 
-### 5. The rose stays on top
+### 5. The glyph stays on top
 
 Open a few other windows and click on them. Switch to another workspace.
 
-**Expected:** the rose stays above the other windows and appears on every workspace.
+**Expected:** the glyph stays above the other windows and appears on every workspace.
 
 ### 6. Drag and snap
 
-Drag the rose to the middle of the screen and let go.
+Drag the glyph to the middle of the screen and let go.
 
 **Expected:**
-- **GNOME:** within half a second, the rose moves to the nearest screen edge, 12 px away from it. Quit and reopen the app (step 13): the rose comes back where you left it.
-- **Hyprland:** the rose moves with the pointer and stays where you drop it (no snapping). After a restart it goes back to the position from the window rules.
+- **GNOME:** within half a second, the glyph moves to the nearest screen edge, 12 px away from it. Quit and reopen the app (step 13): the glyph comes back where you left it.
+- **Hyprland:** the glyph moves with the pointer and stays where you drop it (no snapping). After a restart it goes back to the position from the window rules.
 
 ### 7. Click opens the panel
 
-Click the rose (without dragging).
+Click the glyph (without dragging).
 
-**Expected:** a 420 × 640 dark panel opens next to the rose, and the cursor is in the message box. The panel background is solid dark, not see-through. Press `Esc`: the panel hides. Click the rose again: it opens again.
+**Expected:** a 420 × 640 dark panel opens next to the glyph, and the cursor is in the message box. The panel background is solid dark, not see-through. Press `Esc`: the panel hides. Click the glyph again: it opens again.
 
 ### 8. Tray icon and menu
 
@@ -137,26 +137,26 @@ gnome-extensions enable ubuntu-appindicators@ubuntu.com
 ```
 
 **Expected:**
-- A small rose appears in the top bar (GNOME) or in Waybar (Omarchy). It is light gray with a dark outline, and readable on both light and dark bars.
+- A small glyph appears in the top bar (GNOME) or in Waybar (Omarchy). It is light gray with a dark outline, and readable on both light and dark bars.
 - Clicking it opens a menu: Open, Open in browser, Restart assistant, Launch at login, Quit.
 - **Open** shows the panel. **Open in browser** opens the same chat in your browser.
-- Hovering over the icon may show "Gentle Dot — Ready". Many Linux panels do not show tray tooltips, so this is not a failure.
+- Hovering over the icon may show "Nexo Dot — Ready". Many Linux panels do not show tray tooltips, so this is not a failure.
 - While the assistant answers (step 11), the icon's outer petals turn dashed. When it waits for your answer, an amber dot appears on the icon.
 
 ### 9. Toggle shortcut
 
 **GNOME:** open Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts → Add Shortcut:
-- Name: `Gentle Dot`
-- Command: `/usr/bin/gentle-dot --toggle` with the package, or `/home/<you>/.local/bin/gentle-dot --toggle` from source (the full path; the setup script printed it)
+- Name: `Nexo Dot`
+- Command: `/usr/bin/nexo-dot --toggle` with the package, or `/home/<you>/.local/bin/nexo-dot --toggle` from source (the full path; the setup script printed it)
 - Shortcut: `Super + Alt + D`
 
 Or set the same shortcut from a terminal:
 
 ```sh
-app=/usr/bin/gentle-dot   # from source: app=$HOME/.local/bin/gentle-dot
-path=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gentle-dot/
+app=/usr/bin/nexo-dot   # from source: app=$HOME/.local/bin/nexo-dot
+path=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/nexo-dot/
 gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "['$path']"
-gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path name 'Gentle Dot'
+gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path name 'Nexo Dot'
 gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path command "$app --toggle"
 gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path binding '<Super><Alt>d'
 ```
@@ -165,7 +165,7 @@ The first `gsettings` line replaces any custom shortcuts you already have. If yo
 
 **Hyprland:** the binding is already in the snippet from step 3.
 
-**Expected:** pressing `Super + Alt + D` while any other app has focus shows the panel; pressing it again hides it. Also run the app command with `--toggle` (for example `gentle-dot --toggle`) in a terminal: it toggles the panel and returns right away.
+**Expected:** pressing `Super + Alt + D` while any other app has focus shows the panel; pressing it again hides it. Also run the app command with `--toggle` (for example `nexo-dot --toggle`) in a terminal: it toggles the panel and returns right away.
 
 The app's own `Alt + Space` shortcut works only on an X11 session. On Wayland, desktops do not let apps register global shortcuts, which is why you set one in your desktop settings instead. On GNOME, `Alt + Space` is also the window menu.
 
@@ -179,7 +179,7 @@ In the panel, type `/login` and press Enter (or use the **Accounts** icon in the
 
 Ask "What can you do?".
 
-**Expected:** the answer streams in word by word, and the rose glows with a moving light while the assistant works.
+**Expected:** the answer streams in word by word, and the glyph glows with a moving light while the assistant works.
 
 ### 12. Approval card
 
@@ -201,23 +201,23 @@ Open **Connectors** in the header.
 
 ### 15. Quit and relaunch
 
-Choose **Quit** in the tray menu, then open Gentle Dot again from the app menu.
+Choose **Quit** in the tray menu, then open Nexo Dot again from the app menu.
 
-**Expected:** the rose and the tray icon disappear on Quit. On relaunch, the rose comes back (on GNOME, where you left it), and the panel shows your earlier conversation.
+**Expected:** the glyph and the tray icon disappear on Quit. On relaunch, the glyph comes back (on GNOME, where you left it), and the panel shows your earlier conversation.
 
 ### 16. Launch at login (optional)
 
 Turn on **Launch at login** in the tray menu, log out, and log back in.
 
-**Expected:** the rose appears after login. Turn the option off again afterwards.
+**Expected:** the glyph appears after login. Turn the option off again afterwards.
 
 ### 17. Connector secrets and approvals (optional, needs an account for one connector)
 
 Open **Connectors**, connect one that signs in with your account (for example Notion), and finish the sign-in. Then open **Passwords and Keys** (Seahorse; on KDE, KWalletManager) and look in the **Login** keyring.
 
-**Expected:** an item whose name starts with "Gentle Dot connector: connector/". Then ask the assistant to do something that sends, for example "create a Notion page called Gentle Dot test". A Gentle Dot dialog (not a card in the chat) asks "Allow Notion to …?" with the full action, and **Decline** is the default button. Choose **Decline**: nothing is created.
+**Expected:** an item whose name starts with "Nexo Dot connector: connector/". Then ask the assistant to do something that sends, for example "create a Notion page called Nexo Dot test". A Nexo Dot dialog (not a card in the chat) asks "Allow Notion to …?" with the full action, and **Decline** is the default button. Choose **Decline**: nothing is created.
 
-The keyring keeps these items encrypted on disk, but while it is unlocked any program running as you can read them (see docs/install.md, Linux). If your session has no keyring, the connector does not run and `~/.gentle-dot/daemon.log` says `no Secret Service in this desktop session`; note that in the report.
+The keyring keeps these items encrypted on disk, but while it is unlocked any program running as you can read them (see docs/install.md, Linux). If your session has no keyring, the connector does not run and `~/.nexo-dot/daemon.log` says `no Secret Service in this desktop session`; note that in the report.
 
 ## Reporting Wayland limitations
 
@@ -228,24 +228,24 @@ Some things Wayland does not allow at all, and we already work around them: apps
 3. what happened instead,
 4. the output of `echo "$XDG_SESSION_TYPE $GDK_BACKEND $WAYLAND_DISPLAY $DISPLAY"`, run in the same terminal you started the app from.
 
-For a quick comparison on GNOME, you can start the app as a native Wayland client with `GDK_BACKEND=wayland gentle-dot` (from source: `GDK_BACKEND=wayland ~/.local/bin/gentle-dot`), and note which steps change.
+For a quick comparison on GNOME, you can start the app as a native Wayland client with `GDK_BACKEND=wayland nexo-dot` (from source: `GDK_BACKEND=wayland ~/.local/bin/nexo-dot`), and note which steps change.
 
 ## Troubleshooting
 
 | Symptom | Try |
 |---|---|
-| The panel or rose is blank, or the app prints `Failed to create GBM buffer` (often with NVIDIA) | Quit the app, then start it with `WEBKIT_DISABLE_DMABUF_RENDERER=1` before the app command, for example `WEBKIT_DISABLE_DMABUF_RENDERER=1 gentle-dot`. Note in the report whether it helped. |
-| A connector that needs a sign-in or token never runs, and `daemon.log` says `no Secret Service in this desktop session` | Your session has no keyring. Install `gnome-keyring` (or KWallet) and make sure it runs and is unlocked in your session, then quit Gentle Dot from the tray, open it again, and try the connector again. |
-| The rose stays dimmed | Look at `~/.gentle-dot/daemon.log` and attach it (see below). |
+| The panel or glyph is blank, or the app prints `Failed to create GBM buffer` (often with NVIDIA) | Quit the app, then start it with `WEBKIT_DISABLE_DMABUF_RENDERER=1` before the app command, for example `WEBKIT_DISABLE_DMABUF_RENDERER=1 nexo-dot`. Note in the report whether it helped. |
+| A connector that needs a sign-in or token never runs, and `daemon.log` says `no Secret Service in this desktop session` | Your session has no keyring. Install `gnome-keyring` (or KWallet) and make sure it runs and is unlocked in your session, then quit Nexo Dot from the tray, open it again, and try the connector again. |
+| The glyph stays dimmed | Look at `~/.nexo-dot/daemon.log` and attach it (see below). |
 | No tray icon on GNOME | Check that the AppIndicator extension is on: `gnome-extensions list --enabled` |
-| `gentle-dot: command not found` | Use the full path: `/usr/bin/gentle-dot` with the package, `~/.local/bin/gentle-dot` from source |
+| `nexo-dot: command not found` | Use the full path: `/usr/bin/nexo-dot` with the package, `~/.local/bin/nexo-dot` from source |
 
 ## Report template
 
 Copy this into your message and fill it in.
 
 ```text
-## Gentle Dot Linux test report
+## Nexo Dot Linux test report
 
 Distribution and version:     (for example Ubuntu 24.04.3)
 Desktop:                      (GNOME 46 / Hyprland 0.56.2 / Omarchy 4.0.4)
@@ -262,7 +262,7 @@ Source version:               (from source: output of git rev-parse --short HEAD
 | 2 | Run the installer again    |                                |       |
 | 3 | Desktop setup              |                                |       |
 | 4 | First launch               |                                |       |
-| 5 | Rose stays on top          |                                |       |
+| 5 | Glyph stays on top          |                                |       |
 | 6 | Drag and snap              |                                |       |
 | 7 | Click opens the panel      |                                |       |
 | 8 | Tray icon and menu         |                                |       |
@@ -278,7 +278,7 @@ Source version:               (from source: output of git rev-parse --short HEAD
 
 Wayland limitations noticed:
 
-Screenshots: (the rose on the desktop, the open panel, the tray icon)
+Screenshots: (the glyph on the desktop, the open panel, the tray icon)
 
 Logs: (see below)
 ```
@@ -286,10 +286,10 @@ Logs: (see below)
 ### Logs to attach
 
 - The terminal output of the app command, if you started it from a terminal.
-- The assistant log, with the access key removed. The key is a secret: never share `~/.gentle-dot/token`. This command copies the log and masks the key:
+- The assistant log, with the access key removed. The key is a secret: never share `~/.nexo-dot/token`. This command copies the log and masks the key:
 
   ```sh
-  sed "s/$(cat ~/.gentle-dot/token)/<token>/g" ~/.gentle-dot/daemon.log > ~/gentle-dot-daemon.log
+  sed "s/$(cat ~/.nexo-dot/token)/<token>/g" ~/.nexo-dot/daemon.log > ~/nexo-dot-daemon.log
   ```
 
-  Then attach `~/gentle-dot-daemon.log`. Look through it before sending it, and remove anything else you consider private.
+  Then attach `~/nexo-dot-daemon.log`. Look through it before sending it, and remove anything else you consider private.

@@ -117,5 +117,13 @@ Tras cada fase: `pnpm test` y arrancar la app en Windows.
   pasan a `color-mix()` sobre `--accent`/`--neon`. Dot, acento y brillo en
   ámbar. Comprobado en el navegador.
 - [x] «Te necesita» (borde y insignia) en el cian de Nexo World (`--call`).
+- [x] Fase 5: README propio en español (Nexo Dot, by Jenpay, origen MIT);
+  borrados `odd/`, la marca de la rosa (`docs/brand/rose-*`, sus herramientas
+  y `docs/assets/`); docs técnicos y READMEs de paquetes renombrados (los
+  enlaces a issues del repo original se mantienen).
+
+**Renombrado terminado.** Pendiente fuera de esta tarea: compilar el addon
+nativo y probar la app de escritorio real en Windows (`tauri dev`), y decidir
+cuándo dejar de traer cambios de `upstream`.
 - [ ] Fases 2–5.
 - [ ] Decidir backend: Node actual vs Java/Spring (ver ecosistema.md).
