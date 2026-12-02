@@ -21,7 +21,7 @@ writeFileSync(join(dataDir, "token"), `${E2E_TOKEN}\n`, { mode: 0o600 });
 
 if (!conversations) {
 	const child = spawn(process.execPath, [fileURLToPath(import.meta.url)], {
-		env: { ...process.env, E2E_CONVERSATIONS: "1", GENTLE_DOT_PORT: String(E2E_CONVERSATIONS_PORT) },
+		env: { ...process.env, E2E_CONVERSATIONS: "1", NEXO_DOT_PORT: String(E2E_CONVERSATIONS_PORT) },
 		stdio: "inherit",
 	});
 	process.on("exit", () => child.kill());
@@ -33,25 +33,25 @@ delete process.env.OPENAI_API_KEY;
 // Never offer to import the developer's own profiles.
 process.env.GENTLE_PI_CONFIG_HOME = join(dataDir, "no-shell-profiles");
 // Profiles are applied to <dataDir>/agent; the fake agent records the live model switch.
-delete process.env.GENTLE_DOT_AGENT_HOME;
+delete process.env.NEXO_DOT_AGENT_HOME;
 process.env.FAKE_AGENT_COMMANDS_FILE = conversations
 	? join(dataDir, "agent-commands.jsonl")
 	: E2E_COMMANDS_FILE;
-process.env.GENTLE_DOT_DATA_DIR = dataDir;
-process.env.GENTLE_DOT_AGENT_BIN = process.execPath;
-process.env.GENTLE_DOT_AGENT_ARGS = JSON.stringify([
+process.env.NEXO_DOT_DATA_DIR = dataDir;
+process.env.NEXO_DOT_AGENT_BIN = process.execPath;
+process.env.NEXO_DOT_AGENT_ARGS = JSON.stringify([
 	fileURLToPath(new URL("../packages/daemon/test/fixtures/fake-agent.ts", import.meta.url)),
 ]);
 // "Import my MCP servers" scans a stand-in home with other apps' configs, never the developer's.
-process.env.GENTLE_DOT_IMPORT_HOME = E2E_IMPORT_HOME;
+process.env.NEXO_DOT_IMPORT_HOME = E2E_IMPORT_HOME;
 if (!conversations) writeImportHome(E2E_IMPORT_HOME);
 if (conversations) {
-	process.env.GENTLE_DOT_CONVERSATIONS = "1";
+	process.env.NEXO_DOT_CONVERSATIONS = "1";
 } else {
-	delete process.env.GENTLE_DOT_CONVERSATIONS;
+	delete process.env.NEXO_DOT_CONVERSATIONS;
 	// Rotate after two compactions and send short history pages, so one test can cross a rotation.
-	process.env.GENTLE_DOT_ROTATE_COMPACTIONS = "2";
-	process.env.GENTLE_DOT_HISTORY_PAGE = "4";
+	process.env.NEXO_DOT_ROTATE_COMPACTIONS = "2";
+	process.env.NEXO_DOT_HISTORY_PAGE = "4";
 }
 // A non-literal specifier keeps the daemon sources out of this tsconfig project.
 const cli = "../packages/daemon/src/cli.ts";

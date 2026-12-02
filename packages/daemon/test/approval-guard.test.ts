@@ -297,7 +297,7 @@ describe("credential and control files (B2)", () => {
 			"cat ../agent/models.json",
 			"cp ../connectors.json /tmp/c",
 			"cat ../token",
-			"cat ~/.gentle-dot/agent/settings.json",
+			"cat ~/.nexo-dot/agent/settings.json",
 			"security find-generic-password -s notion -w",
 			"echo $PI_CODING_AGENT_DIR",
 		]) {

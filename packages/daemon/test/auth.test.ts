@@ -297,6 +297,6 @@ describe("resolveAgentHome", () => {
 			assistantHome,
 		);
 		const override = join(dataDir, "y");
-		expect(resolveAgentHome({ GENTLE_DOT_AGENT_HOME: override }, dataDir)).toBe(override);
+		expect(resolveAgentHome({ NEXO_DOT_AGENT_HOME: override }, dataDir)).toBe(override);
 	});
 });

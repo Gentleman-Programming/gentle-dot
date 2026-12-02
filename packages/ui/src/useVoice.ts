@@ -56,9 +56,9 @@ export interface VoiceControls {
 
 /** Recordings stop on their own so they fit the daemon's WebSocket limit (S30.2). */
 const MAX_RECORDING_MS = 60_000;
-const MUTED_KEY = "gentle-dot-voice-muted";
+const MUTED_KEY = "nexo-dot-voice-muted";
 /** Set when a dictation is sent on stop; otherwise it stays in the input for review. */
-const SEND_KEY = "gentle-dot-voice-send";
+const SEND_KEY = "nexo-dot-voice-send";
 const RECORDING_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
 const REASONS = {
 	insecure: "Voice needs a secure page (HTTPS or localhost).",

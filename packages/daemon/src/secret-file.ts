@@ -3,7 +3,7 @@
  * store, so the daemon keeps them in `<data>/secrets.enc.json` (mode 0600, in a folder the engine's
  * user cannot list). Each secret is encrypted on its own with AES-256-GCM: a random 12-byte nonce
  * per write, and its id as additional data, so a record moved to another id does not open. The key
- * is 32 bytes from `GENTLE_DOT_SECRETS_KEY`, read only from the daemon's environment; the daemon
+ * is 32 bytes from `NEXO_DOT_SECRETS_KEY`, read only from the daemon's environment; the daemon
  * never writes it to a file and never passes it to a child. Without it, or with another key, every
  * call fails closed with a reason the user can act on, and nothing is written.
  *
@@ -15,7 +15,7 @@ import { writePrivateFile } from "./private-file.ts";
 import { type SecretSource, SecretsUnavailableError } from "./secret-source.ts";
 
 /** The daemon's environment variable with the key. */
-export const SECRETS_KEY_VAR = "GENTLE_DOT_SECRETS_KEY";
+export const SECRETS_KEY_VAR = "NEXO_DOT_SECRETS_KEY";
 /** The file's name in the data folder. */
 export const SECRETS_FILE = "secrets.enc.json";
 
@@ -25,7 +25,7 @@ const CANNOT_OPEN = `The stored connector secrets cannot be opened with this ${S
 const DAMAGED = `The stored connector secrets file is damaged; nothing was read or written. Restore it from a backup, or remove ${SECRETS_FILE} and sign in to the connectors again.`;
 
 const ID = /^[A-Za-z0-9._:@/-]{1,200}$/;
-const AAD = "gentle-dot/secrets/v1\n";
+const AAD = "nexo-dot/secrets/v1\n";
 
 /** The key as bytes: 64 hex digits, or base64 (standard or URL-safe) of exactly 32 bytes. */
 export function parseSecretsKey(text: string | undefined): Buffer | undefined {

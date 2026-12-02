@@ -286,7 +286,7 @@ impl AppChannel {
             match (&mut reader).take(MAX_FRAME + 1).read_until(b'\n', &mut line) {
                 Ok(0) | Err(_) => break,
                 Ok(_) if line.last() != Some(&b'\n') => {
-                    eprintln!("gentle-dot: the assistant's channel sent a frame that is too long; closing it");
+                    eprintln!("nexo-dot: the assistant's channel sent a frame that is too long; closing it");
                     break;
                 }
                 Ok(_) => {}
@@ -314,7 +314,7 @@ impl AppChannel {
                         let _ = self.write(&Frame::Response { id, result: None, error: Some("busy".into()) });
                     }
                 }
-                Err(_) => eprintln!("gentle-dot: the assistant's channel sent a frame that is not understood"),
+                Err(_) => eprintln!("nexo-dot: the assistant's channel sent a frame that is not understood"),
             }
         }
         #[cfg(unix)]

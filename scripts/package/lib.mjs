@@ -125,7 +125,7 @@ export function engramArchiveName(version, target, listing) {
 
 /** Explicit build prerequisite only; never search or inherit the user's entire PATH. */
 export function windowsBuildGo(source, isFile) {
-	const exe = source.GENTLE_DOT_BUILD_GO;
+	const exe = source.NEXO_DOT_BUILD_GO;
 	if (
 		!exe ||
 		!win32.isAbsolute(exe) ||
@@ -133,9 +133,9 @@ export function windowsBuildGo(source, isFile) {
 		/[;\r\n"]/.test(exe)
 	)
 		throw new Error(
-			"GENTLE_DOT_BUILD_GO must be the full path of the real go.exe in GOROOT\\bin (not a Scoop or Chocolatey shim), such as C:\\Program Files\\Go\\bin\\go.exe.",
+			"NEXO_DOT_BUILD_GO must be the full path of the real go.exe in GOROOT\\bin (not a Scoop or Chocolatey shim), such as C:\\Program Files\\Go\\bin\\go.exe.",
 		);
-	if (!isFile(exe)) throw new Error(`GENTLE_DOT_BUILD_GO names ${exe}, which is not an existing file.`);
+	if (!isFile(exe)) throw new Error(`NEXO_DOT_BUILD_GO names ${exe}, which is not an existing file.`);
 	return exe;
 }
 
@@ -323,7 +323,7 @@ export function buildManifest({ target, versions, daemonCommit, sizeBytes, stage
 		if (!versions[key]) throw new Error(`The manifest needs the ${key} version.`);
 	if (!daemonCommit) throw new Error("The manifest needs the daemon commit.");
 	return {
-		name: "gentle-dot-runtime",
+		name: "nexo-dot-runtime",
 		target,
 		versions,
 		daemonCommit,
@@ -362,7 +362,7 @@ export const AD_HOC = "-";
 
 /**
  * Parses package-mac's command line. The signing identity is `--sign`, else
- * `GENTLE_DOT_SIGN_IDENTITY`, else ad hoc.
+ * `NEXO_DOT_SIGN_IDENTITY`, else ad hoc.
  */
 export function parseMacArgs(argv, env = process.env) {
 	const args = argv.filter((arg) => arg !== "--");
@@ -381,7 +381,7 @@ export function parseMacArgs(argv, env = process.env) {
 		options[name] = value;
 		i++;
 	}
-	const identity = options.sign ?? (env.GENTLE_DOT_SIGN_IDENTITY || AD_HOC);
+	const identity = options.sign ?? (env.NEXO_DOT_SIGN_IDENTITY || AD_HOC);
 	delete options.sign;
 	return { ...options, identity };
 }
@@ -467,13 +467,13 @@ export function windowsReleaseConfig({ runtime }) {
 
 /**
  * The environment `tauri build` runs with for the Windows installers. `CI` keeps the bundler
- * non-interactive, as in package-mac. `GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED=1` is the marker
+ * non-interactive, as in package-mac. `NEXO_DOT_WINDOWS_PACKAGED_REQUIRED=1` is the marker
  * build.rs embeds and the release daemon checks: without it an installed copy with a missing
  * or partial runtime falls back to the build machine's paths instead of refusing to start.
  * It is set last so an inherited value can never turn the requirement off.
  */
 export function windowsBuildEnv(env = process.env) {
-	return { ...env, CI: "true", GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED: "1" };
+	return { ...env, CI: "true", NEXO_DOT_WINDOWS_PACKAGED_REQUIRED: "1" };
 }
 
 /** The NSIS and MSI names Tauri's bundler gives a product and version. */

@@ -11,7 +11,7 @@ import { POLICY_ENV } from "./extensions/approval-guard.ts";
  * path the environment names. Defense in depth only: the proxy and the app's native approvals are
  * the boundary, and the agent's shell can change files between the daemon's checks.
  */
-export const CHILD_GUARD_NAME = "gentle-dot-child-guard.ts";
+export const CHILD_GUARD_NAME = "nexo-dot-child-guard.ts";
 
 /** Where the engine's child engines find the file: `<agentHome>/extensions/`. */
 export function childGuardFile(agentHome: string): string {
@@ -25,7 +25,7 @@ export function childGuardText(guardPath: string): string {
 		"// guard into the subagents of the assistant's engine; anywhere else it does nothing.",
 		`import guard from ${JSON.stringify(guardPath)};`,
 		"",
-		"export default function gentleDotChildGuard(pi: Parameters<typeof guard>[0]): void {",
+		"export default function nexoDotChildGuard(pi: Parameters<typeof guard>[0]): void {",
 		`\tif (process.env.GENTLE_PI_AGENTS_CHILD === "1" && process.env.${POLICY_ENV} !== undefined) guard(pi, { subagent: true });`,
 		"}",
 		"",

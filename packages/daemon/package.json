@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"bin": {
-		"gentle-dot": "./src/cli.ts"
+		"nexo-dot": "./src/cli.ts"
 	},
 	"scripts": {
 		"build:runtime": "node scripts/build-runtime.ts",

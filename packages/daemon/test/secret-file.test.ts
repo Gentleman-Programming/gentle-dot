@@ -53,7 +53,7 @@ describe("encrypted secrets file", () => {
 		const { file, source } = store(undefined);
 		expect(source.available).toBe(false);
 		await expect(source.put("connector/slack/bot", SECRET)).rejects.toThrow(SecretsUnavailableError);
-		await expect(source.get("connector/slack/bot")).rejects.toThrow(/GENTLE_DOT_SECRETS_KEY/);
+		await expect(source.get("connector/slack/bot")).rejects.toThrow(/NEXO_DOT_SECRETS_KEY/);
 		await expect(source.list()).rejects.toThrow(NO_SECRETS_KEY);
 		expect(existsSync(file)).toBe(false);
 	});

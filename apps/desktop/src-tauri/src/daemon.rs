@@ -598,7 +598,7 @@ impl Daemon {
             // without a witness continue to the existing recovered-launch route.
             match windows::retire_if_owner_exited(&self.data_dir) {
                 Ok(true) => {
-                    eprintln!("gentle-dot: previous Windows launch retired after its owning app exited");
+                    eprintln!("nexo-dot: previous Windows launch retired after its owning app exited");
                     return Ok(());
                 }
                 Ok(false) => {}
@@ -682,7 +682,7 @@ impl Daemon {
             }
             StartPlan::ReplaceOrphan => {
                 if let Some(orphan) = orphan {
-                    eprintln!("gentle-dot: stopping the assistant an earlier Nexo Dot left running (pid {})", orphan.pid);
+                    eprintln!("nexo-dot: stopping the assistant an earlier Nexo Dot left running (pid {})", orphan.pid);
                     stop_orphan(orphan, ORPHAN_GRACE);
                     forget_launch(&self.data_dir, orphan.pid);
                 }
@@ -761,7 +761,7 @@ impl Daemon {
                 validate_packaged_runtime(
                     |key| std::env::var(key).ok(),
                     cfg!(windows) && !cfg!(debug_assertions)
-                        && option_env!("GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED") == Some("1"),
+                        && option_env!("NEXO_DOT_WINDOWS_PACKAGED_REQUIRED") == Some("1"),
                     self.runtime_dir.as_deref(),
                 )?;
                 launch_spec(|key| std::env::var(key).ok(), cfg!(debug_assertions), self.runtime_dir.as_deref())
@@ -793,7 +793,7 @@ impl Daemon {
         // A relaunched app can then tell this daemon from one it did not launch (S35.2).
         #[cfg(unix)]
         if let Err(error) = record_launch(&self.data_dir, child.id()) {
-            eprintln!("gentle-dot: cannot record the assistant's pid: {error}");
+            eprintln!("nexo-dot: cannot record the assistant's pid: {error}");
         }
         #[cfg(windows)]
         {
@@ -832,7 +832,7 @@ impl Daemon {
                     handler.opened(&channel);
                     *self.channel.lock().unwrap() = Some(channel);
                 }
-                Err(error) => eprintln!("gentle-dot: cannot read the assistant's channel: {error}"),
+                Err(error) => eprintln!("nexo-dot: cannot read the assistant's channel: {error}"),
             }
         }
         Ok(())
@@ -1472,30 +1472,30 @@ mod tests {
     #[test]
     fn launch_spec_uses_build_time_paths() {
         let spec = launch_spec(env_of(&[]), false, None);
-        assert_eq!(spec.program, env!("GENTLE_DOT_BUILD_NODE"));
-        assert_eq!(spec.args, vec![env!("GENTLE_DOT_BUILD_DAEMON_SCRIPT").to_string()]);
+        assert_eq!(spec.program, env!("NEXO_DOT_BUILD_NODE"));
+        assert_eq!(spec.args, vec![env!("NEXO_DOT_BUILD_DAEMON_SCRIPT").to_string()]);
         assert!(spec.args[0].ends_with("packages/daemon/src/cli.ts"));
-        assert_eq!(env_value(&spec, "PATH"), Some(env!("GENTLE_DOT_BUILD_PATH")));
-        assert_eq!(env_value(&spec, "GENTLE_DOT_ALLOWED_ORIGINS"), None);
+        assert_eq!(env_value(&spec, "PATH"), Some(env!("NEXO_DOT_BUILD_PATH")));
+        assert_eq!(env_value(&spec, "NEXO_DOT_ALLOWED_ORIGINS"), None);
     }
 
     #[test]
     fn launch_spec_honors_runtime_overrides() {
         let spec = launch_spec(
-            env_of(&[("GENTLE_DOT_NODE", "/opt/node"), ("GENTLE_DOT_DAEMON_SCRIPT", "/srv/cli.ts")]),
+            env_of(&[("NEXO_DOT_NODE", "/opt/node"), ("NEXO_DOT_DAEMON_SCRIPT", "/srv/cli.ts")]),
             false,
             None,
         );
         assert_eq!(spec.program, "/opt/node");
         assert_eq!(spec.args, vec!["/srv/cli.ts".to_string()]);
-        let spec = launch_spec(env_of(&[("GENTLE_DOT_NODE", "")]), false, None);
-        assert_eq!(spec.program, env!("GENTLE_DOT_BUILD_NODE"));
+        let spec = launch_spec(env_of(&[("NEXO_DOT_NODE", "")]), false, None);
+        assert_eq!(spec.program, env!("NEXO_DOT_BUILD_NODE"));
     }
 
     #[test]
     fn only_dev_builds_allow_the_dev_server_origin() {
         let spec = launch_spec(env_of(&[]), true, None);
-        assert_eq!(env_value(&spec, "GENTLE_DOT_ALLOWED_ORIGINS"), Some(DEV_ALLOWED_ORIGINS));
+        assert_eq!(env_value(&spec, "NEXO_DOT_ALLOWED_ORIGINS"), Some(DEV_ALLOWED_ORIGINS));
     }
 
     /// A fake `runtime/` tree, with `daemon/cli.mjs` only when `with_daemon`.
@@ -1520,18 +1520,18 @@ mod tests {
             env_value(&spec, "PATH"),
             Some(format!("{root}/bin:{root}/node/bin:/usr/bin:/bin:/usr/sbin:/sbin").as_str())
         );
-        assert_eq!(env_value(&spec, "GENTLE_DOT_RUNTIME"), Some(root.as_str()));
-        assert_eq!(env_value(&spec, "GENTLE_DOT_ALLOWED_ORIGINS"), None);
+        assert_eq!(env_value(&spec, "NEXO_DOT_RUNTIME"), Some(root.as_str()));
+        assert_eq!(env_value(&spec, "NEXO_DOT_ALLOWED_ORIGINS"), None);
         let spec = launch_spec(env_of(&[]), true, Some(&runtime));
-        assert_eq!(env_value(&spec, "GENTLE_DOT_ALLOWED_ORIGINS"), Some(DEV_ALLOWED_ORIGINS));
+        assert_eq!(env_value(&spec, "NEXO_DOT_ALLOWED_ORIGINS"), Some(DEV_ALLOWED_ORIGINS));
     }
 
     #[test]
     fn launch_spec_keeps_the_build_machine_launch_without_a_bundled_daemon() {
         let today = LaunchSpec {
-            program: env!("GENTLE_DOT_BUILD_NODE").into(),
-            args: vec![env!("GENTLE_DOT_BUILD_DAEMON_SCRIPT").into()],
-            envs: vec![("PATH".into(), env!("GENTLE_DOT_BUILD_PATH").into())],
+            program: env!("NEXO_DOT_BUILD_NODE").into(),
+            args: vec![env!("NEXO_DOT_BUILD_DAEMON_SCRIPT").into()],
+            envs: vec![("PATH".into(), env!("NEXO_DOT_BUILD_PATH").into())],
         };
         let runtime = fake_runtime("runtime-empty", false);
         assert_eq!(launch_spec(env_of(&[]), false, Some(&runtime)), today);
@@ -1543,14 +1543,14 @@ mod tests {
     fn overrides_win_over_the_bundled_runtime() {
         let runtime = fake_runtime("runtime-override", true);
         let spec = launch_spec(
-            env_of(&[("GENTLE_DOT_NODE", "/opt/node"), ("GENTLE_DOT_DAEMON_SCRIPT", "/srv/cli.ts")]),
+            env_of(&[("NEXO_DOT_NODE", "/opt/node"), ("NEXO_DOT_DAEMON_SCRIPT", "/srv/cli.ts")]),
             false,
             Some(&runtime),
         );
         assert_eq!(spec.program, "/opt/node");
         assert_eq!(spec.args, vec!["/srv/cli.ts".to_string()]);
-        assert_eq!(env_value(&spec, "GENTLE_DOT_RUNTIME"), Some(runtime.display().to_string().as_str()));
-        let spec = launch_spec(env_of(&[("GENTLE_DOT_NODE", "")]), false, Some(&runtime));
+        assert_eq!(env_value(&spec, "NEXO_DOT_RUNTIME"), Some(runtime.display().to_string().as_str()));
+        let spec = launch_spec(env_of(&[("NEXO_DOT_NODE", "")]), false, Some(&runtime));
         assert_eq!(spec.program, runtime.join("node/bin/node").display().to_string());
     }
 
@@ -1559,13 +1559,13 @@ mod tests {
         let resources = Some(PathBuf::from("/Applications/Nexo Dot.app/Contents/Resources"));
         let bundled = Some(PathBuf::from("/Applications/Nexo Dot.app/Contents/Resources/runtime"));
         assert_eq!(runtime_dir(env_of(&[]), resources.clone()), bundled);
-        assert_eq!(runtime_dir(env_of(&[("GENTLE_DOT_RUNTIME_DIR", "")]), resources.clone()), bundled);
+        assert_eq!(runtime_dir(env_of(&[("NEXO_DOT_RUNTIME_DIR", "")]), resources.clone()), bundled);
         assert_eq!(
-            runtime_dir(env_of(&[("GENTLE_DOT_RUNTIME_DIR", "/srv/runtime")]), resources),
+            runtime_dir(env_of(&[("NEXO_DOT_RUNTIME_DIR", "/srv/runtime")]), resources),
             Some(PathBuf::from("/srv/runtime"))
         );
         assert_eq!(
-            runtime_dir(env_of(&[("GENTLE_DOT_RUNTIME_DIR", "/srv/runtime")]), None),
+            runtime_dir(env_of(&[("NEXO_DOT_RUNTIME_DIR", "/srv/runtime")]), None),
             Some(PathBuf::from("/srv/runtime"))
         );
         assert_eq!(runtime_dir(env_of(&[]), None), None);
@@ -1573,7 +1573,7 @@ mod tests {
 
     fn scratch_dir(name: &str) -> PathBuf {
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        std::env::temp_dir().join(format!("gentle-dot-{name}-{}-{nanos}", std::process::id()))
+        std::env::temp_dir().join(format!("nexo-dot-{name}-{}-{nanos}", std::process::id()))
     }
 
     fn mode_of(path: &Path) -> u32 {
@@ -1665,14 +1665,14 @@ IFS= read -r line <&3; printf '%s %s\\n' \"$kind\" \"$line\" >&3";
     /// The real thing on this platform: the app's spawn hands fd 3 to Node running the daemon's
     /// stand-in (packages/daemon/test/fixtures/app-channel-child.ts), which opens the channel the way
     /// the daemon does and reports what the children it spawns see on fd 3. Needs Node 24 on PATH
-    /// (or `GENTLE_DOT_TEST_NODE`): `cargo test a_node_daemon -- --ignored`.
+    /// (or `NEXO_DOT_TEST_NODE`): `cargo test a_node_daemon -- --ignored`.
     #[test]
     #[ignore = "needs Node 24 and the repository's daemon sources"]
     fn a_node_daemon_keeps_the_channel_from_its_children() {
         use std::os::unix::fs::MetadataExt;
         let dir = scratch_dir("channel-node");
         let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../packages/daemon/test/fixtures/app-channel-child.ts");
-        let node = std::env::var("GENTLE_DOT_TEST_NODE").unwrap_or_else(|_| "node".into());
+        let node = std::env::var("NEXO_DOT_TEST_NODE").unwrap_or_else(|_| "node".into());
         let path = std::env::var("PATH").unwrap_or_default();
         let spec = LaunchSpec {
             program: node,

@@ -15,7 +15,7 @@ export interface RotationLimits {
 export const DEFAULT_ROTATION: RotationLimits = { bytes: 20 * 1024 * 1024, compactions: 10 };
 
 /** `customType` of the hidden message that carries the earlier session into the new one. */
-export const HANDOFF_TYPE = "gentle-dot.handoff";
+export const HANDOFF_TYPE = "nexo-dot.handoff";
 
 /** The engine's session format (`CURRENT_SESSION_VERSION` in pi-coding-agent 1.0.4 through 1.4.0). */
 const SESSION_VERSION = 3;
@@ -30,8 +30,8 @@ export function rotationLimits(env: NodeJS.ProcessEnv): RotationLimits {
 		return Number.isInteger(number) && number > 0 ? number : undefined;
 	};
 	return {
-		bytes: positive(env.GENTLE_DOT_ROTATE_BYTES) ?? DEFAULT_ROTATION.bytes,
-		compactions: positive(env.GENTLE_DOT_ROTATE_COMPACTIONS) ?? DEFAULT_ROTATION.compactions,
+		bytes: positive(env.NEXO_DOT_ROTATE_BYTES) ?? DEFAULT_ROTATION.bytes,
+		compactions: positive(env.NEXO_DOT_ROTATE_COMPACTIONS) ?? DEFAULT_ROTATION.compactions,
 	};
 }
 

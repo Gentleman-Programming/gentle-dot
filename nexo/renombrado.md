@@ -103,9 +103,14 @@ Tras cada fase: `pnpm test` y arrancar la app en Windows.
   the Dot», icono de cabecera `DotGlyph` con `>_`). Tests: Rust 622/622, JS
   solo los 23 conocidos, biome y tsc limpios.
   Los eventos internos `dot://…` se quedan (Dot sigue siendo el nombre).
-- [ ] Fase 3 incluye además: comando CLI `gentle-dot` (bin del daemon y scripts
-  Linux), proyecto de engram `gentle-dot` (`MEMORY_PROJECT`), nombre del
-  servidor MCP del proxy, carpetas temporales `gentle-dot-*`.
+- [x] Fase 3: `GENTLE_DOT_*` → `NEXO_DOT_*`, `.gentle-dot` → `.nexo-dot`, CLI
+  `nexo-dot`, proyecto de engram `nexo-dot`, nombres de tuberías, registros y
+  claves HMAC (`nexo-dot-stop-v1`, `nexo-dot/connectors.json/v1`…), Docker,
+  empaquetado Linux/Arch y archivos `nexo-dot.{conf,lua}`. Fuera de `docs/`,
+  `odd/` y los `.md` (salvo `identity.md`) no queda ningún «gentle-dot».
+  Tests: Rust 622/622, JS solo los 23 conocidos, biome y tsc limpios.
+  Ojo: el addon nativo C++ no se compila aquí (falta Go/toolchain); su nombre
+  de tubería y versión cambiaron a la par que el TS y el Rust.
 - [ ] Fase 4: el neón del Dot pasa del rosa de Gentle al ámbar del icono.
 - [ ] Fases 2–5.
 - [ ] Decidir backend: Node actual vs Java/Spring (ver ecosistema.md).

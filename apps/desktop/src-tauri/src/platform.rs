@@ -1,6 +1,6 @@
 //! Platform decisions for the desktop shell (design §9), kept pure so they are tested on
 //! every OS: the GDK backend on Linux, who places the windows, the panel URL, the home folder,
-//! and what a second launch (`gentle-dot --toggle`) asks the running app to do.
+//! and what a second launch (`nexo-dot --toggle`) asks the running app to do.
 //!
 //! The OS-agnostic decisions live here; translating one into a Tauri type is the caller's job
 //! (`shell.rs` maps [`WindowEffect`] onto `tauri::window::Effect`). The decisions stay pure over
@@ -84,7 +84,7 @@ impl Os {
 /// keeps the data dir, token, config and memory store they already have. **Windows does not define
 /// `HOME`** by itself, though — only MSYS and similar shells do — so an app started the way a user
 /// starts it (Explorer, the Start menu, autostart) has none. Reading `HOME` alone therefore left
-/// the data dir as a bare relative `.gentle-dot`, resolved against the working directory, and the
+/// the data dir as a bare relative `.nexo-dot`, resolved against the working directory, and the
 /// app never found its own token (W22). On Windows `USERPROFILE` is the fallback, with
 /// `HOMEDRIVE` + `HOMEPATH` as the older pair; macOS and Linux read `HOME` only.
 ///
@@ -409,10 +409,10 @@ mod tests {
     #[test]
     fn toggle_argument_toggles_the_panel() {
         let args = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
-        assert_eq!(launch_request(&args(&["gentle-dot", "--toggle"])), LaunchRequest::Toggle);
-        assert_eq!(launch_request(&args(&["/opt/gentle-dot", "--verbose", "--toggle"])), LaunchRequest::Toggle);
-        assert_eq!(launch_request(&args(&["gentle-dot"])), LaunchRequest::Show);
-        assert_eq!(launch_request(&args(&["gentle-dot", "toggle", "--toggled"])), LaunchRequest::Show);
+        assert_eq!(launch_request(&args(&["nexo-dot", "--toggle"])), LaunchRequest::Toggle);
+        assert_eq!(launch_request(&args(&["/opt/nexo-dot", "--verbose", "--toggle"])), LaunchRequest::Toggle);
+        assert_eq!(launch_request(&args(&["nexo-dot"])), LaunchRequest::Show);
+        assert_eq!(launch_request(&args(&["nexo-dot", "toggle", "--toggled"])), LaunchRequest::Show);
         // The program path is never read as an argument.
         assert_eq!(launch_request(&args(&["--toggle"])), LaunchRequest::Show);
         assert_eq!(launch_request(&[]), LaunchRequest::Show);
@@ -607,10 +607,10 @@ mod tests {
         for snippet in [HYPRLAND_LUA, HYPRLAND_CONF] {
             assert!(snippet.contains(&format!("^({DOT_TITLE})$")), "{snippet}");
             assert!(snippet.contains(&format!("^({PANEL_TITLE})$")), "{snippet}");
-            assert!(snippet.contains("gentle-dot --toggle"), "{snippet}");
+            assert!(snippet.contains("nexo-dot --toggle"), "{snippet}");
         }
     }
 
-    const HYPRLAND_LUA: &str = include_str!("../../../../scripts/linux/hyprland/gentle-dot.lua");
-    const HYPRLAND_CONF: &str = include_str!("../../../../scripts/linux/hyprland/gentle-dot.conf");
+    const HYPRLAND_LUA: &str = include_str!("../../../../scripts/linux/hyprland/nexo-dot.lua");
+    const HYPRLAND_CONF: &str = include_str!("../../../../scripts/linux/hyprland/nexo-dot.conf");
 }

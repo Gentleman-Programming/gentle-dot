@@ -52,7 +52,7 @@ export function bundledGentleShell(env: NodeJS.ProcessEnv = process.env): string
 
 /**
  * Disable launch-time provisioning only for the installed Windows default engine.
- * GENTLE_DOT_RUNTIME is supplied by the desktop runtime launcher; matching the
+ * NEXO_DOT_RUNTIME is supplied by the desktop runtime launcher; matching the
  * executable and bundled script also leaves programmatic custom agents alone.
  */
 export function agentSpawnEnv(
@@ -66,9 +66,9 @@ export function agentSpawnEnv(
 		platform !== "win32" ||
 		!runtime ||
 		command !== process.execPath ||
-		env.GENTLE_DOT_AGENT_BIN ||
-		env.GENTLE_DOT_AGENT_SCRIPT ||
-		env.GENTLE_DOT_AGENT_ARGS ||
+		env.NEXO_DOT_AGENT_BIN ||
+		env.NEXO_DOT_AGENT_SCRIPT ||
+		env.NEXO_DOT_AGENT_ARGS ||
 		args[0] !== join(runtimeModules(runtime), "gentle-pi", "bin", "gentle-shell.mjs")
 	)
 		return env;
@@ -128,18 +128,18 @@ function parseMemory(value: unknown): MemoryMode {
 }
 
 /**
- * The file's `memory` with the environment applied: `GENTLE_DOT_ENGRAM` wins over `config.json`,
- * as `GENTLE_DOT_PORT` does for `port`. It keeps its present meaning — only `private` selects
+ * The file's `memory` with the environment applied: `NEXO_DOT_ENGRAM` wins over `config.json`,
+ * as `NEXO_DOT_PORT` does for `port`. It keeps its present meaning — only `private` selects
  * private mode, so any other value (and an unset variable) is `shared`.
  */
 function memoryModeOf(env: NodeJS.ProcessEnv, file: Record<string, unknown>): MemoryMode {
-	if (env.GENTLE_DOT_ENGRAM !== undefined) return env.GENTLE_DOT_ENGRAM === "private" ? "private" : "shared";
+	if (env.NEXO_DOT_ENGRAM !== undefined) return env.NEXO_DOT_ENGRAM === "private" ? "private" : "shared";
 	return parseMemory(file.memory);
 }
 
 /**
  * Reads a data folder's memory mode the way the daemon does: `memory` in its `config.json`, with
- * `GENTLE_DOT_ENGRAM` as the override. The daemon resolves it itself (W26) so the setting holds on
+ * `NEXO_DOT_ENGRAM` as the override. The daemon resolves it itself (W26) so the setting holds on
  * every launch path with nothing exported by the app.
  */
 export function memoryMode(env: NodeJS.ProcessEnv, dataDir: string): MemoryMode {
@@ -149,50 +149,49 @@ export function memoryMode(env: NodeJS.ProcessEnv, dataDir: string): MemoryMode 
 /**
  * The agent is the bundled Gentle Shell by default, run with the assistant's own
  * home so nothing is shared with a Gentle Shell the user may have installed.
- * GENTLE_DOT_AGENT_SCRIPT selects an existing Gentle Shell script while keeping
- * that separate home. GENTLE_DOT_AGENT_ARGS takes precedence for custom agent
+ * NEXO_DOT_AGENT_SCRIPT selects an existing Gentle Shell script while keeping
+ * that separate home. NEXO_DOT_AGENT_ARGS takes precedence for custom agent
  * scripts (tests), which get no home.
  */
 function agentConfig(env: NodeJS.ProcessEnv, dataDir: string) {
-	const custom = parseList(env.GENTLE_DOT_AGENT_ARGS, "GENTLE_DOT_AGENT_ARGS");
-	const agentHome = resolve(expandHome(env.GENTLE_DOT_AGENT_HOME ?? join(dataDir, "agent")));
-	if (env.GENTLE_DOT_AGENT_ARGS)
+	const custom = parseList(env.NEXO_DOT_AGENT_ARGS, "NEXO_DOT_AGENT_ARGS");
+	const agentHome = resolve(expandHome(env.NEXO_DOT_AGENT_HOME ?? join(dataDir, "agent")));
+	if (env.NEXO_DOT_AGENT_ARGS)
 		return {
-			agentCommand: env.GENTLE_DOT_AGENT_BIN ?? process.execPath,
+			agentCommand: env.NEXO_DOT_AGENT_BIN ?? process.execPath,
 			agentArgs: custom,
 			agentHome: undefined,
 		};
-	if (env.GENTLE_DOT_AGENT_SCRIPT)
+	if (env.NEXO_DOT_AGENT_SCRIPT)
 		return {
-			agentCommand: env.GENTLE_DOT_AGENT_BIN ?? process.execPath,
-			agentArgs: [env.GENTLE_DOT_AGENT_SCRIPT],
+			agentCommand: env.NEXO_DOT_AGENT_BIN ?? process.execPath,
+			agentArgs: [env.NEXO_DOT_AGENT_SCRIPT],
 			agentHome,
 		};
-	if (env.GENTLE_DOT_AGENT_BIN) return { agentCommand: env.GENTLE_DOT_AGENT_BIN, agentArgs: [], agentHome };
+	if (env.NEXO_DOT_AGENT_BIN) return { agentCommand: env.NEXO_DOT_AGENT_BIN, agentArgs: [], agentHome };
 	return { agentCommand: process.execPath, agentArgs: [bundledGentleShell(env)], agentHome };
 }
 
-/** Resolves configuration from environment variables, then `~/.gentle-dot/config.json`, then defaults. */
+/** Resolves configuration from environment variables, then `~/.nexo-dot/config.json`, then defaults. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): DotConfig {
-	const dataDir = resolve(expandHome(env.GENTLE_DOT_DATA_DIR ?? "~/.gentle-dot"));
+	const dataDir = resolve(expandHome(env.NEXO_DOT_DATA_DIR ?? "~/.nexo-dot"));
 	const file = readFileConfig(dataDir);
 	// The engine always works in its own workspace, which names its memory project; a
 	// folder the user chose is passed to the engine as the place to work in.
 	const workspace = join(dataDir, "workspace");
-	const chosen =
-		env.GENTLE_DOT_WORKSPACE ?? (typeof file.workspace === "string" ? file.workspace : undefined);
+	const chosen = env.NEXO_DOT_WORKSPACE ?? (typeof file.workspace === "string" ? file.workspace : undefined);
 	const preferredFolder = chosen ? resolve(expandHome(chosen)) : undefined;
 	return {
-		port: env.GENTLE_DOT_PORT
-			? parsePort(env.GENTLE_DOT_PORT, "GENTLE_DOT_PORT")
+		port: env.NEXO_DOT_PORT
+			? parsePort(env.NEXO_DOT_PORT, "NEXO_DOT_PORT")
 			: parsePort(file.port ?? 4317, "config.json"),
-		host: env.GENTLE_DOT_HOST ?? "127.0.0.1",
+		host: env.NEXO_DOT_HOST ?? "127.0.0.1",
 		dataDir,
 		memory: memoryModeOf(env, file),
 		workspace,
 		preferredFolder: preferredFolder === workspace ? undefined : preferredFolder,
-		uiDir: resolve(env.GENTLE_DOT_UI_DIR ?? uiDirOf(env)),
+		uiDir: resolve(env.NEXO_DOT_UI_DIR ?? uiDirOf(env)),
 		...agentConfig(env, dataDir),
-		allowedOrigins: parseList(env.GENTLE_DOT_ALLOWED_ORIGINS, "GENTLE_DOT_ALLOWED_ORIGINS"),
+		allowedOrigins: parseList(env.NEXO_DOT_ALLOWED_ORIGINS, "NEXO_DOT_ALLOWED_ORIGINS"),
 	};
 }

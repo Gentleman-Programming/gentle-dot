@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside gentle-dot-linux-builder (see Dockerfile). Copies the working tree mounted at /src,
+# Runs inside nexo-dot-linux-builder (see Dockerfile). Copies the working tree mounted at /src,
 # stages the runtime for this container's architecture (S29.5), builds the .deb with Tauri, and
 # leaves it with the runtime's MANIFEST.json in /out (an empty folder). Optional: ENGRAM_VERSION=x.y.z.
 set -euo pipefail
@@ -37,7 +37,7 @@ resources="{\"bundle\":{\"resources\":{\"$runtime/\":\"runtime/\"}}}"
 pnpm --filter @nexo-dot/desktop tauri build --bundles deb --config "$resources"
 
 step "Checking the result"
-binary=apps/desktop/src-tauri/target/release/gentle-dot
+binary=apps/desktop/src-tauri/target/release/nexo-dot
 deb=$(find apps/desktop/src-tauri/target/release/bundle/deb -maxdepth 1 -name '*.deb' -newer "$runtime/MANIFEST.json")
 [ "$(printf '%s\n' "$deb" | grep -c .)" = 1 ] || {
 	echo "build-deb: expected one new .deb, found: ${deb:-none}" >&2

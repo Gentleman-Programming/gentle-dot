@@ -14,7 +14,7 @@ import { FAKE_AGENT, tempDir, waitFor } from "./helpers.ts";
 import { canMakeDirectoryUnwritable, symlinkDirectory } from "./support/fixture-capabilities.ts";
 import { expectPosixLstatMode } from "./support/posix-modes.ts";
 
-const SHIM = "gentle-dot-child-guard.ts";
+const SHIM = "nexo-dot-child-guard.ts";
 
 const daemons: DotDaemon[] = [];
 const savedEnv = { ...process.env };
@@ -81,8 +81,8 @@ describe("subagents in the assistant's engine (S25.4)", () => {
 		expectPosixLstatMode(shim, 0o600);
 	});
 
-	it("keeps subagents off with GENTLE_DOT_SUBAGENTS=off", async () => {
-		const { env } = await start({ env: { GENTLE_DOT_SUBAGENTS: "off" } });
+	it("keeps subagents off with NEXO_DOT_SUBAGENTS=off", async () => {
+		const { env } = await start({ env: { NEXO_DOT_SUBAGENTS: "off" } });
 		expect(env().GENTLE_PI_AGENTS).toBe("0");
 	});
 
@@ -165,7 +165,7 @@ describe("subagents in the assistant's engine (S25.4)", () => {
 			"child-guard: starts with subagents off when the extensions folder cannot be written",
 		),
 	)("starts with subagents off when the extensions folder cannot be written, on or off", async () => {
-		for (const env of [{}, { GENTLE_DOT_SUBAGENTS: "off" }]) {
+		for (const env of [{}, { NEXO_DOT_SUBAGENTS: "off" }]) {
 			let folder = "";
 			try {
 				const started = await start({

@@ -1,4 +1,4 @@
-//! Desktop view of `~/.gentle-dot/config.json` and the connection details the UI needs.
+//! Desktop view of `~/.nexo-dot/config.json` and the connection details the UI needs.
 
 use serde::Serialize;
 use std::ffi::OsString;
@@ -68,15 +68,15 @@ pub struct ConnectionInfo {
     pub web_url: String,
 }
 
-/// `GENTLE_DOT_DATA_DIR` (with `~` expanded) or `~/.gentle-dot`.
+/// `NEXO_DOT_DATA_DIR` (with `~` expanded) or `~/.nexo-dot`.
 pub fn data_dir(env: impl Fn(&str) -> Option<String>, home: &Path) -> PathBuf {
-    match env("GENTLE_DOT_DATA_DIR").filter(|v| !v.is_empty()) {
+    match env("NEXO_DOT_DATA_DIR").filter(|v| !v.is_empty()) {
         Some(dir) if dir == "~" => home.to_path_buf(),
         Some(dir) => match dir.strip_prefix("~/") {
             Some(rest) => home.join(rest),
             None => PathBuf::from(dir),
         },
-        None => home.join(".gentle-dot"),
+        None => home.join(".nexo-dot"),
     }
 }
 
@@ -108,7 +108,7 @@ pub fn parse_config(
         .and_then(|text| serde_json::from_str(text).ok())
         .filter(serde_json::Value::is_object)
         .unwrap_or_default();
-    let port = valid_port(env("GENTLE_DOT_PORT").and_then(|v| v.trim().parse().ok()))
+    let port = valid_port(env("NEXO_DOT_PORT").and_then(|v| v.trim().parse().ok()))
         .or_else(|| valid_port(file["port"].as_u64()))
         .unwrap_or(DEFAULT_PORT);
     let shortcut = file["shortcut"]
@@ -123,16 +123,16 @@ pub fn parse_config(
 
 /// Nothing names a home folder, so there is nowhere to keep the app's data.
 pub const NO_HOME: &str =
-    "Nexo Dot cannot find your home folder, so there is nowhere to keep its data. Set GENTLE_DOT_DATA_DIR to a folder and start it again.";
+    "Nexo Dot cannot find your home folder, so there is nowhere to keep its data. Set NEXO_DOT_DATA_DIR to a folder and start it again.";
 
-/// The data dir. `GENTLE_DOT_DATA_DIR` wins and needs no home unless its value names one with
+/// The data dir. `NEXO_DOT_DATA_DIR` wins and needs no home unless its value names one with
 /// `~`; otherwise the home comes from [`crate::platform::home_dir`], and a home that cannot be
-/// resolved is an error rather than a relative `.gentle-dot` resolved against the working
+/// resolved is an error rather than a relative `.nexo-dot` resolved against the working
 /// directory — which is what made the app miss its own token on Windows (W22). The environment is
 /// read as OS strings so a non-UTF-8 `HOME` on POSIX still names the home.
 pub fn resolve_data_dir(os: crate::platform::Os, env: impl Fn(&str) -> Option<OsString>) -> Result<PathBuf, String> {
     let text = |key: &str| env(key).and_then(|value| value.into_string().ok());
-    match text("GENTLE_DOT_DATA_DIR").filter(|value| !value.is_empty()) {
+    match text("NEXO_DOT_DATA_DIR").filter(|value| !value.is_empty()) {
         Some(dir) if !dir.starts_with('~') => Ok(PathBuf::from(dir)),
         _ => {
             let home = crate::platform::home_dir(os, &env).ok_or_else(|| NO_HOME.to_string())?;
@@ -250,15 +250,15 @@ mod tests {
 
     #[test]
     fn data_dir_defaults_to_home_dot_folder() {
-        assert_eq!(data_dir(env_of(&[]), Path::new("/Users/me")), PathBuf::from("/Users/me/.gentle-dot"));
+        assert_eq!(data_dir(env_of(&[]), Path::new("/Users/me")), PathBuf::from("/Users/me/.nexo-dot"));
     }
 
     #[test]
     fn data_dir_honors_env_and_expands_home() {
         let home = Path::new("/Users/me");
-        assert_eq!(data_dir(env_of(&[("GENTLE_DOT_DATA_DIR", "/tmp/dot")]), home), PathBuf::from("/tmp/dot"));
-        assert_eq!(data_dir(env_of(&[("GENTLE_DOT_DATA_DIR", "~/other")]), home), PathBuf::from("/Users/me/other"));
-        assert_eq!(data_dir(env_of(&[("GENTLE_DOT_DATA_DIR", "")]), home), PathBuf::from("/Users/me/.gentle-dot"));
+        assert_eq!(data_dir(env_of(&[("NEXO_DOT_DATA_DIR", "/tmp/dot")]), home), PathBuf::from("/tmp/dot"));
+        assert_eq!(data_dir(env_of(&[("NEXO_DOT_DATA_DIR", "~/other")]), home), PathBuf::from("/Users/me/other"));
+        assert_eq!(data_dir(env_of(&[("NEXO_DOT_DATA_DIR", "")]), home), PathBuf::from("/Users/me/.nexo-dot"));
     }
 
     #[test]
@@ -269,27 +269,27 @@ mod tests {
         // resolution on every host, and on macOS and Linux a backslash is not a separator, so the
         // literal is one component there while the resolved value is two. Comparing the two
         // constructions is the only portable way to assert the exact result (POSIX run 39869942335).
-        let expected = Path::new(r"C:\Users\me").join(".gentle-dot");
+        let expected = Path::new(r"C:\Users\me").join(".nexo-dot");
         assert_eq!(windows(&[("USERPROFILE", r"C:\Users\me")]), Ok(expected.clone()));
         assert_eq!(
             windows(&[("HOMEDRIVE", "C:"), ("HOMEPATH", r"\Users\me")]),
             Ok(expected.clone())
         );
-        // The W22 bug: a Windows GUI launch has no HOME. That is an error, never `.gentle-dot`.
+        // The W22 bug: a Windows GUI launch has no HOME. That is an error, never `.nexo-dot`.
         assert_eq!(windows(&[]), Err(NO_HOME.to_string()));
         // `HOME` wins on Windows too (Git Bash, MSYS), so their data dir keeps being found.
         assert_eq!(
             windows(&[("HOME", r"C:\Users\me"), ("USERPROFILE", r"D:\profile")]),
-            Ok(Path::new(r"C:\Users\me").join(".gentle-dot"))
+            Ok(Path::new(r"C:\Users\me").join(".nexo-dot"))
         );
         // An explicit absolute dir needs no home; a `~` value still does.
-        assert_eq!(windows(&[("GENTLE_DOT_DATA_DIR", r"D:\dot")]), Ok(PathBuf::from(r"D:\dot")));
+        assert_eq!(windows(&[("NEXO_DOT_DATA_DIR", r"D:\dot")]), Ok(PathBuf::from(r"D:\dot")));
         assert_eq!(
-            resolve_data_dir(Os::Linux, os_env_of(&[("HOME", "/home/me"), ("GENTLE_DOT_DATA_DIR", "~/dot")])),
+            resolve_data_dir(Os::Linux, os_env_of(&[("HOME", "/home/me"), ("NEXO_DOT_DATA_DIR", "~/dot")])),
             Ok(PathBuf::from("/home/me/dot"))
         );
         assert_eq!(resolve_data_dir(Os::Linux, os_env_of(&[])), Err(NO_HOME.to_string()));
-        assert_eq!(resolve_data_dir(Os::MacOs, os_env_of(&[("HOME", "/Users/me")])), Ok(PathBuf::from("/Users/me/.gentle-dot")));
+        assert_eq!(resolve_data_dir(Os::MacOs, os_env_of(&[("HOME", "/Users/me")])), Ok(PathBuf::from("/Users/me/.nexo-dot")));
     }
 
     #[test]
@@ -329,7 +329,7 @@ mod tests {
             (r#"{ "memory": true }"#, "true"),
         ];
         for (file, shown) in cases {
-            let config = parse_config(dir(), Some(file), env_of(&[("GENTLE_DOT_PORT", "6000")]));
+            let config = parse_config(dir(), Some(file), env_of(&[("NEXO_DOT_PORT", "6000")]));
             assert_eq!(config.memory, Err(format!("Invalid memory in config.json: {shown}")), "{file}");
             assert_eq!(config.port, 6000, "{file}");
             assert_eq!(config.shortcut, default_shortcut(), "{file}");
@@ -338,13 +338,13 @@ mod tests {
 
     #[test]
     fn env_port_overrides_file() {
-        let config = parse_config(dir(), Some(r#"{ "port": 5000 }"#), env_of(&[("GENTLE_DOT_PORT", "6000")]));
+        let config = parse_config(dir(), Some(r#"{ "port": 5000 }"#), env_of(&[("NEXO_DOT_PORT", "6000")]));
         assert_eq!(config.port, 6000);
     }
 
     #[test]
     fn invalid_values_fall_back() {
-        let config = parse_config(dir(), Some(r#"{ "port": 70000, "shortcut": 3 }"#), env_of(&[("GENTLE_DOT_PORT", "abc")]));
+        let config = parse_config(dir(), Some(r#"{ "port": 70000, "shortcut": 3 }"#), env_of(&[("NEXO_DOT_PORT", "abc")]));
         assert_eq!(config.port, DEFAULT_PORT);
         assert_eq!(config.shortcut, default_shortcut());
         let config = parse_config(dir(), Some(r#"{ "port": "5001", "shortcut": "  " }"#), env_of(&[]));
@@ -384,7 +384,7 @@ mod tests {
             config,
             DesktopConfig { data_dir: dir(), port: 5000, shortcut: "Shift+Super+K".into(), memory: Ok(MemoryMode::DEFAULT) }
         );
-        let config = parse_config(dir(), Some(&text), env_of(&[("GENTLE_DOT_PORT", "6000")]));
+        let config = parse_config(dir(), Some(&text), env_of(&[("NEXO_DOT_PORT", "6000")]));
         assert_eq!(config.port, 6000);
         let text = with_shortcut(None, "F5").unwrap();
         assert_eq!(parse_config(dir(), Some(&text), env_of(&[])).port, DEFAULT_PORT);

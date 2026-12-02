@@ -9,16 +9,16 @@ import { itWithInheritedAppChannel, itWithUnmanagedCli } from "./support/windows
 
 const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 
-describe("gentle-dot command", () => {
+describe("nexo-dot command", () => {
 	itWithUnmanagedCli("keeps the access key out of redirected output, such as a log file", async () => {
 		const dataDir = join(tempDir(), "data");
 		const child = spawn(process.execPath, [CLI], {
 			env: {
 				...process.env,
-				GENTLE_DOT_DATA_DIR: dataDir,
-				GENTLE_DOT_PORT: "0",
-				GENTLE_DOT_AGENT_BIN: process.execPath,
-				GENTLE_DOT_AGENT_ARGS: JSON.stringify([FAKE_AGENT]),
+				NEXO_DOT_DATA_DIR: dataDir,
+				NEXO_DOT_PORT: "0",
+				NEXO_DOT_AGENT_BIN: process.execPath,
+				NEXO_DOT_AGENT_ARGS: JSON.stringify([FAKE_AGENT]),
 			},
 			stdio: ["ignore", "pipe", "pipe"],
 		});
@@ -40,17 +40,17 @@ describe("gentle-dot command", () => {
 	});
 
 	it.skipIf((process.getuid?.() ?? 0) === 0)(
-		"refuses server mode it cannot keep: GENTLE_DOT_VPS as a user that is not root (S25.8)",
+		"refuses server mode it cannot keep: NEXO_DOT_VPS as a user that is not root (S25.8)",
 		async () => {
 			const dataDir = join(tempDir(), "data");
 			const child = spawn(process.execPath, [CLI], {
 				env: {
 					...process.env,
-					GENTLE_DOT_VPS: "1",
-					GENTLE_DOT_DATA_DIR: dataDir,
-					GENTLE_DOT_PORT: "0",
-					GENTLE_DOT_AGENT_BIN: process.execPath,
-					GENTLE_DOT_AGENT_ARGS: JSON.stringify([FAKE_AGENT]),
+					NEXO_DOT_VPS: "1",
+					NEXO_DOT_DATA_DIR: dataDir,
+					NEXO_DOT_PORT: "0",
+					NEXO_DOT_AGENT_BIN: process.execPath,
+					NEXO_DOT_AGENT_ARGS: JSON.stringify([FAKE_AGENT]),
 				},
 				stdio: ["ignore", "pipe", "pipe"],
 			});
@@ -78,10 +78,10 @@ describe("gentle-dot command", () => {
 			const child = spawn(process.execPath, [CLI], {
 				env: {
 					...process.env,
-					GENTLE_DOT_DATA_DIR: dataDir,
-					GENTLE_DOT_PORT: "0",
-					GENTLE_DOT_AGENT_BIN: process.execPath,
-					GENTLE_DOT_AGENT_ARGS: JSON.stringify([FAKE_AGENT]),
+					NEXO_DOT_DATA_DIR: dataDir,
+					NEXO_DOT_PORT: "0",
+					NEXO_DOT_AGENT_BIN: process.execPath,
+					NEXO_DOT_AGENT_ARGS: JSON.stringify([FAKE_AGENT]),
 				},
 				stdio: ["ignore", "pipe", "pipe", daemon],
 			});

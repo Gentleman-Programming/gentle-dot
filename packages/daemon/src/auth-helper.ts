@@ -48,8 +48,8 @@ type ToHelper =
 	| { kind: "abort"; id: number };
 
 const CALL_TIMEOUT_MS = 60_000;
-const HOME_VAR = "GENTLE_DOT_AUTH_HOME";
-const CWD_VAR = "GENTLE_DOT_AUTH_CWD";
+const HOME_VAR = "NEXO_DOT_AUTH_HOME";
+const CWD_VAR = "NEXO_DOT_AUTH_CWD";
 
 const isString = (value: unknown): value is string => typeof value === "string";
 const named = (value: unknown) =>

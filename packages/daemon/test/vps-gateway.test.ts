@@ -274,10 +274,10 @@ describe.skipIf(!serverMode)("server mode: the engine as another user (S25.8)", 
 	});
 
 	it("never passes the secrets key to the engine", async () => {
-		const { d, engineProcess } = await setup({ env: { GENTLE_DOT_SECRETS_KEY: "do-not-leak-this-key" } });
+		const { d, engineProcess } = await setup({ env: { NEXO_DOT_SECRETS_KEY: "do-not-leak-this-key" } });
 		await waitFor(() => d.supervisor.state === "ready");
 		const seen = JSON.stringify(engineProcess());
-		expect(seen).not.toContain("GENTLE_DOT_SECRETS_KEY");
+		expect(seen).not.toContain("NEXO_DOT_SECRETS_KEY");
 		expect(seen).not.toContain("do-not-leak-this-key");
 	});
 });
@@ -327,11 +327,10 @@ describe.skipIf(!serverMode)("server mode: connector secrets encrypted at rest (
 		const failed = await waitFor(() =>
 			s.messages.find(
 				(m) =>
-					(m.type === "auth_done" && !m.ok) ||
-					(m.type === "error" && /GENTLE_DOT_SECRETS_KEY/.test(m.message)),
+					(m.type === "auth_done" && !m.ok) || (m.type === "error" && /NEXO_DOT_SECRETS_KEY/.test(m.message)),
 			),
 		);
-		expect(JSON.stringify(failed)).toMatch(/GENTLE_DOT_SECRETS_KEY/);
+		expect(JSON.stringify(failed)).toMatch(/NEXO_DOT_SECRETS_KEY/);
 		expect(existsSync(join(s.dataDir, "secrets.enc.json"))).toBe(false);
 	});
 });

@@ -319,7 +319,7 @@ impl Shared {
         let staging = self.staging();
         let outcome = self.install(&staging, cancel);
         if let Err(error) = clear(&staging) {
-            eprintln!("gentle-dot: cannot remove {}: {error}", staging.display());
+            eprintln!("nexo-dot: cannot remove {}: {error}", staging.display());
         }
         *lock(&self.job) = None;
         (self.events)(match outcome {
@@ -611,7 +611,7 @@ mod tests {
     }
 
     fn temp_root(name: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("gentle-dot-model-{name}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("nexo-dot-model-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         root
     }
@@ -867,12 +867,12 @@ mod tests {
 
     /// Installs from a downloaded copy of the real asset, checking the pinned SHA-256 and the
     /// release's layout. Run with
-    /// `GENTLE_DOT_PARAKEET_ARCHIVE=<the .tar.bz2> cargo test -- --ignored real_parakeet_archive`.
+    /// `NEXO_DOT_PARAKEET_ARCHIVE=<the .tar.bz2> cargo test -- --ignored real_parakeet_archive`.
     #[test]
     #[ignore = "needs the real Parakeet archive (487 MB)"]
     fn real_parakeet_archive_installs() {
-        let Some(archive) = std::env::var_os("GENTLE_DOT_PARAKEET_ARCHIVE").map(PathBuf::from) else {
-            eprintln!("GENTLE_DOT_PARAKEET_ARCHIVE is not set; skipping");
+        let Some(archive) = std::env::var_os("NEXO_DOT_PARAKEET_ARCHIVE").map(PathBuf::from) else {
+            eprintln!("NEXO_DOT_PARAKEET_ARCHIVE is not set; skipping");
             return;
         };
         let (tx, events) = mpsc::channel();

@@ -157,7 +157,7 @@ Record ReadRecord(const std::wstring& argument, PSID sid) {
     Require(text[i] == '\n' || (text[i] >= 32 && text[i] <= 126), "Non-ASCII stop record");
     if (text[i] == '\n') { lines.push_back(text.substr(begin, i - begin)); begin = i + 1; }
   }
-  Require(begin == text.size() && lines.size() == 5 && lines[0] == "gentle-dot-stop-v1",
+  Require(begin == text.size() && lines.size() == 5 && lines[0] == "nexo-dot-stop-v1",
           "Malformed stop record");
   FILETIME created{}, exited{}, kernel{}, user{};
   Require(GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user) != FALSE,
@@ -168,7 +168,7 @@ Record ReadRecord(const std::wstring& argument, PSID sid) {
   Require(lines[3].size() == 32 && lines[4].size() == 64, "Malformed stop capability");
   for (char c : lines[3]) Hex(c);
   Record record;
-  std::string name = "\\\\.\\pipe\\gentle-dot-stop-" + lines[3];
+  std::string name = "\\\\.\\pipe\\nexo-dot-stop-" + lines[3];
   record.pipe.assign(name.begin(), name.end());
   for (size_t i = 0; i < 32; ++i)
     record.capability[i] = static_cast<BYTE>((Hex(lines[4][2*i]) << 4) | Hex(lines[4][2*i+1]));

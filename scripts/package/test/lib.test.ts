@@ -116,7 +116,7 @@ describe("tree and manifest", () => {
 			sizeBytes: 3 * 1024 * 1024,
 			stagedAt: "2026-10-09T00:00:00.000Z",
 		});
-		expect(manifest).toMatchObject({ name: "gentle-dot-runtime", size: "3.0 MB", daemonCommit: "abc123" });
+		expect(manifest).toMatchObject({ name: "nexo-dot-runtime", size: "3.0 MB", daemonCommit: "abc123" });
 		expect(() =>
 			buildManifest({
 				target: "darwin-arm64",

@@ -1,9 +1,9 @@
-# Gentle Dot for Arch Linux and Omarchy: repackages the self-contained .deb (S29.3).
+# Nexo Dot for Arch Linux and Omarchy: repackages the self-contained .deb (S29.3).
 # `node scripts/package/package-linux.mjs --arch amd64` builds the .deb, fills in pkgver and the
-# checksum, and runs makepkg in an archlinux container. By hand: put gentle-dot_<pkgver>_amd64.deb
+# checksum, and runs makepkg in an archlinux container. By hand: put nexo-dot_<pkgver>_amd64.deb
 # next to this file, then run `updpkgsums && makepkg -si`.
-# The app carries its own Node.js, engine, and Engram under /usr/lib/Gentle Dot/runtime.
-pkgname=gentle-dot
+# The app carries its own Node.js, engine, and Engram under /usr/lib/Nexo Dot/runtime.
+pkgname=nexo-dot
 pkgver=0.1.0
 pkgrel=1
 pkgdesc="Always-on desktop assistant backed by Gentle Shell"

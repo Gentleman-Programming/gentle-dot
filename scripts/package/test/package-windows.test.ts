@@ -151,8 +151,8 @@ describe("package:windows", () => {
 
 describe("windowsBuildEnv", () => {
 	it("makes the release app require the packaged runtime, whatever the caller inherited", () => {
-		const env = windowsBuildEnv({ PATH: "C:\\bin", GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED: "0" });
-		expect(env).toEqual({ PATH: "C:\\bin", CI: "true", GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED: "1" });
+		const env = windowsBuildEnv({ PATH: "C:\\bin", NEXO_DOT_WINDOWS_PACKAGED_REQUIRED: "0" });
+		expect(env).toEqual({ PATH: "C:\\bin", CI: "true", NEXO_DOT_WINDOWS_PACKAGED_REQUIRED: "1" });
 	});
 
 	it("is the environment package-windows hands to tauri build", () => {
@@ -171,8 +171,8 @@ describe("windowsBuildEnv", () => {
 	it("is the marker build.rs embeds and the release daemon checks", () => {
 		const build = readFileSync(join(REPO, "apps/desktop/src-tauri/build.rs"), "utf8");
 		const daemon = readFileSync(join(REPO, "apps/desktop/src-tauri/src/daemon.rs"), "utf8");
-		expect(build).toContain("cargo:rerun-if-env-changed=GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED");
-		expect(build).toContain("cargo:rustc-env=GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED=");
-		expect(daemon).toContain('option_env!("GENTLE_DOT_WINDOWS_PACKAGED_REQUIRED") == Some("1")');
+		expect(build).toContain("cargo:rerun-if-env-changed=NEXO_DOT_WINDOWS_PACKAGED_REQUIRED");
+		expect(build).toContain("cargo:rustc-env=NEXO_DOT_WINDOWS_PACKAGED_REQUIRED=");
+		expect(daemon).toContain('option_env!("NEXO_DOT_WINDOWS_PACKAGED_REQUIRED") == Some("1")');
 	});
 });

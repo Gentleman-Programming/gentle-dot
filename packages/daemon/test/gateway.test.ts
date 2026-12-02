@@ -117,12 +117,12 @@ describe("gateway", () => {
 		await waitFor(() => client.messages.some((m) => m.type === "ready"));
 	});
 
-	it("keeps one continuous chat unless GENTLE_DOT_CONVERSATIONS=1 turns the conversations list on", async () => {
-		vi.stubEnv("GENTLE_DOT_CONVERSATIONS", "");
+	it("keeps one continuous chat unless NEXO_DOT_CONVERSATIONS=1 turns the conversations list on", async () => {
+		vi.stubEnv("NEXO_DOT_CONVERSATIONS", "");
 		try {
 			const single = await authed(await daemon(process.env, {}));
 			expect(single.messages[0]).toMatchObject({ type: "ready", features: { conversations: false } });
-			vi.stubEnv("GENTLE_DOT_CONVERSATIONS", "1");
+			vi.stubEnv("NEXO_DOT_CONVERSATIONS", "1");
 			const several = await authed(await daemon(process.env, {}));
 			expect(several.messages[0]).toMatchObject({ type: "ready", features: { conversations: true } });
 		} finally {
@@ -537,7 +537,7 @@ describe("own instance", () => {
 			ENGRAM_DATA_DIR: join(realHome, ".engram"),
 			ENGRAM_URL: "http://127.0.0.1:7437",
 			// The approval guard's policy: no connector is on yet.
-			GENTLE_DOT_CONNECTOR_POLICY: expect.stringContaining('"connectors":{}'),
+			NEXO_DOT_CONNECTOR_POLICY: expect.stringContaining('"connectors":{}'),
 			// Subagents on, behind the proxy and with the guard (S25.4).
 			GENTLE_PI_AGENTS: "1",
 		});

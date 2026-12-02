@@ -91,7 +91,7 @@ impl VoiceModel {
 
 /// Where models are installed: `<app data>/models`.
 pub fn models_dir(app_data: Option<PathBuf>) -> PathBuf {
-    app_data.unwrap_or_else(|| std::env::temp_dir().join("gentle-dot")).join("models")
+    app_data.unwrap_or_else(|| std::env::temp_dir().join("nexo-dot")).join("models")
 }
 
 /// Voice input with the engine this platform prefers, and the local model's manager.
@@ -99,7 +99,7 @@ pub fn start(app: &AppHandle) -> (VoiceInput, VoiceModel) {
     let emitter = app.clone();
     let events: ModelEvents = Arc::new(move |event: ModelEvent| {
         if let Err(error) = emitter.emit_to(EventTarget::webview_window(crate::shell::PANEL), MODEL_EVENT, event) {
-            eprintln!("gentle-dot: cannot send a voice model event: {error}");
+            eprintln!("nexo-dot: cannot send a voice model event: {error}");
         }
     });
     let manager = Arc::new(ModelManager::new(
@@ -166,7 +166,7 @@ pub async fn voice_start(app: AppHandle, webview: tauri::WebviewWindow, locale: 
     let emitter = app.clone();
     let events: Events = Arc::new(move |event: VoiceEvent| {
         if let Err(error) = emitter.emit_to(target.clone(), event.name(), event.payload()) {
-            eprintln!("gentle-dot: cannot send a voice event: {error}");
+            eprintln!("nexo-dot: cannot send a voice event: {error}");
         }
     });
     blocking(app, move |input| input.start(locale.as_deref(), events)).await
@@ -264,7 +264,7 @@ mod tests {
     #[test]
     fn models_live_under_the_app_data_dir() {
         assert_eq!(models_dir(Some(PathBuf::from("/data/app"))), PathBuf::from("/data/app/models"));
-        assert_eq!(models_dir(None), std::env::temp_dir().join("gentle-dot").join("models"));
+        assert_eq!(models_dir(None), std::env::temp_dir().join("nexo-dot").join("models"));
     }
 
     #[test]

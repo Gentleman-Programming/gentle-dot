@@ -1,5 +1,5 @@
 // @real-agent: starts the real `gentle-shell` and calls the configured model.
-// Opt-in with GENTLE_DOT_REAL_AGENT=1 (`pnpm test:real`) so ordinary runs cost nothing.
+// Opt-in with NEXO_DOT_REAL_AGENT=1 (`pnpm test:real`) so ordinary runs cost nothing.
 import { execFileSync } from "node:child_process";
 import type { ServerMessage } from "@nexo-dot/protocol";
 import { afterAll, describe, expect, it } from "vitest";
@@ -17,7 +17,7 @@ function hasGentleShell(): boolean {
 	}
 }
 
-const enabled = process.env.GENTLE_DOT_REAL_AGENT === "1" && hasGentleShell();
+const enabled = process.env.NEXO_DOT_REAL_AGENT === "1" && hasGentleShell();
 
 describe.skipIf(!enabled)("@real-agent gentle-shell", () => {
 	let daemon: DotDaemon | undefined;

@@ -107,7 +107,7 @@ pub fn tell(title: &str, message: &str, error: bool) {
         .name("message-box".into())
         .spawn(move || windows::tell(&title, &message, error));
     if let Err(problem) = shown {
-        eprintln!("gentle-dot: cannot show a message: {problem}");
+        eprintln!("nexo-dot: cannot show a message: {problem}");
     }
 }
 
@@ -161,7 +161,7 @@ mod macos {
 
     pub fn ask(app: &AppHandle, title: &str, message: &str, choice: Choice) -> bool {
         if MainThreadMarker::new().is_some() {
-            eprintln!("gentle-dot: a confirmation was asked on the main thread, so it was refused");
+            eprintln!("nexo-dot: a confirmation was asked on the main thread, so it was refused");
             return false;
         }
         let (answer, answered) = std::sync::mpsc::channel();
@@ -226,7 +226,7 @@ mod windows {
     fn press_refuse(hwnd: HWND) {
         // SAFETY: a plain message to the dialog's live window.
         if unsafe { PostMessageW(hwnd, TDM_CLICK_BUTTON as u32, TASK_REFUSE_ID as WPARAM, 0) } == 0 {
-            eprintln!("gentle-dot: a dialog could not be refused: {}", std::io::Error::last_os_error());
+            eprintln!("nexo-dot: a dialog could not be refused: {}", std::io::Error::last_os_error());
         }
     }
 
@@ -250,7 +250,7 @@ mod windows {
                 SetForegroundWindow(hwnd);
                 // Like Nexo Dot's other windows, kept out of computer-control screenshots.
                 if SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE) == 0 {
-                    eprintln!("gentle-dot: a dialog may show in computer-control screenshots");
+                    eprintln!("nexo-dot: a dialog may show in computer-control screenshots");
                     // From now until it is destroyed (before it is displayed and after it is gone),
                     // no computer-control capture is returned.
                     let change = crate::computer::win::WindowChange::begin();
@@ -296,7 +296,7 @@ mod windows {
             config.lpCallbackData = &change as *const _ as isize;
             let shown = TaskDialogIndirect(&config, null_mut(), null_mut(), null_mut());
             if shown < 0 {
-                eprintln!("gentle-dot: cannot show a message: HRESULT {shown:#010x}");
+                eprintln!("nexo-dot: cannot show a message: HRESULT {shown:#010x}");
             }
         }
     }

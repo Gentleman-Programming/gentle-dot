@@ -16,7 +16,7 @@ export default defineConfig({
 	webServer: {
 		command: "pnpm build && node e2e/serve.ts",
 		url: `http://127.0.0.1:${PORT}/health`,
-		env: { GENTLE_DOT_PORT: String(PORT) },
+		env: { NEXO_DOT_PORT: String(PORT) },
 		reuseExistingServer: false,
 		timeout: 60_000,
 	},

@@ -201,8 +201,8 @@ describe.skipIf(skipBuild)("build:runtime", () => {
 			env: {
 				PATH: "/usr/bin:/bin",
 				HOME: tempDir(),
-				GENTLE_DOT_DATA_DIR: tempDir(),
-				GENTLE_DOT_RUNTIME: out,
+				NEXO_DOT_DATA_DIR: tempDir(),
+				NEXO_DOT_RUNTIME: out,
 				ENGRAM_BIN: "/x/engram",
 			},
 		});

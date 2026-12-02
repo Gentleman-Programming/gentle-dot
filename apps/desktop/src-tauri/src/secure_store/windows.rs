@@ -677,7 +677,7 @@ mod tests {
     #[ignore = "explicit synthetic LocalAppData publication check; never uses the production store"]
     fn isolated_local_app_data_publication() {
         let token = random_name().unwrap();
-        let root = local_app_data().unwrap().join(format!("gentle-dot-publication-test-{token}"));
+        let root = local_app_data().unwrap().join(format!("nexo-dot-publication-test-{token}"));
         assert!(!root.exists(), "synthetic root must be new");
         let service = format!("synthetic-publication-{token}");
         let store = WindowsDpapiStore::with_root(root.clone(), service.clone());

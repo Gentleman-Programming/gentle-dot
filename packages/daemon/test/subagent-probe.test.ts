@@ -8,7 +8,7 @@
 // folder, the search must go through the proxy without asking, and the page must wait for the app's
 // answer; the helper is reached at the app's own address with its key. Temporary HOME and data folders; no network, accounts, or Engram.
 // Opt-in (it runs the real engine and a child engine; about a minute):
-//   GENTLE_DOT_SUBAGENT_PROBE=1 npx vitest run packages/daemon/test/subagent-probe.test.ts
+//   NEXO_DOT_SUBAGENT_PROBE=1 npx vitest run packages/daemon/test/subagent-probe.test.ts
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { type AddressInfo, createServer as createNetServer } from "node:net";
@@ -27,9 +27,9 @@ import { fakeAuthRuntime } from "./fake-auth-runtime.ts";
 import { oauthOptions } from "./fake-oauth.ts";
 import { tempDir, waitFor } from "./helpers.ts";
 
-const enabled = process.env.GENTLE_DOT_SUBAGENT_PROBE === "1";
+const enabled = process.env.NEXO_DOT_SUBAGENT_PROBE === "1";
 const LAUNCHER = fileURLToPath(new URL("./fixtures/engine-launcher.ts", import.meta.url));
-const CHILD_MARK = "GENTLE-DOT-PROBE-CHILD";
+const CHILD_MARK = "NEXO-DOT-PROBE-CHILD";
 
 const NOTION_TOOLS: Tool[] = [
 	{ name: "notion-search", inputSchema: { type: "object" }, annotations: { readOnlyHint: true } },
@@ -237,8 +237,8 @@ describe.skipIf(!enabled)("@real-agent subagent probe", () => {
 			agentEnv: {
 				PATH: process.env.PATH,
 				HOME: home,
-				GENTLE_DOT_ENGRAM: "private",
-				GENTLE_DOT_ENGRAM_PORT: engramPort,
+				NEXO_DOT_ENGRAM: "private",
+				NEXO_DOT_ENGRAM_PORT: engramPort,
 				GENTLE_AI_TELEMETRY: "0",
 			},
 			authRuntime: async () => fakeAuthRuntime().runtime,

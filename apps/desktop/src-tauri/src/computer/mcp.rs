@@ -474,7 +474,7 @@ impl Helper {
         json!({
             "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": false}},
-            "serverInfo": {"name": "gentle-dot-computer", "version": env!("CARGO_PKG_VERSION")},
+            "serverInfo": {"name": "nexo-dot-computer", "version": env!("CARGO_PKG_VERSION")},
             "instructions": INSTRUCTIONS,
         })
     }
@@ -1132,7 +1132,7 @@ mod tests {
         let result = &body["result"];
         assert_eq!(result["protocolVersion"], "2025-03-26");
         assert!(result["capabilities"]["tools"].is_object());
-        assert_eq!(result["serverInfo"]["name"], "gentle-dot-computer");
+        assert_eq!(result["serverInfo"]["name"], "nexo-dot-computer");
     }
 
     #[test]

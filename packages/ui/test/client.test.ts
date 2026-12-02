@@ -116,7 +116,7 @@ describe("tokenFromLocation", () => {
 			replace,
 		);
 		expect(token).toBe("abc");
-		expect(storage.get("gentle-dot-token")).toBe("abc");
+		expect(storage.get("nexo-dot-token")).toBe("abc");
 		expect(replace).toHaveBeenCalledWith("/");
 		const again = tokenFromLocation(
 			{ hash: "", pathname: "/", search: "" },

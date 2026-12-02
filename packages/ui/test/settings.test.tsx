@@ -285,9 +285,9 @@ describe("voice language (S30.6)", () => {
 		const picker = screen.getByRole("combobox", { name: "Voice language" });
 		expect(picker).toHaveValue("");
 		await userEvent.selectOptions(picker, "es-ES");
-		expect(localStorage.getItem("gentle-dot-voice-language")).toBe("es-ES");
+		expect(localStorage.getItem("nexo-dot-voice-language")).toBe("es-ES");
 		await userEvent.selectOptions(picker, "");
-		expect(localStorage.getItem("gentle-dot-voice-language")).toBeNull();
+		expect(localStorage.getItem("nexo-dot-voice-language")).toBeNull();
 	});
 });
 

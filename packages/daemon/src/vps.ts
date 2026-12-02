@@ -1,9 +1,9 @@
 /**
  * Server mode (S25.8, docs/deploy-vps.md): the container's daemon, explicitly turned on with
- * `GENTLE_DOT_VPS=1`; a desktop build never turns it on by itself. The daemon runs as root inside
+ * `NEXO_DOT_VPS=1`; a desktop build never turns it on by itself. The daemon runs as root inside
  * its container (with only the capabilities compose.yaml grants) so it can start the engine as
- * another user (`GENTLE_DOT_ENGINE_USER`, default `dot`) and the stdio connector servers it runs as
- * a third one (`GENTLE_DOT_CONNECTOR_USER`, default `dotmcp`). The data folder is the daemon's
+ * another user (`NEXO_DOT_ENGINE_USER`, default `dot`) and the stdio connector servers it runs as
+ * a third one (`NEXO_DOT_CONNECTOR_USER`, default `dotmcp`). The data folder is the daemon's
  * (0711: the engine passes through it to its own folders but cannot list it); the access key,
  * `connectors.json`, the encrypted secrets, and the PIN hash stay the daemon's (0600), and the
  * engine's folders ({@link ENGINE_DIRS}) belong to the engine's user. The daemon reaches them only
@@ -49,7 +49,7 @@ export const ENGINE_DIRS = ["agent", "home", "workspace", "sessions", "gentle-ai
 export const CONNECTOR_HOME = "connector-home";
 
 export function vpsEnabled(env: NodeJS.ProcessEnv): boolean {
-	return ["1", "on", "true"].includes(env.GENTLE_DOT_VPS?.trim().toLowerCase() ?? "");
+	return ["1", "on", "true"].includes(env.NEXO_DOT_VPS?.trim().toLowerCase() ?? "");
 }
 
 /** A user by name (from `/etc/passwd` text) or as `uid:gid`. */
@@ -75,11 +75,11 @@ export function loadVpsOptions(
 	if (!vpsEnabled(env)) return undefined;
 	if (self.uid !== 0)
 		throw new Error(
-			"Server mode (GENTLE_DOT_VPS) needs the daemon to run as root in its container, to start the engine as another user.",
+			"Server mode (NEXO_DOT_VPS) needs the daemon to run as root in its container, to start the engine as another user.",
 		);
 	const passwd = self.passwd ?? readFileSync("/etc/passwd", "utf8");
-	const engine = lookupUser(env.GENTLE_DOT_ENGINE_USER || "dot", passwd);
-	const connector = lookupUser(env.GENTLE_DOT_CONNECTOR_USER || "dotmcp", passwd);
+	const engine = lookupUser(env.NEXO_DOT_ENGINE_USER || "dot", passwd);
+	const connector = lookupUser(env.NEXO_DOT_CONNECTOR_USER || "dotmcp", passwd);
 	if (engine.uid === 0 || connector.uid === 0)
 		throw new Error("Server mode: the engine and connector users must not be root.");
 	if (engine.uid === connector.uid)

@@ -94,11 +94,11 @@ export function parseCargoCheckArgs(argv) {
 }
 
 export function debFileName(version, arch) {
-	return `gentle-dot_${version}_${ARCHES[arch].deb}.deb`;
+	return `nexo-dot_${version}_${ARCHES[arch].deb}.deb`;
 }
 
 export function archPackageFileName(version, arch, pkgrel = PKGREL) {
-	return `gentle-dot-${version}-${pkgrel}-${ARCHES[arch].pacman}.pkg.tar.zst`;
+	return `nexo-dot-${version}-${pkgrel}-${ARCHES[arch].pacman}.pkg.tar.zst`;
 }
 
 /** The file `linux-check` installs on `distro`. */
@@ -107,23 +107,23 @@ export function packageFileFor(distro, version, arch) {
 }
 
 export function builderImage(arch) {
-	return `gentle-dot-linux-builder:${arch}`;
+	return `nexo-dot-linux-builder:${arch}`;
 }
 
-export const ARCH_BUILDER_IMAGE = "gentle-dot-arch-builder:latest";
+export const ARCH_BUILDER_IMAGE = "nexo-dot-arch-builder:latest";
 
 /** The package builder plus a session D-Bus and GNOME Keyring, for `linux-cargo-check`. */
 export function checkImage(arch) {
-	return `gentle-dot-linux-check:${arch}`;
+	return `nexo-dot-linux-check:${arch}`;
 }
 
 /** Named volumes that keep downloads and compiled crates between builds, and where they mount. */
 export function cacheVolumes(arch) {
 	return [
-		{ name: `gentle-dot-linux-${arch}-cargo`, target: "/usr/local/cargo/registry" },
-		{ name: `gentle-dot-linux-${arch}-target`, target: "/work/apps/desktop/src-tauri/target" },
-		{ name: `gentle-dot-linux-${arch}-cache`, target: "/work/.cache" },
-		{ name: `gentle-dot-linux-${arch}-pnpm`, target: "/pnpm-store" },
+		{ name: `nexo-dot-linux-${arch}-cargo`, target: "/usr/local/cargo/registry" },
+		{ name: `nexo-dot-linux-${arch}-target`, target: "/work/apps/desktop/src-tauri/target" },
+		{ name: `nexo-dot-linux-${arch}-cache`, target: "/work/.cache" },
+		{ name: `nexo-dot-linux-${arch}-pnpm`, target: "/pnpm-store" },
 	];
 }
 
@@ -135,7 +135,7 @@ export function cargoCheckVolumes(arch) {
 	const downloads = ["/usr/local/cargo/registry", "/pnpm-store"];
 	return [
 		...cacheVolumes(arch).filter(({ target }) => downloads.includes(target)),
-		{ name: `gentle-dot-linux-${arch}-check-target`, target: "/work/apps/desktop/src-tauri/target" },
+		{ name: `nexo-dot-linux-${arch}-check-target`, target: "/work/apps/desktop/src-tauri/target" },
 	];
 }
 

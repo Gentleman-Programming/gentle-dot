@@ -166,7 +166,7 @@ export async function buildRuntime(
 		copyFileSync(nativeArtifact, join(daemon, "native", "windows-stop.node"));
 	}
 	const manifest = {
-		name: "gentle-dot-runtime",
+		name: "nexo-dot-runtime",
 		private: true,
 		type: "module",
 		dependencies,

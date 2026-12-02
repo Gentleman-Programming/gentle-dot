@@ -640,7 +640,7 @@ fn restore_affinity(changed: &[(HWND, u32)]) {
         let _change = WindowChange::begin();
         // SAFETY: restore the value read from this window before excluding it.
         if unsafe { SetWindowDisplayAffinity(hwnd, previous) } == 0 {
-            eprintln!("gentle-dot: a window may stay out of screenshots: {}", std::io::Error::last_os_error());
+            eprintln!("nexo-dot: a window may stay out of screenshots: {}", std::io::Error::last_os_error());
         }
     }
 }
@@ -1700,7 +1700,7 @@ fn restore_call_affinity(hwnd: HWND) {
     if unsafe { SetWindowDisplayAffinity(hwnd, previous) } != 0 {
         saved.remove(index);
     } else {
-        eprintln!("gentle-dot: a window may stay out of screenshots: {}", std::io::Error::last_os_error());
+        eprintln!("nexo-dot: a window may stay out of screenshots: {}", std::io::Error::last_os_error());
     }
 }
 
@@ -1716,7 +1716,7 @@ pub fn finish_call_affinities(operation: u64) {
         // ownership, not the window's thread, so dispatch failure can restore it directly.
         let restored = unsafe { SetWindowDisplayAffinity(hwnd as HWND, previous) } != 0;
         if !restored {
-            eprintln!("gentle-dot: a window may stay out of screenshots: {}", std::io::Error::last_os_error());
+            eprintln!("nexo-dot: a window may stay out of screenshots: {}", std::io::Error::last_os_error());
         }
         restored
     });
@@ -1982,11 +1982,11 @@ mod tests {
     }
 
     /// Start an elevated console ("Run as administrator") and pass its process id in
-    /// `GENTLE_DOT_ELEVATED_PID`.
+    /// `NEXO_DOT_ELEVATED_PID`.
     #[test]
     #[ignore = "interactive Windows desktop: run in the user's own session"]
     fn an_elevated_console_gets_no_keys() {
-        let pid: i32 = std::env::var("GENTLE_DOT_ELEVATED_PID").expect("GENTLE_DOT_ELEVATED_PID").parse().unwrap();
+        let pid: i32 = std::env::var("NEXO_DOT_ELEVATED_PID").expect("NEXO_DOT_ELEVATED_PID").parse().unwrap();
         let console = identity(pid);
         assert_eq!(keyboard_refusal(&console), Some(runs_as_administrator(&console.name)));
     }

@@ -1,7 +1,7 @@
-# Builds Gentle Dot's Linux packages (S29.3). The image holds only the toolchain; the repository
+# Builds Nexo Dot's Linux packages (S29.3). The image holds only the toolchain; the repository
 # is mounted read-only at /src and `build-deb.sh` builds from a copy of it. Debian 12 (glibc 2.36)
 # sets the oldest glibc the packaged app needs. Driven by scripts/package/package-linux.mjs:
-#   docker build --platform linux/arm64 -t gentle-dot-linux-builder:arm64 docker/linux-package
+#   docker build --platform linux/arm64 -t nexo-dot-linux-builder:arm64 docker/linux-package
 FROM debian:bookworm
 
 ARG NODE_VERSION=24.14.1
@@ -49,5 +49,5 @@ RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile min
 
 RUN git config --system --add safe.directory '*'
 
-COPY build-deb.sh /usr/local/bin/gentle-dot-build-deb
+COPY build-deb.sh /usr/local/bin/nexo-dot-build-deb
 WORKDIR /work

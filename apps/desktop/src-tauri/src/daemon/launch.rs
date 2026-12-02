@@ -80,13 +80,13 @@ pub fn validate_packaged_runtime(
         return Ok(());
     }
     let overridden = |key: &str| env(key).is_some_and(|value| !value.is_empty());
-    if overridden("GENTLE_DOT_NODE") && overridden("GENTLE_DOT_DAEMON_SCRIPT") {
+    if overridden("NEXO_DOT_NODE") && overridden("NEXO_DOT_DAEMON_SCRIPT") {
         return Ok(());
     }
     let fail = |detail: String| format!(
         "The installed Windows runtime is missing or incomplete ({detail}). Reinstall Nexo Dot, \
-         or explicitly select a complete runtime with GENTLE_DOT_RUNTIME_DIR. \
-         To use an external daemon, set both GENTLE_DOT_NODE and GENTLE_DOT_DAEMON_SCRIPT; \
+         or explicitly select a complete runtime with NEXO_DOT_RUNTIME_DIR. \
+         To use an external daemon, set both NEXO_DOT_NODE and NEXO_DOT_DAEMON_SCRIPT; \
          this package will not silently use build-machine checkout paths."
     );
     let dir = runtime.ok_or_else(|| fail("runtime resource directory unavailable".into()))?;
@@ -217,8 +217,8 @@ fn windows_bundled_path(runtime: &Path, git_dirs: Vec<PathBuf>, system: &Path) -
 
 /// `<node> <daemon script>` (S29.5). With a bundled runtime (`<runtime>/daemon/cli.mjs`
 /// exists) that is the runtime's own Node and daemon, a PATH of the runtime plus the
-/// system folders, and `GENTLE_DOT_RUNTIME`; otherwise the build-time paths and PATH.
-/// `GENTLE_DOT_NODE` and `GENTLE_DOT_DAEMON_SCRIPT` override the program and script in both.
+/// system folders, and `NEXO_DOT_RUNTIME`; otherwise the build-time paths and PATH.
+/// `NEXO_DOT_NODE` and `NEXO_DOT_DAEMON_SCRIPT` override the program and script in both.
 pub fn launch_spec(env: impl Fn(&str) -> Option<String>, dev: bool, runtime: Option<&Path>) -> LaunchSpec {
     // Git is resolved once, here, and only a Windows bundled runtime puts it on PATH.
     #[cfg(windows)]
@@ -266,29 +266,29 @@ fn launch_spec_with(
             (
                 node,
                 script,
-                vec![("PATH".to_string(), path), ("GENTLE_DOT_RUNTIME".to_string(), root)],
+                vec![("PATH".to_string(), path), ("NEXO_DOT_RUNTIME".to_string(), root)],
             )
         }
         None => (
-            env!("GENTLE_DOT_BUILD_NODE").to_string(),
-            env!("GENTLE_DOT_BUILD_DAEMON_SCRIPT").to_string(),
-            vec![("PATH".to_string(), env!("GENTLE_DOT_BUILD_PATH").to_string())],
+            env!("NEXO_DOT_BUILD_NODE").to_string(),
+            env!("NEXO_DOT_BUILD_DAEMON_SCRIPT").to_string(),
+            vec![("PATH".to_string(), env!("NEXO_DOT_BUILD_PATH").to_string())],
         ),
     };
     if dev {
-        envs.push(("GENTLE_DOT_ALLOWED_ORIGINS".into(), DEV_ALLOWED_ORIGINS.into()));
+        envs.push(("NEXO_DOT_ALLOWED_ORIGINS".into(), DEV_ALLOWED_ORIGINS.into()));
     }
     LaunchSpec {
-        program: pick("GENTLE_DOT_NODE", node),
-        args: vec![pick("GENTLE_DOT_DAEMON_SCRIPT", script)],
+        program: pick("NEXO_DOT_NODE", node),
+        args: vec![pick("NEXO_DOT_DAEMON_SCRIPT", script)],
         envs,
     }
 }
 
-/// Where a bundled runtime would live: `GENTLE_DOT_RUNTIME_DIR`, else the app's `runtime`
+/// Where a bundled runtime would live: `NEXO_DOT_RUNTIME_DIR`, else the app's `runtime`
 /// resource. `launch_spec` uses it only when it holds `daemon/cli.mjs`.
 pub fn runtime_dir(env: impl Fn(&str) -> Option<String>, resource_dir: Option<PathBuf>) -> Option<PathBuf> {
-    env("GENTLE_DOT_RUNTIME_DIR")
+    env("NEXO_DOT_RUNTIME_DIR")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .or_else(|| resource_dir.map(|dir| dir.join("runtime")))
@@ -302,9 +302,9 @@ mod packaged_runtime_tests {
     #[test]
     fn build_time_windows_script_resolves_in_node_without_running_daemon() {
         let spec = launch_spec(|_| None, false, None);
-        assert_eq!(spec.program, env!("GENTLE_DOT_BUILD_NODE"));
+        assert_eq!(spec.program, env!("NEXO_DOT_BUILD_NODE"));
         assert_eq!(spec.args.len(), 1);
-        assert_eq!(spec.envs, vec![("PATH".into(), env!("GENTLE_DOT_BUILD_PATH").into())]);
+        assert_eq!(spec.envs, vec![("PATH".into(), env!("NEXO_DOT_BUILD_PATH").into())]);
         // Exercise Node's entry-point realpathSync without importing the daemon.
         let output = std::process::Command::new(&spec.program)
             .env_remove("NODE_OPTIONS")
@@ -328,12 +328,12 @@ mod packaged_runtime_tests {
         assert_eq!(spec.envs, vec![
             ("PATH".into(), format!("{};{};D:\\Windows\\System32;D:\\Windows",
                 runtime.join("bin").display(), runtime.join("node/bin").display())),
-            ("GENTLE_DOT_RUNTIME".into(), runtime.display().to_string()),
+            ("NEXO_DOT_RUNTIME".into(), runtime.display().to_string()),
         ]);
         let overridden = launch_spec_with(|key| match key {
             "SystemRoot" => Some(r"D:\Windows".into()),
-            "GENTLE_DOT_NODE" => Some(r"E:\custom\node.exe".into()),
-            "GENTLE_DOT_DAEMON_SCRIPT" => Some(r"E:\custom\cli.mjs".into()),
+            "NEXO_DOT_NODE" => Some(r"E:\custom\node.exe".into()),
+            "NEXO_DOT_DAEMON_SCRIPT" => Some(r"E:\custom\cli.mjs".into()),
             _ => None,
         }, false, Some(&runtime), Vec::new);
         assert_eq!(overridden.program, r"E:\custom\node.exe");
@@ -348,7 +348,7 @@ mod packaged_runtime_tests {
         let extended = fs::canonicalize(&runtime).unwrap();
         assert!(extended.to_str().unwrap().starts_with(r"\\?\"));
         let spec = launch_spec(|_| None, false, Some(&extended));
-        let checked = std::process::Command::new(env!("GENTLE_DOT_BUILD_NODE"))
+        let checked = std::process::Command::new(env!("NEXO_DOT_BUILD_NODE"))
             .arg("--check").arg(&spec.args[0]).env_remove("NODE_OPTIONS").output().unwrap();
         assert!(checked.status.success(), "Node rejected bundled entry: {}", String::from_utf8_lossy(&checked.stderr));
         assert!(checked.stdout.is_empty());
@@ -359,11 +359,11 @@ mod packaged_runtime_tests {
         assert!(!spec.program.starts_with(r"\\?\"));
         assert!(!spec.args[0].starts_with(r"\\?\"));
         for (name, value) in &spec.envs {
-            if name == "PATH" || name == "GENTLE_DOT_RUNTIME" { assert!(!value.contains(r"\\?\")); }
+            if name == "PATH" || name == "NEXO_DOT_RUNTIME" { assert!(!value.contains(r"\\?\")); }
         }
         let overridden = launch_spec(|key| match key {
-            "GENTLE_DOT_NODE" => Some("explicit-node".into()),
-            "GENTLE_DOT_DAEMON_SCRIPT" => Some("explicit-entry".into()),
+            "NEXO_DOT_NODE" => Some("explicit-node".into()),
+            "NEXO_DOT_DAEMON_SCRIPT" => Some("explicit-entry".into()),
             _ => None,
         }, false, Some(&extended));
         assert_eq!(overridden.program, "explicit-node");
@@ -504,13 +504,13 @@ mod packaged_runtime_tests {
         assert!(validate_packaged_runtime(env_of(&[]), false, None).is_ok());
         let error = validate_packaged_runtime(env_of(&[]), true, None).unwrap_err();
         assert!(error.contains("will not silently use build-machine checkout paths"));
-        assert!(validate_packaged_runtime(env_of(&[("GENTLE_DOT_NODE", "custom-node")]), true, None).is_err());
-        assert!(validate_packaged_runtime(env_of(&[("GENTLE_DOT_DAEMON_SCRIPT", "custom-cli")]), true, None).is_err());
+        assert!(validate_packaged_runtime(env_of(&[("NEXO_DOT_NODE", "custom-node")]), true, None).is_err());
+        assert!(validate_packaged_runtime(env_of(&[("NEXO_DOT_DAEMON_SCRIPT", "custom-cli")]), true, None).is_err());
         assert!(validate_packaged_runtime(env_of(&[
-            ("GENTLE_DOT_NODE", "custom-node"), ("GENTLE_DOT_DAEMON_SCRIPT", ""),
+            ("NEXO_DOT_NODE", "custom-node"), ("NEXO_DOT_DAEMON_SCRIPT", ""),
         ]), true, None).is_err());
         assert!(validate_packaged_runtime(env_of(&[
-            ("GENTLE_DOT_NODE", "custom-node"), ("GENTLE_DOT_DAEMON_SCRIPT", "custom-cli"),
+            ("NEXO_DOT_NODE", "custom-node"), ("NEXO_DOT_DAEMON_SCRIPT", "custom-cli"),
         ]), true, None).is_ok());
         assert!(validate_packaged_runtime(env_of(&[]), true, Some(Path::new(env!("CARGO_MANIFEST_DIR")))).is_err());
     }

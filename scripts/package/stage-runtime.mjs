@@ -133,7 +133,7 @@ function prepareOut(out) {
 	if (existsSync(out) && readdirSync(out).length > 0) {
 		const manifest = join(out, "MANIFEST.json");
 		const previous = existsSync(manifest) && JSON.parse(readFileSync(manifest, "utf8")).name;
-		if (previous !== "gentle-dot-runtime")
+		if (previous !== "nexo-dot-runtime")
 			throw new Error(`${out} is not empty and holds no staged runtime; choose an empty folder.`);
 		rmSync(out, { recursive: true });
 	}

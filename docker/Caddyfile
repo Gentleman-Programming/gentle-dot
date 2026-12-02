@@ -3,5 +3,5 @@
 	basic_auth {
 		{$DOT_USER} {$DOT_PASSWORD_HASH}
 	}
-	reverse_proxy gentle-dot:4317
+	reverse_proxy nexo-dot:4317
 }

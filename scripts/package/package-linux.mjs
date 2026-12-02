@@ -76,7 +76,7 @@ function buildDeb({ arch, engramVersion }, scratch, timings) {
 			"run",
 			"--rm",
 			"--name",
-			`gentle-dot-linux-build-${arch}`,
+			`nexo-dot-linux-build-${arch}`,
 			"--platform",
 			platform,
 			"-v",
@@ -86,7 +86,7 @@ function buildDeb({ arch, engramVersion }, scratch, timings) {
 			...volumes,
 			...env,
 			builderImage(arch),
-			"gentle-dot-build-deb",
+			"nexo-dot-build-deb",
 		]),
 	);
 	const built = readdirSync(scratch).filter((name) => name.endsWith(".deb"));
@@ -118,13 +118,13 @@ function buildArchPackage(deb, version, scratch, timings) {
 			"run",
 			"--rm",
 			"--name",
-			"gentle-dot-arch-build",
+			"nexo-dot-arch-build",
 			"--platform",
 			ARCHES[arch].platform,
 			"-v",
 			`${work}:/build`,
 			ARCH_BUILDER_IMAGE,
-			"gentle-dot-build-arch",
+			"nexo-dot-build-arch",
 		]),
 	);
 	return join(work, archPackageFileName(version, arch));
@@ -138,7 +138,7 @@ function main() {
 		readFileSync(join(REPO, "apps", "desktop", "src-tauri", "tauri.conf.json"), "utf8"),
 	).version;
 	// Docker Desktop shares the system temp folder with containers.
-	const scratch = mkdtempSync(join(tmpdir(), `gentle-dot-linux-${arch}-`));
+	const scratch = mkdtempSync(join(tmpdir(), `nexo-dot-linux-${arch}-`));
 	const started = Date.now();
 	const timings = [];
 	say(`Nexo Dot ${version} for linux/${arch}; scratch ${scratch}`);

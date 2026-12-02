@@ -2,13 +2,13 @@
 -- Hyprland does not let apps place their own windows or stay on top, so these rules do it:
 -- the rose floats at the right edge on every workspace, and the panel opens next to it.
 -- Paste this at the end of ~/.config/hypr/hyprland.lua, or copy the file to
--- ~/.config/hypr/gentle-dot.lua and add `require("hypr.gentle-dot")` at the end of hyprland.lua.
--- Using hyprland.conf instead? See gentle-dot.conf next to this file.
+-- ~/.config/hypr/nexo-dot.lua and add `require("hypr.nexo-dot")` at the end of hyprland.lua.
+-- Using hyprland.conf instead? See nexo-dot.conf next to this file.
 
--- Installed from the package (.deb or Arch package): /usr/bin/gentle-dot.
-local toggle = "/usr/bin/gentle-dot --toggle"
+-- Installed from the package (.deb or Arch package): /usr/bin/nexo-dot.
+local toggle = "/usr/bin/nexo-dot --toggle"
 -- Built from source with scripts/linux/setup-*.sh: use this line instead of the one above.
--- local toggle = (os.getenv("HOME") or "") .. "/.local/bin/gentle-dot --toggle"
+-- local toggle = (os.getenv("HOME") or "") .. "/.local/bin/nexo-dot --toggle"
 
 -- The rose: a 72 px transparent window with no border, shadow, or blur.
 hl.window_rule({

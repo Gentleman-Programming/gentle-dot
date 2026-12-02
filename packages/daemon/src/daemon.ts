@@ -75,7 +75,7 @@ export interface DaemonOptions {
 	voiceFetch?: typeof fetch;
 	/** How connector sign-ins reach the provider and the browser; tests pass stand-ins. */
 	connectorOAuth?: ConnectorOAuthOptions;
-	/** The home folder "Import my MCP servers" reads other apps' configs from; default `GENTLE_DOT_IMPORT_HOME` or the user's. */
+	/** The home folder "Import my MCP servers" reads other apps' configs from; default `NEXO_DOT_IMPORT_HOME` or the user's. */
 	importHome?: string;
 	/** The connection the MCP proxy makes to a connector's real server; tests pass a stand-in. */
 	connectorTransport?: (connector: ProxiedConnector, credentials: UpstreamCredentials) => McpTransport;
@@ -88,18 +88,18 @@ export interface DaemonOptions {
 	/** How long an approval waits for the app's answer; default 130 s (the app declines at 120 s). */
 	approvalWaitMs?: number;
 	/**
-	 * Server mode (S25.8, `GENTLE_DOT_VPS`): the engine runs as another user, connector secrets are
+	 * Server mode (S25.8, `NEXO_DOT_VPS`): the engine runs as another user, connector secrets are
 	 * encrypted in a daemon file, and without the app the web page uses a PIN for privileged actions.
 	 */
 	vps?: VpsOptions;
 	/** Origins allowed to open the WebSocket, besides the daemon's own and the desktop app's. */
 	allowedOrigins?: string[];
 	backoffMs?: number[];
-	/** Several conversations instead of one continuous chat; default `GENTLE_DOT_CONVERSATIONS=1`. */
+	/** Several conversations instead of one continuous chat; default `NEXO_DOT_CONVERSATIONS=1`. */
 	conversations?: boolean;
-	/** When the chat's session is rotated; default from `GENTLE_DOT_ROTATE_BYTES` and `GENTLE_DOT_ROTATE_COMPACTIONS`. */
+	/** When the chat's session is rotated; default from `NEXO_DOT_ROTATE_BYTES` and `NEXO_DOT_ROTATE_COMPACTIONS`. */
 	rotation?: RotationLimits;
-	/** Messages per history page; default `GENTLE_DOT_HISTORY_PAGE` or 100. */
+	/** Messages per history page; default `NEXO_DOT_HISTORY_PAGE` or 100. */
 	historyPage?: number;
 	/** Upload limits; default 25 MB per file, 10 files and 50 MB per message (S31.3). */
 	uploadLimits?: AttachmentLimits;
@@ -158,13 +158,13 @@ export function startupMessage(url: string, dataDir: string, interactive: boolea
 
 /**
  * Applies the memory mode (SW9, W26) to the environment the engine starts with. The mode is
- * written back as `GENTLE_DOT_ENGRAM` — the documented override, and what `isolatedAgentEnv` and
+ * written back as `NEXO_DOT_ENGRAM` — the documented override, and what `isolatedAgentEnv` and
  * `privateMemory` read — so `config.json`'s `memory` behaves exactly like exporting the variable
  * does. `shared` leaves the environment as it is: only `private` selects private mode.
  */
 export function applyMemoryMode(base: NodeJS.ProcessEnv, memory: MemoryMode): NodeJS.ProcessEnv {
 	if (memory !== "private") return base;
-	return { ...base, GENTLE_DOT_ENGRAM: "private" };
+	return { ...base, NEXO_DOT_ENGRAM: "private" };
 }
 
 export async function startDaemon(options: DaemonOptions): Promise<DotDaemon> {
@@ -230,8 +230,8 @@ async function startClaimedDaemon(
 	// Memory is a setting, not an environment variable (SW9, W26): the mode `config.json` names is
 	// applied to the base environment here, before the private server is looked for and before the
 	// isolation, so the engine, its subagents and the private memory server all see one switch.
-	// `GENTLE_DOT_ENGRAM` stays the documented override — `memoryMode` lets it win over the file, as
-	// `GENTLE_DOT_PORT` does for `port` — and it is what `isolatedAgentEnv` and `privateMemory` read.
+	// `NEXO_DOT_ENGRAM` stays the documented override — `memoryMode` lets it win over the file, as
+	// `NEXO_DOT_PORT` does for `port` — and it is what `isolatedAgentEnv` and `privateMemory` read.
 	agentEnv = applyMemoryMode(agentEnv, memoryMode(agentEnv, options.dataDir));
 	const homeArgs: string[] = [];
 	const memory = options.agentHome ? await privateMemory(agentEnv, options.dataDir, log, access) : undefined;
@@ -366,8 +366,8 @@ async function startClaimedDaemon(
 				}
 			: {}),
 		...(options.connectorOAuth ? { oauth: options.connectorOAuth } : {}),
-		...((options.importHome ?? process.env.GENTLE_DOT_IMPORT_HOME)
-			? { importHome: options.importHome ?? process.env.GENTLE_DOT_IMPORT_HOME }
+		...((options.importHome ?? process.env.NEXO_DOT_IMPORT_HOME)
+			? { importHome: options.importHome ?? process.env.NEXO_DOT_IMPORT_HOME }
 			: {}),
 		log,
 	});
@@ -381,7 +381,7 @@ async function startClaimedDaemon(
 		...(vps ? { access } : {}),
 		...(options.uploadLimits ? { limits: options.uploadLimits } : {}),
 	});
-	const historyPage = options.historyPage ?? Number(process.env.GENTLE_DOT_HISTORY_PAGE);
+	const historyPage = options.historyPage ?? Number(process.env.NEXO_DOT_HISTORY_PAGE);
 	const bridge = new DotBridge(supervisor, {
 		dataDir: options.dataDir,
 		log,
@@ -394,7 +394,7 @@ async function startClaimedDaemon(
 		...(vps && !app ? { pin: new PinGate({ file: join(options.dataDir, PIN_FILE) }) } : {}),
 		...(options.approvalWaitMs ? { approvalWaitMs: options.approvalWaitMs } : {}),
 		...(vps ? { engineAccess: access } : {}),
-		features: { conversations: options.conversations ?? process.env.GENTLE_DOT_CONVERSATIONS === "1" },
+		features: { conversations: options.conversations ?? process.env.NEXO_DOT_CONVERSATIONS === "1" },
 		rotation: options.rotation ?? rotationLimits(process.env),
 		...(Number.isInteger(historyPage) && historyPage > 0 ? { historyPage } : {}),
 	});

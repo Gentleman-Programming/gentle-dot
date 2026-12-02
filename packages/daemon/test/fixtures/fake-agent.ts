@@ -101,7 +101,7 @@ if (process.env.FAKE_AGENT_ENV_FILE) {
 					"ENGRAM_PORT",
 					"ENGRAM_URL",
 					"ENGRAM_DATA_DIR",
-					"GENTLE_DOT_CONNECTOR_POLICY",
+					"NEXO_DOT_CONNECTOR_POLICY",
 					"GENTLE_PI_AGENTS",
 				].map((key) => [key, process.env[key]]),
 			),

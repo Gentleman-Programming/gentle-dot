@@ -421,7 +421,7 @@ mod native {
             }
             self.finish_record()?;
             drop(self.thread.take());
-            eprintln!("gentle-dot: owned Windows shutdown confirmed ({})",
+            eprintln!("nexo-dot: owned Windows shutdown confirmed ({})",
                 if graceful { "orderly" } else { "exact-Job fallback" });
             Ok(())
         }
@@ -475,7 +475,7 @@ mod native {
             // An unassigned failed child may remain suspended on persistent OS failure;
             // neither error nor closing a process handle is claimed to prove termination.
             if let Err(error) = self.complete(Duration::ZERO) {
-                eprintln!("gentle-dot: owned Windows daemon cleanup was not confirmed: {error}");
+                eprintln!("nexo-dot: owned Windows daemon cleanup was not confirmed: {error}");
             }
         }
     }
@@ -507,7 +507,7 @@ mod native {
         let mut launch = spec.clone();
         let directory = data_dir.to_str().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput,
             "Windows stop record directory must be Unicode"))?;
-        launch.envs.push(("GENTLE_DOT_DATA_DIR".into(), directory.into()));
+        launch.envs.push(("NEXO_DOT_DATA_DIR".into(), directory.into()));
         let mut env = environment(&launch)?;
         let transfers = Transfers::new(&log, channel)?;
         let mut handles = transfers.handles();
@@ -1289,7 +1289,7 @@ mod native {
             let cancelled = std::sync::Arc::new(AtomicBool::new(false));
             let flag = cancelled.clone();
             let (sender, result) = std::sync::mpsc::channel();
-            let thread = std::thread::Builder::new().name("gentle-dot-stop-connect".into()).spawn(move || {
+            let thread = std::thread::Builder::new().name("nexo-dot-stop-connect".into()).spawn(move || {
                 let outcome = (|| -> io::Result<OwnedHandle> {
                     loop {
                         if flag.load(Ordering::Acquire) || Instant::now() >= deadline {
@@ -1842,7 +1842,7 @@ mod native {
             let full_name = fixture.record.pipe_name();
             let bare_name = full_name.strip_prefix(r"\\.\pipe\").unwrap();
             // Only a generated lowercase-hex nonce enters this PowerShell literal.
-            assert!(bare_name.strip_prefix("gentle-dot-stop-").unwrap()
+            assert!(bare_name.strip_prefix("nexo-dot-stop-").unwrap()
                 .bytes().all(|byte| byte.is_ascii_hexdigit()));
             let script = format!(r#"
 $ErrorActionPreference = 'Stop'
@@ -1946,7 +1946,7 @@ try {{
         // Owner-exit recovery runs the launching app in a child copy of this test binary, so
         // killing that exact child handle (never a PID lookup) closes the only Job handle.
         const OWNER_HELPER: &str = "daemon::windows::native::owner_exit_tests::recovery_owner_helper";
-        const OWNER_HELPER_DIR: &str = "GENTLE_DOT_TEST_RECOVERY_OWNER_DIR";
+        const OWNER_HELPER_DIR: &str = "NEXO_DOT_TEST_RECOVERY_OWNER_DIR";
         const OWNER_FILE: &str = "daemon.owner";
 
         #[test]
@@ -1965,7 +1965,7 @@ child.stdout.once('data', bytes => {
 });
 setTimeout(()=>process.exit(74),60000);
 "#;
-            let launch = LaunchSpec { program: env!("GENTLE_DOT_BUILD_NODE").into(),
+            let launch = LaunchSpec { program: env!("NEXO_DOT_BUILD_NODE").into(),
                 args: vec!["-e".into(), script.into()], envs: vec![("NODE_OPTIONS".into(), String::new())] };
             let (_parent, endpoint) = channel_pair().unwrap();
             let child = super::spawn(&launch, super::open_private_log(&dir).unwrap(), &endpoint, &dir).unwrap();
@@ -2049,7 +2049,7 @@ setTimeout(()=>process.exit(74),60000);
         fn owner_exit_retires_record_after_kernel_ends_owned_group() {
             use std::os::windows::process::CommandExt;
             // Same executable, independently launched: never part of the owned Job.
-            let mut sentinel = Sentinel(std::process::Command::new(env!("GENTLE_DOT_BUILD_NODE"))
+            let mut sentinel = Sentinel(std::process::Command::new(env!("NEXO_DOT_BUILD_NODE"))
                 .args(["-e", "setTimeout(()=>{},60000)"]).env_remove("NODE_OPTIONS")
                 .creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW)
                 .stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null())
@@ -2144,7 +2144,7 @@ setTimeout(()=>process.exit(74),60000);
             let bytes = fs::read(run.dir.join(PID_FILE)).unwrap();
             let record = windows_record::Record::parse(&bytes).unwrap();
             // An exited process that never held the Job: its exit proves nothing about the root.
-            let mut other = std::process::Command::new(env!("GENTLE_DOT_BUILD_NODE"))
+            let mut other = std::process::Command::new(env!("NEXO_DOT_BUILD_NODE"))
                 .args(["-e", ""]).env_remove("NODE_OPTIONS").stdin(std::process::Stdio::null())
                 .stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().unwrap();
             other.wait().unwrap();
@@ -2359,7 +2359,7 @@ const [ready] = await once(child.stdout, 'data');
 if (ready.toString() !== 'ready\n' || child.exitCode !== null) throw new Error('child readiness');
 let stopped;
 const closed = new Promise(resolve => { stopped = resolve; });
-const managed = await startWithWindowsStop(win32.join(process.env.GENTLE_DOT_DATA_DIR, 'daemon.pid'), async () => ({
+const managed = await startWithWindowsStop(win32.join(process.env.NEXO_DOT_DATA_DIR, 'daemon.pid'), async () => ({
   closed,
   async close() {
     // Only the authenticated listener may initiate drain. Parent-side EOF is failure.
@@ -2380,7 +2380,7 @@ clearTimeout(watchdog);
 console.log('NORMAL_EXIT');
 "#;
             let launch = LaunchSpec {
-                program: env!("GENTLE_DOT_BUILD_NODE").into(),
+                program: env!("NEXO_DOT_BUILD_NODE").into(),
                 args: vec!["--input-type=module".into(), "-e".into(), script.into(),
                     adapter.to_str().unwrap().into(), release.to_str().unwrap().into(), token.clone()],
                 envs: vec![("NODE_OPTIONS".into(), String::new())],
@@ -2448,7 +2448,7 @@ console.log('NORMAL_EXIT');
             let root = std::env::temp_dir().join(format!("gentle-owned-stop-{token}"));
             ensure_record_directory(&root).unwrap();
             let launch = LaunchSpec {
-                program: env!("GENTLE_DOT_BUILD_NODE").into(),
+                program: env!("NEXO_DOT_BUILD_NODE").into(),
                 args: vec!["-e".into(), script.into()],
                 envs: vec![("NODE_OPTIONS".into(), String::new())],
             };
@@ -2465,7 +2465,7 @@ console.log('NORMAL_EXIT');
             impl Drop for Sentinel {
                 fn drop(&mut self) { let _ = self.0.kill(); let _ = self.0.wait(); }
             }
-            let mut sentinel = Sentinel(std::process::Command::new(env!("GENTLE_DOT_BUILD_NODE"))
+            let mut sentinel = Sentinel(std::process::Command::new(env!("NEXO_DOT_BUILD_NODE"))
                 .args(["-e", "setTimeout(()=>{},30000)"])
                 .env_remove("NODE_OPTIONS").creation_flags(CREATE_NO_WINDOW)
                 .stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null())

@@ -54,7 +54,7 @@ function main() {
 		"run",
 		"--rm",
 		"--name",
-		`gentle-dot-linux-cargo-check-${arch}`,
+		`nexo-dot-linux-cargo-check-${arch}`,
 		"--platform",
 		platform,
 		"-v",

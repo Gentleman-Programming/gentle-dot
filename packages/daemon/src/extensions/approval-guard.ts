@@ -39,9 +39,9 @@ import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { pruneScreenshots } from "./screenshot-context.ts";
 
-export const POLICY_ENV = "GENTLE_DOT_CONNECTOR_POLICY";
+export const POLICY_ENV = "NEXO_DOT_CONNECTOR_POLICY";
 /** The status key of a connector draft; the daemon reads it, nothing shows it. */
-export const DRAFT_STATUS_KEY = "gentle-dot:connector-draft";
+export const DRAFT_STATUS_KEY = "nexo-dot:connector-draft";
 /** A draft longer than this is not sent. */
 const MAX_DRAFT = 20_000;
 
@@ -161,7 +161,7 @@ const CONNECTOR_COMMAND = /\bmcp\s+(?:add|login|logout|remove)\b/;
 /** Reads of the macOS keychain. */
 const KEYCHAIN_COMMAND = /\bsecurity\s+(?:find-(?:generic|internet)-password|dump-keychain|export)\b/;
 /** Names a command must not mention: the engine's home variable and the data folder. */
-const PRIVATE_NAMES = ["pi_coding_agent_dir", ".gentle-dot"];
+const PRIVATE_NAMES = ["pi_coding_agent_dir", ".nexo-dot"];
 /** The engine's file tools, by the path they take. */
 const FILE_TOOLS = new Set(["read", "write", "edit", "grep", "find", "ls"]);
 const COMMAND_TOOLS = new Set(["bash", "powershell"]);

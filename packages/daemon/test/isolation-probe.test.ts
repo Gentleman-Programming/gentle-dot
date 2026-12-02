@@ -1,11 +1,11 @@
 // @real-agent isolation probe: starts the daemon with the bundled engine for the
 // first time under a seeded temporary HOME and checks that HOME is byte-identical
 // afterwards, and that the engine's memory uses the user's global Engram in the
-// project gentle-dot. The "global" Engram is a stand-in on a free port with a
+// project nexo-dot. The "global" Engram is a stand-in on a free port with a
 // temporary data folder, which the engine's memory plugin starts itself, so the
 // user's real one is never used. Opt-in (it installs the engine's companion
 // packages and needs internet access; it needs `engram` and `lsof` on PATH):
-//   GENTLE_DOT_ISOLATION_PROBE=1 npx vitest run packages/daemon/test/isolation-probe.test.ts
+//   NEXO_DOT_ISOLATION_PROBE=1 npx vitest run packages/daemon/test/isolation-probe.test.ts
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 import { tempDir, waitFor } from "./helpers.ts";
 
 const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
-const enabled = process.env.GENTLE_DOT_ISOLATION_PROBE === "1";
+const enabled = process.env.NEXO_DOT_ISOLATION_PROBE === "1";
 
 /** One hash over every path, type, mode, and file content under `root` (symlinks are not followed). */
 function hashTree(root: string): string {
@@ -90,7 +90,7 @@ function listener(port: string): number | undefined {
 }
 
 describe.skipIf(!enabled)("@real-agent isolation probe", () => {
-	it("leaves HOME untouched and keeps memory in the global Engram, project gentle-dot", {
+	it("leaves HOME untouched and keeps memory in the global Engram, project nexo-dot", {
 		timeout: 300_000,
 	}, async () => {
 		const home = tempDir();
@@ -114,9 +114,9 @@ describe.skipIf(!enabled)("@real-agent isolation probe", () => {
 				XDG_DATA_HOME: join(home, ".local", "share"),
 				XDG_CACHE_HOME: join(home, ".cache"),
 				XDG_STATE_HOME: join(home, ".local", "state"),
-				GENTLE_DOT_DATA_DIR: dataDir,
-				GENTLE_DOT_PORT: "0",
-				GENTLE_DOT_ENGRAM_DATA_DIR: globalData,
+				NEXO_DOT_DATA_DIR: dataDir,
+				NEXO_DOT_PORT: "0",
+				NEXO_DOT_ENGRAM_DATA_DIR: globalData,
 				ENGRAM_PORT: engramPort,
 			},
 			stdio: ["ignore", "pipe", "pipe"],
@@ -141,7 +141,7 @@ describe.skipIf(!enabled)("@real-agent isolation probe", () => {
 				`${engramUrl}/project/current?cwd=${encodeURIComponent(workspace)}`,
 			);
 			// What the plugin's mem_save sends for a memory with no explicit project.
-			const session = `gentle-dot-probe-${Date.now()}`;
+			const session = `nexo-dot-probe-${Date.now()}`;
 			await json(`${engramUrl}/sessions`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
@@ -174,8 +174,8 @@ describe.skipIf(!enabled)("@real-agent isolation probe", () => {
 			expect(health.agentState).toBe("idle");
 			expect(memory?.instance_id).toBe(globalId);
 			expect(readdirSync(join(dataDir, "home")).includes(".engram")).toBe(false);
-			expect(current).toMatchObject({ project: "gentle-dot", project_source: "config" });
-			expect(observation.project).toBe("gentle-dot");
+			expect(current).toMatchObject({ project: "nexo-dot", project_source: "config" });
+			expect(observation.project).toBe("nexo-dot");
 			expect(output()).not.toContain("#token=");
 			expect(after).toBe(before);
 		} finally {

@@ -285,7 +285,7 @@ impl Preparation for Working {
             state.last
         };
         if let Err(error) = self.0.rings.show(operation) {
-            eprintln!("gentle-dot: cannot show the working rings: {error}");
+            eprintln!("nexo-dot: cannot show the working rings: {error}");
             return Err(self.abandon(operation, UNAVAILABLE));
         }
         if self.wait(operation, |op| op.ready).is_err() {
@@ -293,7 +293,7 @@ impl Preparation for Working {
         }
         let inner = self.0.clone();
         if let Err(error) = self.0.main.run(Box::new(move || inner.hide(operation))) {
-            eprintln!("gentle-dot: cannot hide the Dot and the panel: {error}");
+            eprintln!("nexo-dot: cannot hide the Dot and the panel: {error}");
             return Err(self.abandon(operation, NOT_HIDDEN));
         }
         if let Err(gave) = self.wait(operation, |op| op.hid.is_some()) {
@@ -307,7 +307,7 @@ impl Preparation for Working {
         match hid {
             Some(Ok(())) => Ok(operation),
             Some(Err(error)) => {
-                eprintln!("gentle-dot: cannot hide the Dot and the panel: {error}");
+                eprintln!("nexo-dot: cannot hide the Dot and the panel: {error}");
                 Err(self.abandon(operation, NOT_HIDDEN))
             }
             None => Err(self.abandon(operation, UNAVAILABLE)),
@@ -332,7 +332,7 @@ impl Preparation for Working {
             let mut state = self.0.lock();
             state.hidden.retain(|&(_, owner)| owner != operation);
             self.0.windows.abandon_restore(operation);
-            eprintln!("gentle-dot: cannot show the Dot and the panel again: {error}");
+            eprintln!("nexo-dot: cannot show the Dot and the panel again: {error}");
         }
     }
 }

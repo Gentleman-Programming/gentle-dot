@@ -247,7 +247,7 @@ export class McpProxy {
 						tools: { listChanged: false },
 						...(reads ? { resources: { listChanged: false }, prompts: { listChanged: false } } : {}),
 					},
-					serverInfo: { name: `gentle-dot-${connector.id}`, version: "1.0.0" },
+					serverInfo: { name: `nexo-dot-${connector.id}`, version: "1.0.0" },
 				};
 			}
 			case "tools/list": {
@@ -359,7 +359,7 @@ export class McpProxy {
 		}
 		if (!upstream) {
 			const client = new McpClient({
-				name: "gentle-dot",
+				name: "nexo-dot",
 				version: "1.0.0",
 				requestTimeoutMs: REQUEST_TIMEOUT_MS,
 			});

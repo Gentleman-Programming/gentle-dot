@@ -16,7 +16,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 export const INTEGRITY_KEY_ID = "integrity/connectors";
 
 /** What every signed text starts with, so the key signs nothing else by accident. */
-export const MAC_DOMAIN = "gentle-dot/connectors.json/v1\n";
+export const MAC_DOMAIN = "nexo-dot/connectors.json/v1\n";
 
 const KEY_HEX = /^[0-9a-f]{64}$/;
 

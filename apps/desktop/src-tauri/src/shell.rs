@@ -111,7 +111,7 @@ impl working::Windows for ShellWindows {
         #[cfg(not(any(target_os = "macos", windows)))]
         let shown = window.show().map_err(err);
         if let Err(error) = shown {
-            eprintln!("gentle-dot: cannot show the {part:?} again: {error}");
+            eprintln!("nexo-dot: cannot show the {part:?} again: {error}");
         }
     }
 
@@ -136,9 +136,9 @@ struct GlyphMenuItem(MenuItem<tauri::Wry>);
 /// The tray's "Open" item, whose accelerator label follows the shortcut (S33.3).
 struct OpenMenuItem(MenuItem<tauri::Wry>);
 
-/// On native Wayland the desktop binds `gentle-dot --toggle` itself.
+/// On native Wayland the desktop binds `nexo-dot --toggle` itself.
 const DESKTOP_OWNS_SHORTCUTS: &str =
-    "On this desktop, global shortcuts are set in the system keyboard settings: bind `gentle-dot --toggle` there.";
+    "On this desktop, global shortcuts are set in the system keyboard settings: bind `nexo-dot --toggle` there.";
 
 /// Where `show_panel` puts the panel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -217,7 +217,7 @@ impl app_channel::Handler for ChannelService {
         thread::spawn(move || {
             let params = serde_json::json!({ "url": endpoint.url, "token": endpoint.token });
             if let Err(error) = channel.request("computer_register", params, REGISTER_TIMEOUT) {
-                eprintln!("gentle-dot: computer control was not registered with the assistant: {error}");
+                eprintln!("nexo-dot: computer control was not registered with the assistant: {error}");
             }
         });
     }
@@ -471,7 +471,7 @@ impl shortcut::Host for ShortcutHost<'_> {
 
     fn unbind(&self, shortcut: &str) {
         if let Err(error) = self.app.global_shortcut().unregister(shortcut) {
-            eprintln!("gentle-dot: cannot release shortcut `{shortcut}`: {error}");
+            eprintln!("nexo-dot: cannot release shortcut `{shortcut}`: {error}");
         }
     }
 
@@ -647,7 +647,7 @@ fn spawn_snapper(app: AppHandle) -> mpsc::Sender<()> {
                 }
             }
             if let Err(error) = snap_dot(&app) {
-                eprintln!("gentle-dot: cannot snap the Dot: {error}");
+                eprintln!("nexo-dot: cannot snap the Dot: {error}");
             }
         }
     });
@@ -767,7 +767,7 @@ fn build_windows(
     Ok(())
 }
 
-/// Whether the conversations list is on, read like the daemon reads it (`GENTLE_DOT_CONVERSATIONS=1`).
+/// Whether the conversations list is on, read like the daemon reads it (`NEXO_DOT_CONVERSATIONS=1`).
 fn conversations_on(value: Option<&str>) -> bool {
     value == Some("1")
 }
@@ -796,7 +796,7 @@ fn build_tray(app: &AppHandle, config: &DesktopConfig, glyph_hidden: bool) -> ta
         .or_else(|_| MenuItem::with_id(app, "open", "Open", true, None::<&str>))?;
     app.manage(OpenMenuItem(open.clone()));
     let menu = Menu::new(app)?;
-    let conversations = conversations_on(std::env::var("GENTLE_DOT_CONVERSATIONS").ok().as_deref());
+    let conversations = conversations_on(std::env::var("NEXO_DOT_CONVERSATIONS").ok().as_deref());
     for id in tray_menu_ids(conversations, cfg!(any(target_os = "macos", windows))) {
         match id {
             "open" => menu.append(&open)?,
@@ -934,7 +934,7 @@ fn register_panic_shortcut(app: &AppHandle) {
     let registered = app.global_shortcut().on_shortcut(computer::PANIC_SHORTCUT, handler);
     computer::set_panic_shortcut_registered(registered.is_ok());
     if let Err(error) = registered {
-        eprintln!("gentle-dot: the computer-control panic shortcut is unavailable: {error}");
+        eprintln!("nexo-dot: the computer-control panic shortcut is unavailable: {error}");
         show_message(app, MessageDialogKind::Warning, computer::PANIC_UNAVAILABLE_TEXT);
     }
 }
@@ -943,7 +943,7 @@ fn register_panic_shortcut(app: &AppHandle) {
 fn toggle_on_press(app: &AppHandle, _: &Shortcut, event: ShortcutEvent) {
     if event.state() == ShortcutState::Pressed {
         if let Err(error) = toggle_panel(app.clone()) {
-            eprintln!("gentle-dot: cannot toggle the panel: {error}");
+            eprintln!("nexo-dot: cannot toggle the panel: {error}");
         }
     }
 }
@@ -953,7 +953,7 @@ fn register_shortcut(app: &AppHandle, shortcut: &str) -> Option<String> {
     let default = config::default_shortcut();
     match app.global_shortcut().on_shortcut(shortcut, toggle_on_press) {
         Ok(()) => return Some(shortcut.to_string()),
-        Err(error) => eprintln!("gentle-dot: shortcut `{shortcut}` is unavailable ({error}); using {default}"),
+        Err(error) => eprintln!("nexo-dot: shortcut `{shortcut}` is unavailable ({error}); using {default}"),
     }
     if shortcut != default && app.global_shortcut().on_shortcut(default, toggle_on_press).is_ok() {
         return Some(default.to_string());
@@ -961,14 +961,14 @@ fn register_shortcut(app: &AppHandle, shortcut: &str) -> Option<String> {
     None
 }
 
-/// A launch of `gentle-dot` (usually `--toggle` from a desktop shortcut) reaches the running app.
+/// A launch of `nexo-dot` (usually `--toggle` from a desktop shortcut) reaches the running app.
 fn handle_launch(app: &AppHandle, args: &[String]) {
     let result = match platform::launch_request(args) {
         LaunchRequest::Toggle => toggle_panel(app.clone()),
         LaunchRequest::Show => show_panel(app),
     };
     if let Err(error) = result {
-        eprintln!("gentle-dot: cannot show the panel: {error}");
+        eprintln!("nexo-dot: cannot show the panel: {error}");
     }
 }
 
@@ -980,12 +980,12 @@ pub fn run() {
         std::env::set_var("GDK_BACKEND", backend);
     }
     let places_windows = !platform::compositor_places_windows(|key| std::env::var(key).ok());
-    // No home folder and no `GENTLE_DOT_DATA_DIR`: there is nowhere to keep anything, and
+    // No home folder and no `NEXO_DOT_DATA_DIR`: there is nowhere to keep anything, and
     // guessing a relative folder is the W22 bug. Fail before a window exists rather than after.
     let config = match config::load_config() {
         Ok(config) => config,
         Err(error) => {
-            eprintln!("gentle-dot: {error}");
+            eprintln!("nexo-dot: {error}");
             std::process::exit(1);
         }
     };
@@ -1045,14 +1045,14 @@ pub fn run() {
                     .with_channel(Arc::new(service))
                     .on_ready(Arc::new(move || {
                         if let Err(error) = announcer.emit(ASSISTANT_READY, ()) {
-                            eprintln!("gentle-dot: cannot tell the windows the assistant is ready: {error}");
+                            eprintln!("nexo-dot: cannot tell the windows the assistant is ready: {error}");
                         }
                     })),
             );
             let (starter, notifier) = (daemon.clone(), handle.clone());
             thread::spawn(move || {
                 if let Err(error) = starter.ensure_running(DAEMON_START_TIMEOUT) {
-                    eprintln!("gentle-dot: {error}");
+                    eprintln!("nexo-dot: {error}");
                     // Another daemon holds the port (S35.2): say so, with the way out, instead of using it.
                     if starter.refusal().is_some() {
                         show_message(&notifier, MessageDialogKind::Warning, &error);
@@ -1099,7 +1099,7 @@ pub fn run() {
                 });
             } else {
                 eprintln!(
-                    "gentle-dot: native Wayland: the desktop places the windows and owns shortcuts; bind `gentle-dot --toggle` (docs/linux-testing.md)"
+                    "nexo-dot: native Wayland: the desktop places the windows and owns shortcuts; bind `nexo-dot --toggle` (docs/linux-testing.md)"
                 );
             }
             // Started by the shortcut while not running: open the panel right away.
@@ -1117,7 +1117,7 @@ pub fn run() {
                 app.state::<Shell>().daemon.stop();
                 #[cfg(windows)]
                 if let Err(reason) = app.state::<Shell>().daemon.stop() {
-                    eprintln!("gentle-dot: Windows shutdown was not confirmed: {reason}");
+                    eprintln!("nexo-dot: Windows shutdown was not confirmed: {reason}");
                 }
             }
         });

@@ -84,7 +84,7 @@ opt-level = 3
 [profile.dev.package.zune-core]
 opt-level = 3
 
-[profile.dev.package.gentle-dot]
+[profile.dev.package.nexo-dot]
 opt-level = 1
 
 # Installing the local voice model (S30.5) hashes a 487 MB download and unpacks 640 MB from

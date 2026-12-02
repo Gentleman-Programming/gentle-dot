@@ -147,7 +147,7 @@ test("crosses a session rotation without a seam, and shows earlier messages on r
 	await say(page, "compact");
 	await expect(page.locator(".message-assistant").last()).toHaveText("Compacted.");
 	await say(page, "compact");
-	// The second compaction rotates the session (GENTLE_DOT_ROTATE_COMPACTIONS=2 in serve.ts).
+	// The second compaction rotates the session (NEXO_DOT_ROTATE_COMPACTIONS=2 in serve.ts).
 	const divider = page.locator(".earlier-divider");
 	await expect(divider).toHaveText("Earlier messages");
 	await say(page, "recall");
@@ -156,7 +156,7 @@ test("crosses a session rotation without a seam, and shows earlier messages on r
 	await expect(page.locator(".message-assistant").last()).toContainText("rotation alpha");
 	await expect(page.locator(".message-user").last()).toHaveText("recall");
 
-	// Only the latest page (4 messages, GENTLE_DOT_HISTORY_PAGE=4) loads after a reload.
+	// Only the latest page (4 messages, NEXO_DOT_HISTORY_PAGE=4) loads after a reload.
 	await page.reload();
 	await expect(page.locator(".message-assistant").last()).toContainText("Recall: ");
 	await expect(divider).toBeVisible();
@@ -240,8 +240,8 @@ test("shows a connector action as an approval card with a preview", async ({ pag
 	await expect(card).toContainText("title: Weekly plan");
 	await expect(card.locator(".ask-message")).toHaveCSS("white-space", "pre-wrap");
 	await expect(card.locator(".ask-message")).toHaveCSS("overflow-y", "auto");
-	await card.screenshot({ path: "/tmp/gentle-dot-t18a/approval-card.png" });
-	await page.screenshot({ path: "/tmp/gentle-dot-t18a/approval-card-panel.png" });
+	await card.screenshot({ path: "/tmp/nexo-dot-t18a/approval-card.png" });
+	await page.screenshot({ path: "/tmp/nexo-dot-t18a/approval-card-panel.png" });
 	await card.getByRole("button", { name: "No" }).click();
 	await expect(card).toBeHidden();
 	await expect(page.locator(".message-assistant").last()).toHaveText("I did not create the page");

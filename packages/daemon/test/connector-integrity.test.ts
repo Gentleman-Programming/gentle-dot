@@ -54,7 +54,7 @@ function canonical(value: unknown): string {
 function expectedMac(keyHex: string, record: Record<string, unknown>): string {
 	const { mac: _mac, ...rest } = record;
 	return createHmac("sha256", Buffer.from(keyHex, "hex"))
-		.update(`gentle-dot/connectors.json/v1\n${canonical(rest)}`)
+		.update(`nexo-dot/connectors.json/v1\n${canonical(rest)}`)
 		.digest("hex");
 }
 

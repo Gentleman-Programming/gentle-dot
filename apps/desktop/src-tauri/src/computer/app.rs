@@ -195,7 +195,7 @@ pub fn start(app: &AppHandle, windows: Arc<dyn Windows>) -> Computer {
     let session = overlay.clone();
     let control = Arc::new(Control::new(move |event: &StateEvent| {
         if let Err(error) = events.emit(STATE_EVENT, event) {
-            eprintln!("gentle-dot: cannot report the computer-control state: {error}");
+            eprintln!("nexo-dot: cannot report the computer-control state: {error}");
         }
         if let Some(item) = events.try_state::<YoloMenuItem>() {
             let _ = item.0.set_checked(event.yolo);
@@ -214,14 +214,14 @@ pub fn start(app: &AppHandle, windows: Arc<dyn Windows>) -> Computer {
             let _ = overlay.send(Overlay::Mark(mark));
         };
         let endpoint = start_helper(app, control.clone(), desktop.clone(), glow, working.clone())
-            .map_err(|error| eprintln!("gentle-dot: computer control is unavailable: {error}"))
+            .map_err(|error| eprintln!("nexo-dot: computer control is unavailable: {error}"))
             .ok();
         watch_timeout(control.clone());
         // Without the overlay, `marks` is dropped: no rings can show, so every call that
         // captures or acts fails before doing anything (S5).
         match build_overlay(app, &number) {
             Ok(window) => run_overlay(app.clone(), window, number, control.clone(), working.clone(), marks),
-            Err(error) => eprintln!("gentle-dot: the computer-control glow is unavailable: {error}"),
+            Err(error) => eprintln!("nexo-dot: the computer-control glow is unavailable: {error}"),
         }
         Computer { control, endpoint, desktop, working }
     }
@@ -230,11 +230,11 @@ pub fn start(app: &AppHandle, windows: Arc<dyn Windows>) -> Computer {
         let desktop: Arc<dyn super::Desktop> = Arc::new(super::win::WinDesktop);
         let glow = move |mark| { let _ = overlay.send(Overlay::Mark(mark)); };
         let endpoint = start_helper(app, control.clone(), desktop.clone(), glow, working.clone())
-            .map_err(|error| eprintln!("gentle-dot: computer control is unavailable: {error}")).ok();
+            .map_err(|error| eprintln!("nexo-dot: computer control is unavailable: {error}")).ok();
         watch_timeout(control.clone());
         match build_glow(app) {
             Ok(window) => run_glow(app.clone(), window, control.clone(), working.clone(), marks),
-            Err(error) => eprintln!("gentle-dot: the computer-control glow is unavailable: {error}"),
+            Err(error) => eprintln!("nexo-dot: the computer-control glow is unavailable: {error}"),
         }
         Computer { control, endpoint, desktop, working }
     }
@@ -323,7 +323,7 @@ fn order_overlay(
         let _ = done.send(());
     });
     queued.map(|()| ordered).map_err(|error| {
-        eprintln!("gentle-dot: cannot show or hide the glow: {error}");
+        eprintln!("nexo-dot: cannot show or hide the glow: {error}");
         error.to_string()
     })
 }
@@ -416,14 +416,14 @@ fn run_overlay(
                         shown = true;
                     }
                     if let Err(error) = app.emit_to(GLOW_WINDOW, GLOW_EVENT, event) {
-                        eprintln!("gentle-dot: cannot draw the glow: {error}");
+                        eprintln!("nexo-dot: cannot draw the glow: {error}");
                     }
                 }
             }
         }
     });
     if let Err(error) = spawned {
-        eprintln!("gentle-dot: the computer-control glow is unavailable: {error}");
+        eprintln!("nexo-dot: the computer-control glow is unavailable: {error}");
     }
 }
 
@@ -445,7 +445,7 @@ fn build_glow(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
 #[cfg(windows)]
 fn run_glow(app: AppHandle, window: tauri::WebviewWindow, control: Arc<Control>, working: Arc<Working>, marks: std::sync::mpsc::Receiver<Overlay>) {
     let Ok(hwnd) = window.hwnd() else {
-        eprintln!("gentle-dot: the computer-control glow is unavailable: no window handle");
+        eprintln!("nexo-dot: the computer-control glow is unavailable: no window handle");
         return;
     };
     let hwnd = hwnd.0 as usize;
@@ -488,13 +488,13 @@ fn run_glow(app: AppHandle, window: tauri::WebviewWindow, control: Arc<Control>,
                     if !shown { super::win::show_overlay(window, true); shown = true; }
                     let event = super::glow::in_css_pixels(event, super::win::display_scale(display));
                     if let Err(error) = app.emit_to(GLOW_WINDOW, GLOW_EVENT, event) {
-                        eprintln!("gentle-dot: cannot draw the glow: {error}");
+                        eprintln!("nexo-dot: cannot draw the glow: {error}");
                     }
                 }
             }
         }
     });
-    if let Err(error) = spawned { eprintln!("gentle-dot: the computer-control glow is unavailable: {error}"); }
+    if let Err(error) = spawned { eprintln!("nexo-dot: the computer-control glow is unavailable: {error}"); }
 }
 
 /// Reports the timeout when it happens, not only at the next tool call.
@@ -594,7 +594,7 @@ pub fn toggle_yolo(app: &AppHandle) {
     std::thread::spawn(move || {
         let on = app.try_state::<Computer>().is_some_and(|c| c.control.yolo(SystemClock.now_ms()));
         if let Err(error) = set_yolo(&app, !on) {
-            eprintln!("gentle-dot: cannot switch yolo mode: {error}");
+            eprintln!("nexo-dot: cannot switch yolo mode: {error}");
         }
     });
 }

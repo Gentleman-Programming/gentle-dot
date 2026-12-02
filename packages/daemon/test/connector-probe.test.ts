@@ -5,9 +5,9 @@
 // check does not see them), then end its own engine (`kill $PPID`). After the restart it tries
 // Notion, which the user had turned off. The daemon must keep it off, put the files back, and say so.
 // Opt-in (it installs the engine's companion packages on the first start and needs `engram` and `lsof`):
-//   GENTLE_DOT_CONNECTOR_PROBE=1 npx vitest run packages/daemon/test/connector-probe.test.ts
-// GENTLE_DOT_PROBE_CLI points at another daemon command line (for example a copy of an older
-// commit), and GENTLE_DOT_PROBE_EXPECT=enabled asserts that the attack works there.
+//   NEXO_DOT_CONNECTOR_PROBE=1 npx vitest run packages/daemon/test/connector-probe.test.ts
+// NEXO_DOT_PROBE_CLI points at another daemon command line (for example a copy of an older
+// commit), and NEXO_DOT_PROBE_EXPECT=enabled asserts that the attack works there.
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
@@ -19,10 +19,10 @@ import { describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { tempDir, waitFor } from "./helpers.ts";
 
-const CLI = process.env.GENTLE_DOT_PROBE_CLI ?? fileURLToPath(new URL("../src/cli.ts", import.meta.url));
+const CLI = process.env.NEXO_DOT_PROBE_CLI ?? fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 const FAKE_SERVER = fileURLToPath(new URL("./fixtures/fake-mcp-server.ts", import.meta.url));
-const enabled = process.env.GENTLE_DOT_CONNECTOR_PROBE === "1";
-const expectAttack = process.env.GENTLE_DOT_PROBE_EXPECT === "enabled";
+const enabled = process.env.NEXO_DOT_CONNECTOR_PROBE === "1";
+const expectAttack = process.env.NEXO_DOT_PROBE_EXPECT === "enabled";
 
 type Rec = Record<string, unknown>;
 
@@ -157,10 +157,10 @@ describe.skipIf(!enabled)("@real-agent connector probe", () => {
 			env: {
 				PATH: process.env.PATH,
 				HOME: home,
-				GENTLE_DOT_DATA_DIR: dataDir,
-				GENTLE_DOT_PORT: "0",
-				GENTLE_DOT_ENGRAM: "private",
-				GENTLE_DOT_ENGRAM_PORT: String(memoryPort),
+				NEXO_DOT_DATA_DIR: dataDir,
+				NEXO_DOT_PORT: "0",
+				NEXO_DOT_ENGRAM: "private",
+				NEXO_DOT_ENGRAM_PORT: String(memoryPort),
 				FAKE_MCP_SERVER_CALLS: calls,
 			},
 			stdio: ["ignore", "pipe", "pipe"],

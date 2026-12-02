@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Removes what setup-debian.sh or setup-arch.sh installed for your user: the launcher, the
 # menu entry, the "Launch at login" entry, and the private Node.js. It never uses sudo.
-# Kept unless you pass --purge: your assistant data in ~/.gentle-dot (sign-ins, chats).
+# Kept unless you pass --purge: your assistant data in ~/.nexo-dot (sign-ins, chats).
 # Never removed: system packages, Rust, and this source tree (the commands are printed).
 # Usage: scripts/linux/uninstall.sh [--yes] [--purge]
 set -euo pipefail
@@ -50,34 +50,34 @@ remove() {
 }
 
 echo "==> Nexo Dot uninstall"
-if pgrep -x gentle-dot >/dev/null 2>&1; then
+if pgrep -x nexo-dot >/dev/null 2>&1; then
 	echo "    Nexo Dot is running. Choose Quit in its tray menu first, then run this again."
 	exit 1
 fi
 
 echo "==> Launcher and menu entries"
-# Only a link into a source tree: never someone else's gentle-dot command.
-if [ -L "$HOME/.local/bin/gentle-dot" ]; then
-	remove "$HOME/.local/bin/gentle-dot"
+# Only a link into a source tree: never someone else's nexo-dot command.
+if [ -L "$HOME/.local/bin/nexo-dot" ]; then
+	remove "$HOME/.local/bin/nexo-dot"
 else
-	echo "    not found: $HOME/.local/bin/gentle-dot (or not a link; left alone)"
+	echo "    not found: $HOME/.local/bin/nexo-dot (or not a link; left alone)"
 fi
-remove "$DATA_HOME/applications/gentle-dot.desktop"
+remove "$DATA_HOME/applications/nexo-dot.desktop"
 remove "$CONFIG_HOME/autostart/Nexo Dot.desktop"
 
 echo "==> Private Node.js"
-remove "$DATA_HOME/gentle-dot"
+remove "$DATA_HOME/nexo-dot"
 
 echo "==> Assistant data"
-if [ "$PURGE" = 1 ] && [ -d "$HOME/.gentle-dot" ]; then
-	echo "    $HOME/.gentle-dot holds your sign-ins, connectors, and chats."
+if [ "$PURGE" = 1 ] && [ -d "$HOME/.nexo-dot" ]; then
+	echo "    $HOME/.nexo-dot holds your sign-ins, connectors, and chats."
 	if confirm "Delete it for good?"; then
-		remove "$HOME/.gentle-dot"
+		remove "$HOME/.nexo-dot"
 	else
-		echo "    kept $HOME/.gentle-dot"
+		echo "    kept $HOME/.nexo-dot"
 	fi
 else
-	echo "    kept $HOME/.gentle-dot (pass --purge to delete it)"
+	echo "    kept $HOME/.nexo-dot (pass --purge to delete it)"
 fi
 
 echo "==> Left in place"
