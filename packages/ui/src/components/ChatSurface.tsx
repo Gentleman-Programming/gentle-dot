@@ -262,14 +262,10 @@ export function ChatSurface({
 									<span>Settings</span>
 								</button>
 							) : null}
-							{panelWindow ? (
-								<>
-									<GlyphButton controls={panelWindow} />
-									<FullscreenButton controls={panelWindow} />
-								</>
-							) : null}
+							{panelWindow ? <GlyphButton controls={panelWindow} /> : null}
 						</div>
 					</div>
+					{panelWindow ? <FullscreenButton controls={panelWindow} /> : null}
 					{onHide ? (
 						<button type="button" className="icon" aria-label="Hide" title="Hide" onClick={onHide}>
 							<MinusIcon />
@@ -546,6 +542,7 @@ function GlyphButton({ controls }: { controls: PanelWindowControls }) {
 			onClick={() => controls.setGlyphHidden(!controls.glyphHidden)}
 		>
 			{controls.glyphHidden ? <EyeIcon /> : <EyeOffIcon />}
+			<span>{label}</span>
 		</button>
 	);
 }
