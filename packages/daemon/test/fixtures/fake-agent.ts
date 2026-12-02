@@ -300,6 +300,11 @@ async function runPrompt(text: string, images?: Rec[]) {
 		endedAnswer(stopReason, "This operation was aborted");
 		return endRun();
 	}
+	// Models listed here fail every answer, like a free model that is down or rate limited.
+	if ((process.env.FAKE_AGENT_FAILING_MODELS ?? "").split(",").includes(String(model.id))) {
+		endedAnswer("error", "429 Too Many Requests");
+		return endRun();
+	}
 	if (text === "fail") {
 		endedAnswer("error", "Gentle Shell provider exploded: 500 Internal Server Error");
 		return endRun();

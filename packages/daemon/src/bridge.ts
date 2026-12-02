@@ -154,6 +154,13 @@ export class DotBridge {
 	private restartAgain = false;
 	/** The running answer is being stopped on purpose, so its end is not an error. */
 	private stopRequested = false;
+	/** The last message sent while idle, kept to ask it again of another model if this one fails. */
+	private lastPrompt: Record<string, unknown> | undefined;
+	/** Models that failed the current message ("provider/id"). */
+	private readonly failedModels = new Set<string>();
+	private fallbackPending = false;
+	/** The engine echoes a retried message; the chat already shows it. */
+	private hideNextUserMessage = false;
 	/** The conversation switch in progress; messages sent meanwhile wait for it. */
 	private switching: Promise<void> = Promise.resolve();
 	/** Messages waiting for the agent, as shown to the user. */
@@ -412,6 +419,10 @@ export class DotBridge {
 								read: (path) => this.engine(() => readFileSync(path)),
 							})
 						: { message: message.text };
+				if (!busy) {
+					this.lastPrompt = prompt;
+					this.failedModels.clear();
+				}
 				this.sending += 1;
 				try {
 					await this.supervisor.request(
@@ -1045,6 +1056,54 @@ export class DotBridge {
 			.catch((error: Error) => this.log(`could not list models: ${error.message}`));
 	}
 
+	/**
+	 * The running model failed before answering: switch to the next model of a connected account
+	 * that has not failed this message, and ask it again. Once every model has failed, the chat
+	 * shows the error as before.
+	 */
+	private async retryWithNextModel(): Promise<void> {
+		const prompt = this.lastPrompt;
+		const failAll = () => {
+			this.lastPrompt = undefined;
+			this.broadcast({
+				type: "message_done",
+				messageId: `m${++this.nextMessage}`,
+				text: "",
+				error: ANSWER_FAILED,
+			});
+			this.refreshState();
+		};
+		try {
+			const running = await this.runningModel();
+			if (running) this.failedModels.add(`${running.provider}/${running.id}`);
+			const available = await this.supervisor.request({ type: "get_available_models" });
+			const choices = toModelChoices(available.data);
+			const start = running
+				? choices.findIndex((m) => m.provider === running.provider && m.id === running.id) + 1
+				: 0;
+			const ordered = [...choices.slice(start), ...choices.slice(0, start)];
+			const next = ordered.find((m) => !this.failedModels.has(`${m.provider}/${m.id}`));
+			if (!prompt || !next) return failAll();
+			this.broadcast({
+				type: "toast",
+				level: "info",
+				message: `${running ? running.id : "The model"} did not answer; trying ${next.name}.`,
+			});
+			const outcome = await this.liveSwitch.switchTo({ model: `${next.provider}/${next.id}` });
+			if (outcome === "failed") {
+				this.failedModels.add(`${next.provider}/${next.id}`);
+				return this.retryWithNextModel();
+			}
+			this.afterModelSwitch();
+			this.hideNextUserMessage = true;
+			await this.supervisor.request({ type: "prompt", ...prompt });
+		} catch (error) {
+			this.hideNextUserMessage = false;
+			this.log(`could not retry with another model: ${(error as Error).message}`);
+			failAll();
+		}
+	}
+
 	/** A new running model: the picker, and the connectors' image note (S24.5), follow it. */
 	private afterModelSwitch(): void {
 		this.broadcastModels();
@@ -1222,6 +1281,11 @@ export class DotBridge {
 				this.clearQueue();
 				// The title of a new conversation comes from its first message.
 				this.broadcast(this.conversationsPayload());
+				if (this.fallbackPending) {
+					this.fallbackPending = false;
+					void this.retryWithNextModel();
+					break;
+				}
 				this.settleModelSwitch();
 				if (this.restartPending) this.restartAgent();
 				else if (this.sending > 0) this.rotationDeferred = true;
@@ -1255,7 +1319,9 @@ export class DotBridge {
 
 	private onMessageStart(event: AgentRecord): void {
 		const message = event.message as { role?: string } | undefined;
-		if (message?.role === "user") {
+		if (message?.role === "user" && this.hideNextUserMessage) {
+			this.hideNextUserMessage = false;
+		} else if (message?.role === "user") {
 			const { text, attachments } = splitAttachments(textOf(message));
 			this.broadcast({
 				type: "user_message",
@@ -1286,6 +1352,12 @@ export class DotBridge {
 			this.broadcast({ type: "message_done", messageId, text, stopped: true });
 		} else if (message.stopReason === "error") {
 			this.log(`assistant error: ${message.errorMessage ?? "unknown"}`);
+			// Nothing answered yet: try the next model once the run settles, instead of failing.
+			if (!text && this.lastPrompt && !this.queued()) {
+				this.fallbackPending = true;
+				this.assistantId = undefined;
+				return;
+			}
 			this.broadcast({ type: "message_done", messageId, text, error: ANSWER_FAILED });
 		} else {
 			this.broadcast({ type: "message_done", messageId, text });

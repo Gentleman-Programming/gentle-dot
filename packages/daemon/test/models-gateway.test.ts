@@ -23,7 +23,7 @@ const lines = (file: string) =>
 				.map((line) => JSON.parse(line) as Record<string, unknown>)
 		: [];
 
-async function setup() {
+async function setup(env: Record<string, string> = {}) {
 	const dataDir = tempDir();
 	const agentHome = join(dataDir, "agent");
 	const commandsFile = join(dataDir, "commands.jsonl");
@@ -40,6 +40,7 @@ async function setup() {
 			...process.env,
 			FAKE_AGENT_COMMANDS_FILE: commandsFile,
 			FAKE_AGENT_PROMPTS_FILE: promptsFile,
+			...env,
 		},
 		agentHome,
 		profilesImportPath: join(tempDir(), "profiles.json"),
@@ -173,6 +174,26 @@ describe("the in-chat model picker (S32)", () => {
 		const c = await connect(d);
 		expect(c.messages.find((m) => m.type === "ready")).toMatchObject({ model: "Other Big" });
 		expect(a.messages.some((m) => m.type === "error")).toBe(false);
+	});
+
+	it("moves on to the next model when one does not answer, until one does", async () => {
+		const { d, prompts } = await setup({ FAKE_AGENT_FAILING_MODELS: "fake-model" });
+		const client = await connect(d);
+		client.send({ type: "send", text: "hola" });
+		const done = await client.find("message_done", (m) => m.text === "Echo: hola");
+		expect(done.error).toBeUndefined();
+		await client.find("models", (m) => m.current?.id === "fake-fast");
+		expect(client.messages.filter((m) => m.type === "user_message")).toHaveLength(1);
+		expect(client.messages.some((m) => m.type === "message_done" && m.error !== undefined)).toBe(false);
+		expect(prompts().map((p) => p.message)).toEqual(["hola", "hola"]);
+	});
+
+	it("shows the error once every model has failed", async () => {
+		const { d } = await setup({ FAKE_AGENT_FAILING_MODELS: "fake-model,fake-fast,big" });
+		const client = await connect(d);
+		client.send({ type: "send", text: "hola" });
+		await client.find("message_done", (m) => m.error !== undefined);
+		expect(client.messages.filter((m) => m.type === "user_message")).toHaveLength(1);
 	});
 
 	it("changes only the model when no thinking level is given, keeping the saved thinking default", async () => {
