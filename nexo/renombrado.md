@@ -72,7 +72,16 @@ Tras cada fase: `pnpm test` y arrancar la app en Windows.
   `productName` y la identidad del asistente (`packages/daemon/src/identity.md`).
   Docs y README quedan para la fase 5.
 - Logos recibidos en `D:\NexoWorld\diseno\marca\` (Dot y Forge en una imagen,
-  Hydra aparte, e idea de torre). Hay que recortarlos y generar `.ico`/PNG.
+  Hydra aparte, e idea de torre).
+- Iconos de Nexo Dot hechos: `docs/brand/nexo-dot-source.png` (recortado de la
+  imagen y escalado a 1024; algo blando, sustituir si llega un original
+  grande), `docs/brand/nexo-dot-glyph.svg` (glifo `>_` para bandeja y favicon,
+  en ámbar). `apps/desktop/scripts/make-icon.mjs` usa ambos. Regenerar:
+  `node scripts/make-icon.mjs` y `tauri icon` (ver README de apps/desktop).
+- La rosa del Dot flotante sustituida por el glifo `>_` en
+  `packages/ui/src/rose/strokes.ts` (mismas animaciones). Los nombres internos
+  `Rose`, `rose-*` se renombran en la fase 2. `docs/brand/rose-*` sigue en el
+  repo hasta la fase 5.
 
 ## Tests en Windows (para saber qué es normal)
 
@@ -85,6 +94,8 @@ Tras cada fase: `pnpm test` y arrancar la app en Windows.
 ## Falta
 
 - [x] Rama `nexo-dot/renombrado`.
-- [ ] Iconos de Nexo Dot recortados e integrados; sustituir la rosa.
+- [x] Iconos de Nexo Dot integrados; rosa sustituida por `>_`.
+- [x] Dot flotante comprobado en el navegador (todos los estados animan).
+- [ ] Fase 4: el neón del Dot pasa del rosa de Gentle al ámbar del icono.
 - [ ] Fases 2–5.
 - [ ] Decidir backend: Node actual vs Java/Spring (ver ecosistema.md).
