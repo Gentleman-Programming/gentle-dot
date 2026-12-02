@@ -22,11 +22,13 @@ import {
 	EyeIcon,
 	EyeOffIcon,
 	MinusIcon,
+	MoreIcon,
 	PlusIcon,
 	ProfilesIcon,
 	SettingsIcon,
 	SpeakerIcon,
 	SpeakerOffIcon,
+	TrashIcon,
 } from "./icons.tsx";
 import { MessageList } from "./MessageList.tsx";
 import { ModelPicker } from "./ModelPicker.tsx";
@@ -122,6 +124,7 @@ export function ChatSurface({
 		setShowSettings(true);
 	};
 	const [showConversations, setShowConversations] = useState(false);
+	const [showMenu, setShowMenu] = useState(false);
 	const voice = useVoice(state, send);
 	const attachments = useAttachments(upload);
 	/** Files are being dragged over the chat. */
@@ -175,14 +178,108 @@ export function ChatSurface({
 			data-state={state.agentState}
 			{...dropHandlers}
 		>
-			<header className="chat-header" data-tauri-drag-region={variant === "panel" ? "" : undefined}>
-				<span className={`state-dot state-${state.agentState}`} aria-hidden="true" />
-				{conversations ? (
-					<>
-						<h1 className="gradient-text">{activeTitle(state)}</h1>
+			<div className={`chat-top${showConversations ? " chat-top-pinned" : ""}`}>
+				<header className="chat-header" data-tauri-drag-region={variant === "panel" ? "" : undefined}>
+					<span className={`state-dot state-${state.agentState}`} aria-hidden="true" />
+					<h1 className="assistant-name">
+						<DotGlyph />
+						<span className="gradient-text">Nexo Dot</span>
+					</h1>
+					{conversations ? (
 						<button
 							type="button"
 							className="icon"
+							aria-label="New conversation"
+							title="New conversation"
+							disabled={!ready}
+							onClick={() => switchTo({ type: "new_conversation" })}
+						>
+							<PlusIcon />
+						</button>
+					) : null}
+					{voice.mic ? <MuteButton voice={voice} /> : null}
+					{/* biome-ignore lint/a11y/noStaticElementInteractions: closes the menu when focus leaves it */}
+					<div
+						className={`header-menu${showMenu ? " header-menu-open" : ""}`}
+						onBlur={(event) => {
+							if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setShowMenu(false);
+						}}
+					>
+						<button
+							type="button"
+							className="icon"
+							aria-label="More"
+							title="More"
+							aria-haspopup="menu"
+							aria-expanded={showMenu}
+							onClick={() => setShowMenu(!showMenu)}
+						>
+							<MoreIcon />
+						</button>
+						{/* Always in the page (hidden by CSS while closed) so each action keeps its own button. */}
+						{/* biome-ignore lint/a11y/useKeyWithClickEvents: clicks bubble from the item buttons, which handle keys */}
+						<div className="header-menu-items" role="menu" onClick={() => setShowMenu(false)}>
+							<button
+								type="button"
+								className="icon"
+								aria-label="Accounts"
+								title="Accounts"
+								onClick={openAccounts}
+							>
+								<AccountsIcon />
+								<span>Accounts</span>
+							</button>
+							<button
+								type="button"
+								className="icon"
+								aria-label="Profiles"
+								title="Profiles"
+								onClick={openProfiles}
+							>
+								<ProfilesIcon />
+								<span>Profiles</span>
+							</button>
+							<button
+								type="button"
+								className="icon"
+								aria-label="Connectors"
+								title="Connectors"
+								onClick={openConnectors}
+							>
+								<ConnectorsIcon />
+								<span>Connectors</span>
+							</button>
+							{settings ? (
+								<button
+									type="button"
+									className="icon"
+									aria-label="Settings"
+									title="Settings"
+									aria-expanded={settingsShown}
+									onClick={() => (settingsShown ? setShowSettings(false) : openSettings())}
+								>
+									<SettingsIcon />
+									<span>Settings</span>
+								</button>
+							) : null}
+							{panelWindow ? (
+								<>
+									<GlyphButton controls={panelWindow} />
+									<FullscreenButton controls={panelWindow} />
+								</>
+							) : null}
+						</div>
+					</div>
+					{onHide ? (
+						<button type="button" className="icon" aria-label="Hide" title="Hide" onClick={onHide}>
+							<MinusIcon />
+						</button>
+					) : null}
+				</header>
+				{conversations ? (
+					<div className="conversation-bar">
+						<button
+							type="button"
 							aria-label="Conversations"
 							title="Conversations"
 							aria-expanded={showConversations}
@@ -192,66 +289,14 @@ export function ChatSurface({
 							}}
 						>
 							<ConversationsIcon />
+							<h2>{activeTitle(state)}</h2>
+							<span className="conversation-bar-chevron" aria-hidden="true">
+								▾
+							</span>
 						</button>
-					</>
-				) : (
-					<h1 className="assistant-name">
-						<DotGlyph />
-						<span className="gradient-text">Nexo Dot</span>
-					</h1>
-				)}
-				<button type="button" className="icon" aria-label="Accounts" title="Accounts" onClick={openAccounts}>
-					<AccountsIcon />
-				</button>
-				<button type="button" className="icon" aria-label="Profiles" title="Profiles" onClick={openProfiles}>
-					<ProfilesIcon />
-				</button>
-				<button
-					type="button"
-					className="icon"
-					aria-label="Connectors"
-					title="Connectors"
-					onClick={openConnectors}
-				>
-					<ConnectorsIcon />
-				</button>
-				{voice.mic ? <MuteButton voice={voice} /> : null}
-				{conversations ? (
-					<button
-						type="button"
-						className="icon"
-						aria-label="New conversation"
-						title="New conversation"
-						disabled={!ready}
-						onClick={() => switchTo({ type: "new_conversation" })}
-					>
-						<PlusIcon />
-					</button>
+					</div>
 				) : null}
-				{settings ? (
-					<button
-						type="button"
-						className="icon"
-						aria-label="Settings"
-						title="Settings"
-						aria-expanded={settingsShown}
-						onClick={() => (settingsShown ? setShowSettings(false) : openSettings())}
-					>
-						<SettingsIcon />
-					</button>
-				) : null}
-				{panelWindow ? (
-					<>
-						<GlyphButton controls={panelWindow} />
-						<FullscreenButton controls={panelWindow} />
-					</>
-				) : null}
-				{onHide ? (
-					<button type="button" className="icon" aria-label="Hide" title="Hide" onClick={onHide}>
-						<MinusIcon />
-					</button>
-				) : null}
-			</header>
+			</div>
 
 			{computer?.session ? (
 				<ComputerBanner session={computer.session} yolo={computer.yolo !== undefined} stop={computer.stop} />
@@ -262,20 +307,35 @@ export function ChatSurface({
 					<p className="eyebrow">Conversations</p>
 					{state.conversations.length === 0 ? <p className="muted">No conversations yet.</p> : null}
 					{state.conversations.map((conversation) => (
-						<button
-							key={conversation.id}
-							type="button"
-							className={conversation.id === state.conversationId ? "active" : ""}
-							onClick={() => {
-								if (conversation.id === state.conversationId) setShowConversations(false);
-								else switchTo({ type: "open_conversation", conversationId: conversation.id });
-							}}
-						>
-							<span>{conversation.title}</span>
-							<time dateTime={conversation.updatedAt}>
-								{new Date(conversation.updatedAt).toLocaleString()}
-							</time>
-						</button>
+						<div key={conversation.id} className="conversation-row">
+							<button
+								type="button"
+								className={conversation.id === state.conversationId ? "active" : ""}
+								onClick={() => {
+									if (conversation.id === state.conversationId) setShowConversations(false);
+									else switchTo({ type: "open_conversation", conversationId: conversation.id });
+								}}
+							>
+								<span>{conversation.title}</span>
+								<time dateTime={conversation.updatedAt}>
+									{new Date(conversation.updatedAt).toLocaleString()}
+								</time>
+							</button>
+							<button
+								type="button"
+								className="icon conversation-delete"
+								aria-label="Delete conversation"
+								title="Delete conversation"
+								disabled={!ready}
+								onClick={() => {
+									if (window.confirm(`Delete "${conversation.title}"?`)) {
+										send({ type: "delete_conversation", conversationId: conversation.id });
+									}
+								}}
+							>
+								<TrashIcon />
+							</button>
+						</div>
 					))}
 				</nav>
 			) : null}

@@ -155,6 +155,22 @@ export function DotGlyph() {
 	);
 }
 
+export function TrashIcon() {
+	return (
+		<Icon>
+			<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+		</Icon>
+	);
+}
+
+export function MoreIcon() {
+	return (
+		<Icon>
+			<path d="M5 12h.01M12 12h.01M19 12h.01" />
+		</Icon>
+	);
+}
+
 export function MinusIcon() {
 	return (
 		<Icon>

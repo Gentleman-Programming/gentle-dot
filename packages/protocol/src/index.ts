@@ -354,6 +354,8 @@ export type ClientMessage =
 	| { type: "new_conversation" }
 	| { type: "list_conversations" }
 	| { type: "open_conversation"; conversationId: string }
+	/** Moves a conversation out of the list (to `deleted-conversations`, recoverable by hand). */
+	| { type: "delete_conversation"; conversationId: string }
 	| { type: "get_history" }
 	/** The page of messages before `before`, the id of the oldest message the window shows. */
 	| { type: "get_earlier"; before: string }
@@ -640,6 +642,10 @@ export function parseClientMessage(raw: string): ClientMessage | undefined {
 		case "open_conversation":
 			return isString(m.conversationId)
 				? { type: "open_conversation", conversationId: m.conversationId }
+				: undefined;
+		case "delete_conversation":
+			return isString(m.conversationId)
+				? { type: "delete_conversation", conversationId: m.conversationId }
 				: undefined;
 		case "profile_save": {
 			const roles = parseProfileRoles(m.roles);

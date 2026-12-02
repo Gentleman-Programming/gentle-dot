@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
 	type AgentState,
 	APP_REQUIRED,
@@ -26,6 +26,7 @@ import { APPROVAL_WAIT_MS, type AppApproval, type AppLink } from "./app-channel.
 import type { AuthManager } from "./auth.ts";
 import type { ConnectorManager, ConnectorRefusal } from "./connectors.ts";
 import {
+	archiveConversation,
 	conversationIdOf,
 	type HistoryPage,
 	listConversations,
@@ -494,6 +495,28 @@ export class DotBridge {
 					);
 					this.afterConversationChange(await this.currentHistory());
 				});
+				return;
+			}
+			case "delete_conversation": {
+				if (!this.conversationsOn(client)) return;
+				const path = this.engine(() => resolveConversation(this.sessionDir, message.conversationId));
+				if (!path) {
+					this.deliver(client, {
+						type: "error",
+						code: "conversation_not_found",
+						message: "That conversation does not exist.",
+					});
+					return;
+				}
+				// The open conversation is left first, so the engine never writes to a moved file.
+				if (this.supervisor.sessionFile && resolve(this.supervisor.sessionFile) === resolve(path)) {
+					await this.changeConversation(async () => {
+						await this.switchAfterStop(() => this.supervisor.request({ type: "new_session" }));
+						this.afterConversationChange();
+					});
+				}
+				this.engine(() => archiveConversation(this.sessionDir, path));
+				this.broadcast(this.conversationsPayload());
 				return;
 			}
 			case "auth_list":

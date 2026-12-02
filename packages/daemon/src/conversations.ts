@@ -1,14 +1,16 @@
 import {
 	closeSync,
 	existsSync,
+	mkdirSync,
 	openSync,
 	readdirSync,
 	readFileSync,
 	readSync,
 	realpathSync,
+	renameSync,
 	statSync,
 } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import type { Activity, ConversationSummary, HistoryMessage } from "@nexo-dot/protocol";
 import { describeTool, textOf } from "./presentation.ts";
 import { splitAttachments } from "./uploads.ts";
@@ -60,6 +62,16 @@ export function resolveConversation(sessionDir: string, id: string): string | un
 	const real = realpathSync(path);
 	if (!real.startsWith(realpathSync(root) + sep)) return undefined;
 	return statSync(real).isFile() ? path : undefined;
+}
+
+/**
+ * Takes a conversation out of the list by moving its file to `deleted-conversations` next to the
+ * sessions folder: gone from the app, still recoverable by hand.
+ */
+export function archiveConversation(sessionDir: string, path: string): void {
+	const trash = join(dirname(resolve(sessionDir)), "deleted-conversations");
+	mkdirSync(trash, { recursive: true });
+	renameSync(path, join(trash, `${Date.now()}_${basename(path)}`));
 }
 
 function titleOf(path: string): string {

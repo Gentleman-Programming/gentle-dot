@@ -42,7 +42,7 @@ const box = () => screen.getByRole("textbox", { name: "Message" });
 describe("header icons", () => {
 	it("uses one set of 18 px stroke SVG icons with names and tooltips instead of text glyphs", () => {
 		const { container } = render(<Harness initial={ready} send={vi.fn()} />);
-		const names = ["Conversations", "Accounts", "Profiles", "New conversation", "Hide"];
+		const names = ["New conversation", "More", "Hide"];
 		for (const name of names) {
 			const button = screen.getByRole("button", { name });
 			expect(button).toHaveAttribute("title", name);

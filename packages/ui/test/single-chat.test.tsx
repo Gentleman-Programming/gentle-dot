@@ -50,7 +50,7 @@ describe("one continuous chat", () => {
 		render(<ChatSurface variant="web" state={withList} send={vi.fn()} dismiss={vi.fn()} />);
 		expect(screen.getByRole("button", { name: "New conversation" })).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Conversations" })).toBeInTheDocument();
-		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("New conversation");
+		expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("New conversation");
 	});
 });
 
