@@ -8,7 +8,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 const KEY = "nexo-dot-window-opacity";
 
 export const OPACITY_MIN = 0;
-export const OPACITY_MAX = 95;
+export const OPACITY_MAX = 100;
 export const OPACITY_DEFAULT = 45;
 
 export function windowOpacity(): number {

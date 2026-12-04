@@ -9,8 +9,11 @@
 	},
 	"dependencies": {
 		"@nexo-dot/protocol": "workspace:*",
+		"@nexo/theme": "link:..\\..\\..\\nexo-theme",
 		"@tauri-apps/api": "^2.12.1",
+		"@tauri-apps/plugin-fs": "^2.8.0",
 		"@tauri-apps/plugin-opener": "^2.7.0",
+		"lucide-react": "^0.546.0",
 		"react": "^19.3.0",
 		"react-dom": "^19.3.0",
 		"react-markdown": "^10.1.0",

@@ -1,4 +1,6 @@
+import { PanelApariencia } from "@nexo/theme";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { almacen } from "../almacen-temas.ts";
 import { loadMemory, type MemoryMode, saveMemory } from "../memory.ts";
 import {
 	formatShortcut,
@@ -206,6 +208,12 @@ export function SettingsPanel({ close }: { close: () => void }) {
 				>
 					Reset to default
 				</button>
+			</section>
+
+			<section className="provider-section" aria-labelledby="settings-apariencia">
+				<h3 id="settings-apariencia">Apariencia</h3>
+				{/* La opacidad del cristal la lleva el control propio de Dot (más abajo). */}
+				<PanelApariencia app="dot" almacen={almacen} cristalPropio />
 			</section>
 
 			<section className="provider-section" aria-labelledby="settings-opacity">

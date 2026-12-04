@@ -35,6 +35,7 @@ ureq = { version = "2.12", default-features = false, features = ["tls", "proxy-f
 sha2 = "0.10"
 tar = { version = "0.4", default-features = false }
 bzip2 = "0.6"
+tauri-plugin-fs = { version = "2.8.0", features = ["watch"] }
 
 # Private daemon transport/lifecycle (T1); pinned to the version already in Cargo.lock.
 [target.'cfg(windows)'.dependencies]

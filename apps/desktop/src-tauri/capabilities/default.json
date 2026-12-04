@@ -59,6 +59,24 @@
 			"permissions": ["allow-connector-command"]
 		},
 		{
+			"identifier": "temas",
+			"description": "Temas compartidos de Nexo World (@nexo/theme): leer, guardar y vigilar solo la carpeta ~/.nexo/themes.",
+			"windows": ["dot", "panel"],
+			"permissions": [
+				"fs:allow-read-dir",
+				"fs:allow-read-text-file",
+				"fs:allow-write-text-file",
+				"fs:allow-remove",
+				"fs:allow-mkdir",
+				"fs:allow-watch",
+				"fs:allow-unwatch",
+				{
+					"identifier": "fs:scope",
+					"allow": [{ "path": "$HOME/.nexo/themes" }, { "path": "$HOME/.nexo/themes/*" }]
+				}
+			]
+		},
+		{
 			"identifier": "glow",
 			"description": "What the computer-control glow overlay (S28) may call: listening to the glow, working, and session events, and acknowledging that the working rings are on screen; nothing else.",
 			"windows": ["glow"],

@@ -1,3 +1,4 @@
+import { FondoAnimado } from "@nexo/theme";
 import type { ClientMessage } from "@nexo-dot/protocol";
 import { type DragEvent, useState } from "react";
 import { openUrl as openExternal } from "../desktop.ts";
@@ -178,6 +179,7 @@ export function ChatSurface({
 			data-state={state.agentState}
 			{...dropHandlers}
 		>
+			<FondoAnimado />
 			<div className={`chat-top${showConversations ? " chat-top-pinned" : ""}`}>
 				<header className="chat-header" data-tauri-drag-region={variant === "panel" ? "" : undefined}>
 					<span className={`state-dot state-${state.agentState}`} aria-hidden="true" />
