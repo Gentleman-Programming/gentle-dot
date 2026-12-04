@@ -1,0 +1,19 @@
+/* Tokens propios de Nexo Dot, encima de los comunes (nexo-core/diseno/tokens.css, cargados con @nexo/tokens.css). */
+:root {
+	--nexo-accent: var(--nexo-app-dot);
+	--nexo-neon: var(--nexo-app-dot-neon);
+	--nexo-core: var(--nexo-app-dot-core);
+
+	/* Paleta «Miel»: fondos cálidos sin el tono rosado de la base común. */
+	--nexo-bg: #1a150c;
+	--nexo-surface: #241d10;
+	--nexo-surface-2: #2a2214;
+	--nexo-line: #3d3018;
+	--nexo-text: #f7f1e6;
+	--nexo-text-muted: #a89a80;
+	--nexo-accent-ink: #1a150c;
+	--nexo-bg-glass: color-mix(in srgb, var(--nexo-bg) 82%, transparent);
+	--nexo-glass-window: color-mix(in srgb, var(--nexo-bg) 42%, transparent);
+	--nexo-glass-panel: color-mix(in srgb, var(--nexo-surface) 30%, transparent);
+	--nexo-glass-line: color-mix(in srgb, var(--nexo-app-dot) 14%, transparent);
+}

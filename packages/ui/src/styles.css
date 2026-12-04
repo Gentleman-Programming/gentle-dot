@@ -1,8 +1,9 @@
-@import "./nexo-tokens.css";
+@import "@nexo/tokens.css";
+@import "./dot-tokens.css";
 
 /* Nexo Dot styles on the Nexo World tokens. Dark only. */
 :root {
-	/* Nexo World tokens (nexo-tokens.css); the names below are the ones this UI uses. */
+	/* Nexo World tokens (nexo-core/diseno/tokens.css + dot-tokens.css); the names below are the ones this UI uses. */
 	--bg: var(--nexo-bg);
 	--bg-glass: var(--nexo-bg-glass);
 	--surface: var(--nexo-surface);
@@ -538,8 +539,6 @@ textarea:focus {
 	border: 1px solid var(--nexo-glass-line);
 	border-radius: var(--radius);
 	overflow: hidden;
-	backdrop-filter: blur(var(--nexo-glass-blur)) saturate(1.3);
-	-webkit-backdrop-filter: blur(var(--nexo-glass-blur)) saturate(1.3);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -577,8 +576,6 @@ html[data-os="windows"][data-surface="panel"] .chat-panel {
 	padding: 10px 10px 10px 16px;
 	background: var(--nexo-glass-panel);
 	border-bottom: 1px solid var(--nexo-glass-line);
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
 }
 
 .chat-header h1 {
@@ -654,8 +651,6 @@ html[data-os="windows"][data-surface="panel"] .chat-panel {
 	padding: 6px 10px;
 	background: var(--nexo-glass-panel);
 	border-bottom: 1px solid var(--nexo-glass-line);
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
 	transform: translateY(-100%);
 	opacity: 0;
 	visibility: hidden;
