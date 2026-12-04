@@ -172,9 +172,18 @@ function agentConfig(env: NodeJS.ProcessEnv, dataDir: string) {
 	return { agentCommand: process.execPath, agentArgs: [bundledGentleShell(env)], agentHome };
 }
 
-/** Resolves configuration from environment variables, then `~/.nexo-dot/config.json`, then defaults. */
+/**
+ * Where Dot keeps its data when nothing names a folder (nexo-core `reglas/stack.md`, «Datos»): the
+ * repo's `datos/`, the same folder the desktop shell uses in development. The shell always passes
+ * `NEXO_DOT_DATA_DIR`, so this only applies to a daemon started by hand from the repo.
+ */
+export function defaultDataDir(): string {
+	return fileURLToPath(new URL("../../../datos", import.meta.url));
+}
+
+/** Resolves configuration from environment variables, then `<data dir>/config.json`, then defaults. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): DotConfig {
-	const dataDir = resolve(expandHome(env.NEXO_DOT_DATA_DIR ?? "~/.nexo-dot"));
+	const dataDir = resolve(env.NEXO_DOT_DATA_DIR ? expandHome(env.NEXO_DOT_DATA_DIR) : defaultDataDir());
 	const file = readFileConfig(dataDir);
 	// The engine always works in its own workspace, which names its memory project; a
 	// folder the user chose is passed to the engine as the place to work in.

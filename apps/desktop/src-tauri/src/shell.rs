@@ -708,6 +708,7 @@ fn build_windows(
     glyph_hidden: bool,
 ) -> tauri::Result<()> {
     let dot = WebviewWindowBuilder::new(app, DOT, WebviewUrl::App("index.html?surface=dot".into()))
+        .data_directory(config::webview_dir(&config.data_dir))
         .title(DOT_TITLE)
         .inner_size(DOT_SIZE.0, DOT_SIZE.1)
         .transparent(true)
@@ -733,6 +734,7 @@ fn build_windows(
     // material, so the UI's own background and the system backdrop can never disagree.
     let effect = Os::CURRENT.panel_effect(platform::WindowsBackdrop::current());
     let panel = WebviewWindowBuilder::new(app, PANEL, WebviewUrl::App(platform::panel_url(effect).into()))
+        .data_directory(config::webview_dir(&config.data_dir))
         .title(PANEL_TITLE)
         .inner_size(PANEL_SIZE.0, PANEL_SIZE.1)
         .transparent(true)
@@ -987,6 +989,35 @@ fn handle_launch(app: &AppHandle, args: &[String]) {
     }
 }
 
+/// Fixes the data dir for this process and its children (the daemon reads `NEXO_DOT_DATA_DIR`),
+/// then, for the portable dir only, moves in what older builds left in `~/.nexo-dot` and the
+/// Tauri app-data folders (`migrate.rs`). An error is reported, never fatal (see `run`).
+fn bring_in_legacy_data() -> Result<(), String> {
+    let data = config::data_dir_now()?;
+    std::env::set_var("NEXO_DOT_DATA_DIR", &data);
+    if data != config::default_data_dir() {
+        return Ok(()); // a folder named on purpose (server, tests): nothing to migrate into it
+    }
+    let env = |key: &str| std::env::var_os(key).filter(|value| !value.is_empty()).map(PathBuf::from);
+    let identifier = "dev.jenpay.nexo-dot";
+    let (sources, backup) = crate::migrate::legacy_sources(
+        config::legacy_data_dir(Os::CURRENT, |key| std::env::var_os(key)),
+        if cfg!(windows) { env("APPDATA").map(|dir| dir.join(identifier)) } else { None },
+        if cfg!(windows) { env("LOCALAPPDATA").map(|dir| dir.join(identifier)) } else { None },
+    );
+    match crate::migrate::migrate(&data, &sources, &backup, crate::migrate::process_alive)? {
+        crate::migrate::Outcome::OldDaemonRunning { folder, pid } => Err(format!(
+            "Nexo Dot no ha podido traer aún sus datos a {}: hay un asistente antiguo funcionando sobre {} (proceso {pid}). Ciérralo (o reinicia el equipo) y vuelve a abrir Nexo Dot. No se ha tocado nada.",
+            data.display(),
+            folder.display()
+        )),
+        outcome => {
+            eprintln!("nexo-dot: data dir {} ({outcome:?})", data.display());
+            Ok(())
+        }
+    }
+}
+
 pub fn run() {
     // GNOME on Wayland: run under XWayland so the Dot can place itself, stay on top, and snap.
     // This must happen before GTK starts.
@@ -997,6 +1028,14 @@ pub fn run() {
     let places_windows = !platform::compositor_places_windows(|key| std::env::var(key).ok());
     // No home folder and no `NEXO_DOT_DATA_DIR`: there is nowhere to keep anything, and
     // guessing a relative folder is the W22 bug. Fail before a window exists rather than after.
+    // Never keeps Dot from starting: a migration that cannot run now says why and is tried again
+    // on the next start; nothing old is touched either way.
+    if let Err(error) = bring_in_legacy_data() {
+        eprintln!("nexo-dot: {error}");
+        crate::alert::tell("Nexo Dot", &format!("{error}
+
+Nexo Dot arranca igualmente; lo volverá a intentar en el próximo arranque."), false);
+    }
     let config = match config::load_config() {
         Ok(config) => config,
         Err(error) => {
@@ -1011,7 +1050,7 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        // Temas compartidos en ~/.nexo/themes (permisos en capabilities/default.json, capacidad "temas").
+        // Temas compartidos: la capability "temas" concede los comandos de fs; la carpeta la abre setup.
         .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
             connection_info,
@@ -1041,12 +1080,21 @@ pub fn run() {
             voice::voice_model_status,
             voice::voice_model_download,
             voice::voice_model_cancel,
-            voice::voice_model_remove
+            voice::voice_model_remove,
+            crate::temas::ruta_temas
         ])
         .setup(move |app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let handle = app.handle().clone();
+
+            // Carpeta común de temas: su ruta depende de dónde esté Nexo, así que el alcance de fs
+            // se da aquí y no en la capability.
+            if let Some(temas) = crate::temas::temas_dir() {
+                use tauri_plugin_fs::FsExt;
+                std::fs::create_dir_all(&temas)?;
+                app.fs_scope().allow_directory(&temas, true)?;
+            }
 
             // Computer control first: a daemon this app spawns gets the helper over its channel.
             let computer = computer::start(&handle, Arc::new(ShellWindows(handle.clone())));

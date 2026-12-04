@@ -431,6 +431,7 @@ fn run_overlay(
 #[cfg(windows)]
 fn build_glow(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
     let window = tauri::WebviewWindowBuilder::new(app, GLOW_WINDOW, tauri::WebviewUrl::App("index.html?surface=glow".into()))
+        .data_directory(crate::config::webview_dir(&crate::config::data_dir_now()?))
         .title(GLOW_TITLE).inner_size(1.0, 1.0).position(0.0, 0.0).transparent(true)
         .decorations(false).always_on_top(true).resizable(false).skip_taskbar(true)
         .shadow(false).focused(false).focusable(false).visible(false).build().map_err(|error| error.to_string())?;

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ruta-temas"
+description = "Enables the ruta_temas command without any pre-configured scope."
+commands.allow = ["ruta_temas"]
+
+[[permission]]
+identifier = "deny-ruta-temas"
+description = "Denies the ruta_temas command without any pre-configured scope."
+commands.deny = ["ruta_temas"]

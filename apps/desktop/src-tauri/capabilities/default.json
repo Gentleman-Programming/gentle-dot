@@ -60,7 +60,7 @@
 		},
 		{
 			"identifier": "temas",
-			"description": "Temas compartidos de Nexo World (@nexo/theme): leer, guardar y vigilar solo la carpeta ~/.nexo/themes.",
+			"description": "Temas compartidos de Nexo World (@nexo/theme): leer, guardar y vigilar la carpeta común de temas; su alcance lo da setup (temas.rs), no este archivo.",
 			"windows": ["dot", "panel"],
 			"permissions": [
 				"fs:allow-read-dir",
@@ -70,10 +70,20 @@
 				"fs:allow-mkdir",
 				"fs:allow-watch",
 				"fs:allow-unwatch",
-				{
-					"identifier": "fs:scope",
-					"allow": [{ "path": "$HOME/.nexo/themes" }, { "path": "$HOME/.nexo/themes/*" }]
-				}
+				"allow-ruta-temas"
+			]
+		},
+		{
+			"identifier": "temas-glow",
+			"description": "La ventana glow carga la misma interfaz, que aplica y vigila el tema: solo puede leer y vigilar la carpeta común de temas, no escribir ni borrar. El alcance lo da setup (temas.rs).",
+			"windows": ["glow"],
+			"permissions": [
+				"fs:allow-read-dir",
+				"fs:allow-read-text-file",
+				"fs:allow-mkdir",
+				"fs:allow-watch",
+				"fs:allow-unwatch",
+				"allow-ruta-temas"
 			]
 		},
 		{

@@ -28,3 +28,6 @@ packages/*/src/**/*.d.ts
 /packages/daemon/native/*.lib
 /packages/daemon/native/*.exp
 /packages/daemon/native/*.pdb
+
+# Datos de Dot en desarrollo (regla «Datos» de stack.md)
+/datos/

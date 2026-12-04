@@ -29,6 +29,7 @@ import { claimDaemonDirs, daemonClaimDirs, daemonClaimMessage, releaseDaemonClai
 import { DiscordPackage } from "./discord-package.ts";
 import { discordProxyView } from "./discord-proxy-view.ts";
 import { directAccess, type EngineAccess, engineAccess } from "./engine-access.ts";
+import { openEngineAccounts } from "./engine-accounts.ts";
 import { approvalRequest } from "./extensions/approval-guard.ts";
 import {
 	claimEngineHome,
@@ -38,6 +39,7 @@ import {
 	privateMemory,
 } from "./isolation.ts";
 import { MCP_PREFIX, McpProxy, type ProxiedConnector, type UpstreamCredentials } from "./mcp-proxy.ts";
+import { NexoSecretSource } from "./nexo-secret-source.ts";
 import { writePrivateFile } from "./private-file.ts";
 import { defaultImportPath, ProfileStore } from "./profiles.ts";
 import { type RotationLimits, rotationLimits } from "./rotation.ts";
@@ -67,6 +69,11 @@ export interface DaemonOptions {
 	agentEnv?: NodeJS.ProcessEnv;
 	/** The assistant's own Gentle Shell home (`--home`); profiles go next to it. */
 	agentHome?: string;
+	/**
+	 * Connector secrets in `<data>/secretos/` under the shared Nexo key instead of the app's secure
+	 * store (nexo-core `reglas/stack.md`, «Datos»); the CLI turns it on for the Windows desktop.
+	 */
+	nexoSecrets?: boolean;
 	/** Another setup's `profiles.json` offered for a one-time import; defaults to the user's Gentle Shell store. */
 	profilesImportPath?: string;
 	/** Creates the sign-in runtime; defaults to Pi's ModelRuntime on the agent home. */
@@ -216,6 +223,12 @@ async function startClaimedDaemon(
 	// create (S35.3). Only the assistant's default home; a home the user chose is never marked.
 	if (options.agentHome && resolve(options.agentHome) === resolve(options.dataDir, "agent"))
 		claimEngineHome(options.agentHome, log, access);
+	// The engine's accounts are sealed with the shared Nexo key while Dot is closed (desktop only:
+	// a server keeps its engine's files under the engine's own user).
+	const engineAccounts =
+		!vps && options.agentHome
+			? openEngineAccounts({ dataDir: options.dataDir, agentHome: options.agentHome }, log)
+			: undefined;
 	access(() => mkdirSync(options.workspace, { recursive: true, mode: 0o700 }));
 	ensureMemoryProject(options.workspace, access);
 	const folderArgs = options.preferredFolder
@@ -263,7 +276,9 @@ async function startClaimedDaemon(
 						key: vps.secretsKey,
 						...(vps.secretsKeyProblem ? { problem: vps.secretsKeyProblem } : {}),
 					})
-				: new AppSecretSource(app),
+				: !vps && options.nexoSecrets
+					? new NexoSecretSource({ dataDir: options.dataDir })
+					: new AppSecretSource(app),
 		log,
 	});
 	// The engine reaches every connector through the proxy (S25.4); its key changes with every launch.
@@ -463,6 +478,11 @@ async function startClaimedDaemon(
 		stopped = done;
 	});
 	const shutdown = async () => {
+		// The engine's accounts are sealed before anything slow: on Windows the app waits only a few
+		// seconds before it ends the daemon, and an unsealed auth.json must not outlive Dot.
+		try {
+			engineAccounts?.close();
+		} catch {}
 		// Not listening any more first, so an app relaunched meanwhile starts a daemon of its own.
 		const serverClosed = new Promise<void>((done) => server.close(() => done()));
 		let failed = false;
@@ -489,6 +509,8 @@ async function startClaimedDaemon(
 		await attempt(() => proxy.close());
 		await attempt(() => serverClosed);
 		await attempt(() => supervisor.stop());
+		// Again, in case the engine wrote a sign-in while it was stopping.
+		await attempt(() => engineAccounts?.close());
 		await attempt(() => connectorStore.close());
 		await attempt(() => authHelper?.close());
 		await attempt(() => memory?.stop());

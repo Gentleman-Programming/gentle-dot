@@ -89,7 +89,7 @@ impl VoiceModel {
     }
 }
 
-/// Where models are installed: `<app data>/models`.
+/// Where models are installed: `<data dir>/models` (portable, stack.md «Datos»).
 pub fn models_dir(app_data: Option<PathBuf>) -> PathBuf {
     app_data.unwrap_or_else(|| std::env::temp_dir().join("nexo-dot")).join("models")
 }
@@ -104,7 +104,7 @@ pub fn start(app: &AppHandle) -> (VoiceInput, VoiceModel) {
     });
     let manager = Arc::new(ModelManager::new(
         ModelSpec::parakeet(),
-        models_dir(app.path().app_data_dir().ok()),
+        models_dir(crate::config::data_dir_now().ok()),
         Arc::new(HttpFetcher),
         Arc::new(SystemClock),
         events,

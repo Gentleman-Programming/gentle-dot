@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { agentSpawnEnv, bundledGentleShell, loadConfig } from "../src/config.ts";
+import { agentSpawnEnv, bundledGentleShell, defaultDataDir, loadConfig } from "../src/config.ts";
 import { tempDir } from "./helpers.ts";
 
 describe("packaged agent spawn environment", () => {
@@ -62,6 +63,15 @@ describe("packaged agent spawn environment", () => {
 		];
 		for (const choice of cases)
 			expect(agentSpawnEnv(choice.command, choice.args, choice.env, "win32")).toEqual(choice.env);
+	});
+});
+
+describe("defaultDataDir", () => {
+	it("is the repo's datos folder, never the home folder (stack.md «Datos»)", () => {
+		const repo = fileURLToPath(new URL("../../../", import.meta.url));
+		expect(defaultDataDir()).toBe(join(repo, "datos"));
+		expect(loadConfig({}).dataDir).toBe(join(repo, "datos"));
+		expect(loadConfig({ NEXO_DOT_DATA_DIR: "" }).dataDir).toBe(join(repo, "datos"));
 	});
 });
 

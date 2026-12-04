@@ -125,27 +125,68 @@ pub fn parse_config(
 pub const NO_HOME: &str =
     "Nexo Dot cannot find your home folder, so there is nowhere to keep its data. Set NEXO_DOT_DATA_DIR to a folder and start it again.";
 
-/// The data dir. `NEXO_DOT_DATA_DIR` wins and needs no home unless its value names one with
-/// `~`; otherwise the home comes from [`crate::platform::home_dir`], and a home that cannot be
-/// resolved is an error rather than a relative `.nexo-dot` resolved against the working
-/// directory — which is what made the app miss its own token on Windows (W22). The environment is
-/// read as OS strings so a non-UTF-8 `HOME` on POSIX still names the home.
-pub fn resolve_data_dir(os: crate::platform::Os, env: impl Fn(&str) -> Option<OsString>) -> Result<PathBuf, String> {
+/// Where Dot keeps all its data (nexo-core `reglas/stack.md`, «Datos»): `datos` beside the
+/// executable, so the app can be carried in one folder. A development build (`dev_repo`) keeps it
+/// at the repo root instead, because `target/` is thrown away by a clean. This is the one function
+/// that decides it; everything else asks [`data_dir_now`].
+pub fn portable_data_dir(exe: &Path, dev_repo: Option<&Path>) -> PathBuf {
+    match dev_repo {
+        Some(repo) => repo.join("datos"),
+        None => exe.parent().unwrap_or(Path::new(".")).join("datos"),
+    }
+}
+
+/// The repo this build came from, for a debug build: the crate is `<repo>/apps/desktop/src-tauri`.
+pub fn dev_repo() -> Option<PathBuf> {
+    if !cfg!(debug_assertions) {
+        return None;
+    }
+    Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(3).map(Path::to_path_buf)
+}
+
+/// [`portable_data_dir`] for this process.
+pub fn default_data_dir() -> PathBuf {
+    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("nexo-dot"));
+    portable_data_dir(&exe, dev_repo().as_deref())
+}
+
+/// The data dir. `NEXO_DOT_DATA_DIR` wins (servers, tests) and needs a home only when its value
+/// starts with `~`; otherwise it is `portable`. Never a relative guess (W22).
+pub fn resolve_data_dir(
+    os: crate::platform::Os,
+    env: impl Fn(&str) -> Option<OsString>,
+    portable: &Path,
+) -> Result<PathBuf, String> {
     let text = |key: &str| env(key).and_then(|value| value.into_string().ok());
     match text("NEXO_DOT_DATA_DIR").filter(|value| !value.is_empty()) {
+        None => Ok(portable.to_path_buf()),
         Some(dir) if !dir.starts_with('~') => Ok(PathBuf::from(dir)),
-        _ => {
+        Some(_) => {
             let home = crate::platform::home_dir(os, &env).ok_or_else(|| NO_HOME.to_string())?;
             Ok(data_dir(text, &home))
         }
     }
 }
 
+/// Where builds before the «Datos» rule kept everything: `~/.nexo-dot`. Read only to migrate it.
+pub fn legacy_data_dir(os: crate::platform::Os, env: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
+    crate::platform::home_dir(os, &env).map(|home| home.join(".nexo-dot"))
+}
+
+/// The WebView2 user-data folder: every window must use the same one.
+pub fn webview_dir(data_dir: &Path) -> PathBuf {
+    data_dir.join("webview")
+}
+
+/// The data dir for this process, from the real environment.
+pub fn data_dir_now() -> Result<PathBuf, String> {
+    resolve_data_dir(crate::platform::Os::CURRENT, |key| std::env::var_os(key), &default_data_dir())
+}
+
 /// Reads the real environment and `<data dir>/config.json`.
 pub fn load_config() -> Result<DesktopConfig, String> {
     let env = |key: &str| std::env::var(key).ok();
-    // OS strings preserve non-UTF-8 Unix HOME paths too.
-    let dir = resolve_data_dir(crate::platform::Os::CURRENT, |key| std::env::var_os(key))?;
+    let dir = data_dir_now()?;
     let file = std::fs::read_to_string(dir.join("config.json")).ok();
     Ok(parse_config(dir, file.as_deref(), &env))
 }
@@ -249,47 +290,43 @@ mod tests {
     }
 
     #[test]
-    fn data_dir_defaults_to_home_dot_folder() {
-        assert_eq!(data_dir(env_of(&[]), Path::new("/Users/me")), PathBuf::from("/Users/me/.nexo-dot"));
+    fn the_portable_data_dir_sits_beside_the_executable() {
+        let exe = Path::new(r"D:\Nexo\apps\dot").join("nexo-dot.exe");
+        assert_eq!(portable_data_dir(&exe, None), Path::new(r"D:\Nexo\apps\dot").join("datos"));
     }
 
     #[test]
-    fn data_dir_honors_env_and_expands_home() {
-        let home = Path::new("/Users/me");
-        assert_eq!(data_dir(env_of(&[("NEXO_DOT_DATA_DIR", "/tmp/dot")]), home), PathBuf::from("/tmp/dot"));
-        assert_eq!(data_dir(env_of(&[("NEXO_DOT_DATA_DIR", "~/other")]), home), PathBuf::from("/Users/me/other"));
-        assert_eq!(data_dir(env_of(&[("NEXO_DOT_DATA_DIR", "")]), home), PathBuf::from("/Users/me/.nexo-dot"));
+    fn a_development_build_keeps_its_data_at_the_repo_root() {
+        let exe = Path::new("/repo/apps/desktop/src-tauri/target/debug/nexo-dot");
+        assert_eq!(portable_data_dir(exe, Some(Path::new("/repo"))), PathBuf::from("/repo/datos"));
+        // This very build is one: its repo is three folders above the crate.
+        let repo = dev_repo().expect("tests are debug builds");
+        assert!(repo.join("pnpm-workspace.yaml").is_file(), "{}", repo.display());
     }
 
     #[test]
-    fn the_data_dir_never_falls_back_to_a_relative_path() {
+    fn the_data_dir_is_the_portable_one_unless_the_environment_names_another() {
         use crate::platform::Os;
-        let windows = |pairs: &'static [(&'static str, &'static str)]| resolve_data_dir(Os::Windows, os_env_of(pairs));
-        // Built with Path::join rather than written as a literal: this test drives the Windows
-        // resolution on every host, and on macOS and Linux a backslash is not a separator, so the
-        // literal is one component there while the resolved value is two. Comparing the two
-        // constructions is the only portable way to assert the exact result (POSIX run 39869942335).
-        let expected = Path::new(r"C:\Users\me").join(".nexo-dot");
-        assert_eq!(windows(&[("USERPROFILE", r"C:\Users\me")]), Ok(expected.clone()));
+        let portable = PathBuf::from("/app/datos");
+        let resolve = |os, pairs: &'static [(&'static str, &'static str)]| resolve_data_dir(os, os_env_of(pairs), &portable);
+        // No home is needed at all: the W22 bug (a Windows GUI launch has no HOME) cannot recur.
+        assert_eq!(resolve(Os::Windows, &[]), Ok(portable.clone()));
+        assert_eq!(resolve(Os::Windows, &[("USERPROFILE", r"C:\Users\me")]), Ok(portable.clone()));
+        assert_eq!(resolve(Os::Linux, &[("NEXO_DOT_DATA_DIR", "")]), Ok(portable.clone()));
+        assert_eq!(resolve(Os::Windows, &[("NEXO_DOT_DATA_DIR", r"D:\dot")]), Ok(PathBuf::from(r"D:\dot")));
+        assert_eq!(resolve(Os::Linux, &[("HOME", "/home/me"), ("NEXO_DOT_DATA_DIR", "~/dot")]), Ok(PathBuf::from("/home/me/dot")));
+        // A `~` value still needs a home, and without one it is an error, never a relative path.
+        assert_eq!(resolve(Os::Linux, &[("NEXO_DOT_DATA_DIR", "~/dot")]), Err(NO_HOME.to_string()));
+    }
+
+    #[test]
+    fn the_legacy_data_dir_is_the_old_home_folder() {
+        use crate::platform::Os;
         assert_eq!(
-            windows(&[("HOMEDRIVE", "C:"), ("HOMEPATH", r"\Users\me")]),
-            Ok(expected.clone())
+            legacy_data_dir(Os::Windows, os_env_of(&[("USERPROFILE", r"C:\Users\me")])),
+            Some(Path::new(r"C:\Users\me").join(".nexo-dot"))
         );
-        // The W22 bug: a Windows GUI launch has no HOME. That is an error, never `.nexo-dot`.
-        assert_eq!(windows(&[]), Err(NO_HOME.to_string()));
-        // `HOME` wins on Windows too (Git Bash, MSYS), so their data dir keeps being found.
-        assert_eq!(
-            windows(&[("HOME", r"C:\Users\me"), ("USERPROFILE", r"D:\profile")]),
-            Ok(Path::new(r"C:\Users\me").join(".nexo-dot"))
-        );
-        // An explicit absolute dir needs no home; a `~` value still does.
-        assert_eq!(windows(&[("NEXO_DOT_DATA_DIR", r"D:\dot")]), Ok(PathBuf::from(r"D:\dot")));
-        assert_eq!(
-            resolve_data_dir(Os::Linux, os_env_of(&[("HOME", "/home/me"), ("NEXO_DOT_DATA_DIR", "~/dot")])),
-            Ok(PathBuf::from("/home/me/dot"))
-        );
-        assert_eq!(resolve_data_dir(Os::Linux, os_env_of(&[])), Err(NO_HOME.to_string()));
-        assert_eq!(resolve_data_dir(Os::MacOs, os_env_of(&[("HOME", "/Users/me")])), Ok(PathBuf::from("/Users/me/.nexo-dot")));
+        assert_eq!(legacy_data_dir(Os::Windows, os_env_of(&[])), None);
     }
 
     #[test]

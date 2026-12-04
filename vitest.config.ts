@@ -13,6 +13,7 @@ export default defineConfig({
 						"scripts/package/test-linux/**/*.test.ts",
 					],
 					environment: "node",
+					globalSetup:["scripts/test/temp-sandbox.ts"],
 					testTimeout: 20_000,
 				},
 			},

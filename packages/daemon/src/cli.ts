@@ -61,6 +61,10 @@ async function main(): Promise<void> {
 			agentCommand: config.agentCommand,
 			agentArgs: config.agentArgs,
 			...(config.agentHome ? { agentHome: config.agentHome } : {}),
+			// Windows desktop: connector secrets with the shared Nexo key, in Dot's own datos (stack.md «Datos»).
+			...(!vps && process.platform === "win32" && process.env.NEXO_DOT_SECRET_STORE !== "app"
+				? { nexoSecrets: true }
+				: {}),
 			allowedOrigins: config.allowedOrigins,
 			...(channel ? { appChannel: channel } : {}),
 			// Sign-in runs in this same entry point as the engine's user (`--auth-helper`, B1).
