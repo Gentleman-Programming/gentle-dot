@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACCOUNTS_SECRET, openEngineAccounts } from "../src/engine-accounts.ts";
-import { loadSecret } from "../src/nexo-secrets.ts";
+import { cargarClave, guardarClave, loadSecret } from "@nexo/secretos";
 import { tempDir } from "./helpers.ts";
 
 function place() {
@@ -73,5 +73,40 @@ describe("the engine's accounts (auth.json) under the shared Nexo key", () => {
 		const sealed = readFileSync(join(p.dataDir, "secretos", `${ACCOUNTS_SECRET}.json`), "utf8");
 		openEngineAccounts(p).close();
 		expect(readFileSync(join(p.dataDir, "secretos", `${ACCOUNTS_SECRET}.json`), "utf8")).toBe(sealed);
+	});
+});
+
+describe("the engine's provider keys follow the shared Nexo keyring (@nexo/secretos)", () => {
+	const auth = (p: { agentHome: string }) => JSON.parse(readFileSync(join(p.agentHome, "auth.json"), "utf8"));
+
+	it("gives the engine the shared key, over the one it had", () => {
+		const p = place();
+		guardarClave(p.dataDir, "openrouter", "comun", p.env);
+		writeFileSync(join(p.agentHome, "auth.json"), '{"openrouter":{"type":"api_key","key":"vieja"},"x":{"type":"oauth"}}');
+		openEngineAccounts(p);
+		expect(auth(p)).toEqual({ openrouter: { type: "api_key", key: "comun" }, x: { type: "oauth" } });
+	});
+
+	it("writes auth.json for the engine when only the keyring has a key", () => {
+		const p = place();
+		guardarClave(p.dataDir, "groq", "gk", p.env);
+		openEngineAccounts(p);
+		expect(auth(p)).toEqual({ groq: { type: "api_key", key: "gk" } });
+	});
+
+	it("moves Dot's own key to the keyring when the keyring has none", () => {
+		const p = place();
+		writeFileSync(join(p.agentHome, "auth.json"), '{"openrouter":{"type":"api_key","key":"de-dot"}}');
+		openEngineAccounts(p);
+		expect(cargarClave(p.dataDir, "openrouter", p.env)).toBe("de-dot");
+	});
+
+	it("a key changed in Dot while running becomes the shared one at the stop", () => {
+		const p = place();
+		guardarClave(p.dataDir, "openrouter", "comun", p.env);
+		const accounts = openEngineAccounts(p);
+		writeFileSync(join(p.agentHome, "auth.json"), '{"openrouter":{"type":"api_key","key":"nueva"}}');
+		accounts.close();
+		expect(cargarClave(p.dataDir, "openrouter", p.env)).toBe("nueva");
 	});
 });
