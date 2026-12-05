@@ -31,12 +31,28 @@ describe("connectors catalog", () => {
 			},
 		]);
 		for (const entry of CATALOG) {
-			expect(entry.readOnlyTools.length).toBeGreaterThan(3);
+			// nexo-apps is ours and small: it only has two read tools.
+			if (entry.id !== "nexo-apps") expect(entry.readOnlyTools.length).toBeGreaterThan(3);
 			expect(entry.reads).not.toBe("");
 			expect(entry.sends).not.toBe("");
 			for (const tool of entry.readOnlyTools)
 				expect(tool).not.toMatch(/create|update|edit|delete|send|add|move/i);
 		}
+	});
+
+	it("runs Nexo World's nexo-apps server from the shared Nexo folder, with open_app needing approval", () => {
+		const entry = CATALOG.find((e) => e.id === "nexo-apps");
+		expect(entry).toMatchObject({
+			name: "Nexo Apps",
+			oauth: false,
+			readOnlyTools: ["list_apps", "running_apps"],
+		});
+		expect(entry?.server).toMatchObject({ command: "node" });
+		const args = entry && "args" in entry.server ? (entry.server.args ?? []) : [];
+		expect(args.at(-1)?.replaceAll("\\", "/")).toMatch(
+			/proyectos\/nexo-core\/paquetes\/mcp-apps\/src\/servidor\.ts$/,
+		);
+		expect(entry?.readOnlyTools).not.toContain("open_app");
 	});
 
 	it("classifies a tool as read-only only when the server says so and it is curated", () => {
@@ -364,6 +380,7 @@ describe("connector sign-in", () => {
 			{ id: "discord", added: false, enabled: false, mode: "read_only", status: "off" },
 			{ id: "slack", added: false, enabled: false, mode: "read_only", status: "off" },
 			{ id: "gmail", added: false, enabled: false, mode: "read_only", status: "off" },
+			{ id: "nexo-apps", added: false, enabled: false, mode: "read_only", status: "off" },
 		]);
 		expect(manager.list()[0]).toMatchObject({
 			name: "Notion",

@@ -40,6 +40,7 @@ import { type OAuthSettings, type SignIn, SignInCancelledError, startSignIn } fr
 import { directAccess, type EngineAccess } from "./engine-access.ts";
 import { type ConnectorPolicy, draftSecretProblem, POLICY_ENV } from "./extensions/approval-guard.ts";
 import type { ProxiedConnector, UpstreamCredentials } from "./mcp-proxy.ts";
+import { nexoRoot } from "./nexo-secrets.ts";
 import { writePrivateFile } from "./private-file.ts";
 import { runtimeDir, runtimeModules } from "./runtime.ts";
 import { NO_APP, type SecretSource, SecretsUnavailableError } from "./secret-source.ts";
@@ -111,6 +112,17 @@ const CLIENT_ID: SetupField = { key: "client_id", label: "Client ID", secret: fa
 
 /** Where the value of a field goes in a server entry. */
 export const placeholder = (key: string) => `\${input:${key}}`;
+
+/** The nexo-apps MCP server, inside the shared Nexo folder (nexo-core). */
+const NEXO_APPS_SERVER = join(
+	nexoRoot(dirname(fileURLToPath(import.meta.url))) ?? ".",
+	"proyectos",
+	"nexo-core",
+	"paquetes",
+	"mcp-apps",
+	"src",
+	"servidor.ts",
+);
 
 /**
  * Official remote servers, checked against each provider's documentation on 2026-10-08, and Discord's
@@ -324,6 +336,18 @@ export const CATALOG: readonly CatalogEntry[] = [
 			redirectUrl: GMAIL_REDIRECT,
 			note: "Gmail's server is a Developer Preview: your account must be in the Google Workspace Developer Preview Program. While the app is in testing, Google asks you to sign in again every 7 days. The gmail.compose permission lets the assistant draft and send mail: each draft or message asks for your approval first, and read only hides them.",
 		},
+	},
+	{
+		// Nexo World's own server (nexo-core/paquetes/mcp-apps): the shared app registry, so "open Wave"
+		// needs no search. It only opens what the registry declares; open_app asks first like any action.
+		id: "nexo-apps",
+		name: "Nexo Apps",
+		server: { command: "node", args: [NEXO_APPS_SERVER] },
+		oauth: false,
+		reads: "See the Nexo World apps, what each one can do, and which are open.",
+		sends:
+			"Open a Nexo app, optionally with one of its actions (open a repo in Hydra, a mood in Wave), after you approve it.",
+		readOnlyTools: ["list_apps", "running_apps"],
 	},
 ];
 

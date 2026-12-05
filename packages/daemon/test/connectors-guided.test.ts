@@ -41,7 +41,15 @@ const entry = (id: string) => {
 
 describe("guided catalog entries", () => {
 	it("adds Discord, Slack, and Gmail after the one-click servers, each with a guide", () => {
-		expect(CATALOG.map((e) => e.id)).toEqual(["notion", "linear", "atlassian", "discord", "slack", "gmail"]);
+		expect(CATALOG.map((e) => e.id)).toEqual([
+			"notion",
+			"linear",
+			"atlassian",
+			"discord",
+			"slack",
+			"gmail",
+			"nexo-apps",
+		]);
 		for (const id of ["discord", "slack", "gmail"]) {
 			const guided = entry(id);
 			expect(guided.guide?.steps.length, id).toBeGreaterThanOrEqual(4);
