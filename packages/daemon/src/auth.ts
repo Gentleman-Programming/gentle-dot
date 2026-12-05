@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { AuthEvent, AuthMethod, AuthPrompt, AuthProvider, ServerPayload } from "@nexo-dot/protocol";
+import { type Complete, cheapestPaidModel } from "./apps-service.ts";
 import { presentText } from "./white-label.ts";
 
 type PromptRequest = {
@@ -50,6 +51,8 @@ export interface AuthRuntime {
 	 * OpenAI documents that sign-in does not support transcription.
 	 */
 	openAIApiKey?(): Promise<string | undefined>;
+	/** One stateless answer from the cheapest paid model, for the apps service (dot-asistente T1). */
+	complete?: Complete;
 }
 
 /** The assistant's own engine home: never the user's Gentle Shell or Pi home unless explicitly overridden. */
@@ -99,6 +102,19 @@ export async function createModelAuthRuntime(agentHome: string, cwd: string): Pr
 			// Checked first: resolving a sign-in could refresh its token over the network.
 			if ((await runtime.checkAuth("openai"))?.type !== "api_key") return undefined;
 			return (await runtime.getAuth("openai"))?.auth.apiKey || undefined;
+		},
+		complete: async ({ system, user }, signal) => {
+			const model = cheapestPaidModel(await runtime.getAvailable());
+			if (!model) throw new Error("No paid model is signed in.");
+			const answer = await runtime.completeSimple(
+				model,
+				{ systemPrompt: system, messages: [{ role: "user", content: user, timestamp: Date.now() }] },
+				signal ? { signal } : undefined,
+			);
+			if (answer.stopReason === "error" || answer.stopReason === "aborted")
+				throw new Error(answer.errorMessage ?? "The model did not answer.");
+			const text = answer.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("");
+			return { text, model: `${model.provider}/${model.id}` };
 		},
 	};
 }

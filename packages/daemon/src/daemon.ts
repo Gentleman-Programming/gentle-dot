@@ -14,6 +14,7 @@ import {
 } from "@nexo-dot/protocol";
 import { type WebSocket, WebSocketServer } from "ws";
 import { AppChannel } from "./app-channel.ts";
+import { APPS_PREFIX, createAppsService } from "./apps-service.ts";
 import { AuthManager, type AuthRuntime, createModelAuthRuntime, resolveAgentHome } from "./auth.ts";
 import { AuthHelper } from "./auth-helper.ts";
 import { type BridgeClient, DotBridge } from "./bridge.ts";
@@ -357,16 +358,14 @@ async function startClaimedDaemon(
 					log,
 				})
 			: undefined;
-	const auth = new AuthManager({
-		runtime:
-			options.authRuntime ??
-			(authHelper
-				? () => authHelper.runtime()
-				: vps
-					? () => Promise.reject(new Error("sign-in has no helper on this server"))
-					: () => createModelAuthRuntime(agentHome, options.workspace)),
-		log,
-	});
+	const authRuntime =
+		options.authRuntime ??
+		(authHelper
+			? () => authHelper.runtime()
+			: vps
+				? () => Promise.reject(new Error("sign-in has no helper on this server"))
+				: () => createModelAuthRuntime(agentHome, options.workspace));
+	const auth = new AuthManager({ runtime: authRuntime, log });
 	const profiles = new ProfileStore({
 		configHome: join(options.dataDir, "gentle-ai"),
 		agentHome,
@@ -443,8 +442,27 @@ async function startClaimedDaemon(
 			"no desktop app channel: connector changes and approvals are refused, and connectors that need a secret fail closed; to use them, stop this assistant and open the Nexo Dot app, which starts its own",
 		);
 
+	// Other Nexo apps (dot-asistente T1): their own paired keys, never the UI's. Desktop only: on a
+	// server the keys would live outside the shared Nexo folder.
+	const appsService =
+		!vps && options.nexoSecrets
+			? createAppsService({
+					place: { dataDir: options.dataDir },
+					approve: (request, signal) => bridge.askInApp(request, signal),
+					complete: async (request, signal) => {
+						const runtime = await authRuntime();
+						if (!runtime.complete) throw new Error("This engine cannot answer quick requests.");
+						return runtime.complete(request, signal);
+					},
+				})
+			: undefined;
+
 	const server = createServer((req, res) => {
 		const { pathname } = new URL(req.url ?? "/", "http://localhost");
+		if (appsService && pathname.startsWith(APPS_PREFIX)) {
+			void appsService(req, res);
+			return;
+		}
 		if (pathname === "/upload") {
 			void handleUpload(req, res, token, allowedOrigins(port, options), uploads);
 			return;
