@@ -47,6 +47,12 @@ importers:
       '@nexo-dot/protocol':
         specifier: workspace:*
         version: link:../protocol
+      '@nexo/apps':
+        specifier: link:../../../nexo-core/paquetes/apps
+        version: link:../../../nexo-core/paquetes/apps
+      '@nexo/mcp-apps':
+        specifier: link:../../../nexo-core/paquetes/mcp-apps
+        version: link:../../../nexo-core/paquetes/mcp-apps
       '@nexo/secretos':
         specifier: link:../../../nexo-core/paquetes/secretos
         version: link:../../../nexo-core/paquetes/secretos

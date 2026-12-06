@@ -16,6 +16,8 @@
 		"@earendil-works/pi-mcp": "1.5.0",
 		"@earendil-works/pi-tui": "1.5.0",
 		"@nexo-dot/protocol": "workspace:*",
+		"@nexo/apps": "link:../../../nexo-core/paquetes/apps",
+		"@nexo/mcp-apps": "link:../../../nexo-core/paquetes/mcp-apps",
 		"@nexo/secretos": "link:../../../nexo-core/paquetes/secretos",
 		"gentle-pi": "4.7.0",
 		"jiti": "2.7.0",

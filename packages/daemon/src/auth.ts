@@ -2,7 +2,14 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { AuthEvent, AuthMethod, AuthPrompt, AuthProvider, ServerPayload } from "@nexo-dot/protocol";
-import { type Complete, cheapestPaidModel } from "./apps-service.ts";
+import {
+	answerWithTools,
+	type Complete,
+	modelOrder,
+	SUBSCRIPTION_PROVIDERS,
+	type ToolSpec,
+} from "./apps-service.ts";
+import { ModelHealth } from "./model-health.ts";
 import { presentText } from "./white-label.ts";
 
 type PromptRequest = {
@@ -53,7 +60,12 @@ export interface AuthRuntime {
 	openAIApiKey?(): Promise<string | undefined>;
 	/** One stateless answer from the cheapest paid model, for the apps service (dot-asistente T1). */
 	complete?: Complete;
+	/** Whether `complete` has a model it may use now, for sensitive data or not (L18). */
+	ready?: (sensitive: boolean) => Promise<boolean>;
 }
+
+/** Models one quick request tries before giving up (L18). */
+const MAX_MODEL_TRIES = 3;
 
 /** The assistant's own engine home: never the user's Gentle Shell or Pi home unless explicitly overridden. */
 export function resolveAgentHome(env: NodeJS.ProcessEnv, dataDir: string): string {
@@ -90,6 +102,22 @@ export async function createModelAuthRuntime(agentHome: string, cwd: string): Pr
 	});
 	await registerEngineProviders(runtime);
 	const settings = SettingsManager.create(cwd, agentHome);
+	// Free models that fail are set aside for a while, like the chat's (its own file: no two writers).
+	const health = new ModelHealth(join(agentHome, "quick-model-health.json"));
+	/** L18: healthy free models first, then subscriptions; never pay-per-use; sensitive data per L17. */
+	const quickModels = async (sensitive: boolean) => {
+		const models = await runtime.getAvailable();
+		const subscriptions = new Set<string>();
+		// Signed in through the provider's own sign-in (not an API key): a subscription or free quota.
+		for (const provider of new Set(models.map((model) => model.provider)))
+			if (SUBSCRIPTION_PROVIDERS.has(provider) && (await runtime.checkAuth(provider))?.type === "oauth")
+				subscriptions.add(provider);
+		return modelOrder(models, {
+			subscriptions,
+			sensitive,
+			setAside: (key) => health.failedAt(key) !== undefined,
+		});
+	};
 	return {
 		getProviders: () => runtime.getProviders() as unknown as ReturnType<AuthRuntime["getProviders"]>,
 		getProviderAuthStatus: (providerId) => runtime.getProviderAuthStatus(providerId),
@@ -103,18 +131,32 @@ export async function createModelAuthRuntime(agentHome: string, cwd: string): Pr
 			if ((await runtime.checkAuth("openai"))?.type !== "api_key") return undefined;
 			return (await runtime.getAuth("openai"))?.auth.apiKey || undefined;
 		},
-		complete: async ({ system, user }, signal) => {
-			const model = cheapestPaidModel(await runtime.getAvailable());
-			if (!model) throw new Error("No paid model is signed in.");
-			const answer = await runtime.completeSimple(
-				model,
-				{ systemPrompt: system, messages: [{ role: "user", content: user, timestamp: Date.now() }] },
-				signal ? { signal } : undefined,
-			);
-			if (answer.stopReason === "error" || answer.stopReason === "aborted")
-				throw new Error(answer.errorMessage ?? "The model did not answer.");
-			const text = answer.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("");
-			return { text, model: `${model.provider}/${model.id}` };
+		ready: async (sensitive) => (await quickModels(sensitive)).length > 0,
+		complete: async (request, signal) => {
+			const candidates = (await quickModels(request.sensitive === true)).slice(0, MAX_MODEL_TRIES);
+			if (candidates.length === 0)
+				throw new Error(
+					request.sensitive
+						? "No account that keeps this data private is signed in."
+						: "No free model or subscription is available.",
+				);
+			let last: unknown;
+			for (const model of candidates) {
+				const key = `${model.provider}/${model.id}`;
+				const step = (context: { systemPrompt: string; messages: unknown[]; tools?: ToolSpec[] }) =>
+					runtime.completeSimple(model, context as never, signal ? { signal } : undefined);
+				try {
+					const text = await answerWithTools(step as never, request);
+					health.answered(key);
+					return { text, model: key };
+				} catch (error) {
+					if (signal?.aborted) throw error;
+					// That one did not answer (quota, rate limit, gone): set it aside and try the next.
+					health.failed(key);
+					last = error;
+				}
+			}
+			throw last;
 		},
 	};
 }

@@ -5,6 +5,8 @@ import type { AddressInfo } from "node:net";
 import { extname, join, resolve, sep } from "node:path";
 import type { Duplex } from "node:stream";
 import type { McpTransport } from "@earendil-works/pi-mcp";
+import { leerRegistro } from "@nexo/apps";
+import { crearHerramientas } from "@nexo/mcp-apps/src/herramientas.ts";
 import {
 	type AttachmentLimits,
 	type ClientMessage,
@@ -14,7 +16,7 @@ import {
 } from "@nexo-dot/protocol";
 import { type WebSocket, WebSocketServer } from "ws";
 import { AppChannel } from "./app-channel.ts";
-import { APPS_PREFIX, createAppsService } from "./apps-service.ts";
+import { APPS_PREFIX, appKey, createAppsService } from "./apps-service.ts";
 import { AuthManager, type AuthRuntime, createModelAuthRuntime, resolveAgentHome } from "./auth.ts";
 import { AuthHelper } from "./auth-helper.ts";
 import { type BridgeClient, DotBridge } from "./bridge.ts";
@@ -454,6 +456,17 @@ async function startClaimedDaemon(
 						if (!runtime.complete) throw new Error("This engine cannot answer quick requests.");
 						return runtime.complete(request, signal);
 					},
+					ready: async (sensitive) => {
+						const runtime = await authRuntime();
+						return runtime.ready ? runtime.ready(sensitive) : runtime.complete !== undefined;
+					},
+					// T4: the same read-only inspection as nexo-apps' inspect_app, with the app's paired key.
+					inspect: (app, tool, params) =>
+						crearHerramientas({
+							registro: () => leerRegistro(),
+							abiertas: () => [],
+							claveDeApp: (id) => appKey({ dataDir: options.dataDir }, id),
+						}).inspectApp({ id: app, herramienta: tool, params }),
 				})
 			: undefined;
 	if (appsService) {

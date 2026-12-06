@@ -5,10 +5,13 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AppApproval } from "../src/app-channel.ts";
 import {
+	type AppsServiceOptions,
+	answerWithTools,
 	appKey,
 	type Complete,
-	cheapestPaidModel,
 	createAppsService,
+	MAX_TOOL_CALLS,
+	modelOrder,
 	revokeApp,
 } from "../src/apps-service.ts";
 import { tempDir } from "./helpers.ts";
@@ -26,7 +29,10 @@ function place() {
 	return { dataDir, env: {} as NodeJS.ProcessEnv };
 }
 
-async function service(opts: { allow?: boolean | "closed"; complete?: Complete; now?: () => number } = {}) {
+type Extra = Pick<AppsServiceOptions, "inspect" | "ready">;
+async function service(
+	opts: { allow?: boolean | "closed"; complete?: Complete; now?: () => number } & Extra = {},
+) {
 	const where = place();
 	const asked: AppApproval[] = [];
 	const handle = createAppsService({
@@ -38,6 +44,8 @@ async function service(opts: { allow?: boolean | "closed"; complete?: Complete; 
 		},
 		...(opts.now ? { now: opts.now } : {}),
 		...(opts.complete ? { complete: opts.complete } : {}),
+		...(opts.inspect ? { inspect: opts.inspect } : {}),
+		...(opts.ready ? { ready: opts.ready } : {}),
 	});
 	const server = createServer((req, res) => void handle(req, res));
 	servers.push(server);
@@ -86,9 +94,12 @@ function callRaw(
 
 const as = (app: string, key: string) => ({ "X-Nexo-App": app, Authorization: `Bearer ${key}` });
 
-async function paired(opts: { complete?: Complete } = {}) {
+async function paired(opts: { complete?: Complete; app?: string } & Extra = {}) {
 	const s = await service(opts);
-	const res = await call(s.port, "/apps/v1/emparejar", { method: "POST", body: { app: "hydra" } });
+	const res = await call(s.port, "/apps/v1/emparejar", {
+		method: "POST",
+		body: { app: opts.app ?? "hydra" },
+	});
 	return { ...s, key: String(res.body.clave) };
 }
 
@@ -201,10 +212,40 @@ describe("apps service: auth", () => {
 });
 
 describe("apps service: estado and pedir", () => {
-	it("says whether Dot can answer and which tasks exist", async () => {
+	it("says Dot cannot answer when it has no model", async () => {
 		const s = await paired();
 		const res = await call(s.port, "/apps/v1/estado", { headers: as("hydra", s.key) });
-		expect(res.body).toEqual({ listo: false, tareas: ["mensaje-commit"] });
+		expect(res.body).toEqual({ listo: false, tareas: [] });
+	});
+
+	it("offers only the tasks a model may answer now (L18)", async () => {
+		const s = await paired({
+			complete: async () => ({ text: "x", model: "m" }),
+			ready: async (sensitive) => !sensitive,
+		});
+		expect((await call(s.port, "/apps/v1/estado", { headers: as("hydra", s.key) })).body).toEqual({
+			listo: true,
+			tareas: ["mensaje-commit"],
+		});
+	});
+
+	it("counts a failing readiness check as not ready, without hanging (L16 verify)", async () => {
+		const s = await paired({
+			complete: async () => ({ text: "x", model: "m" }),
+			ready: async () => {
+				throw new Error("checkAuth failed");
+			},
+		});
+		const res = await call(s.port, "/apps/v1/estado", { headers: as("hydra", s.key) });
+		expect(res.body).toEqual({ listo: false, tareas: [] });
+	});
+
+	it("is not ready when no model may answer (L18)", async () => {
+		const s = await paired({ complete: async () => ({ text: "x", model: "m" }), ready: async () => false });
+		expect((await call(s.port, "/apps/v1/estado", { headers: as("hydra", s.key) })).body).toEqual({
+			listo: false,
+			tareas: [],
+		});
 	});
 
 	it("answers a commit message from the diff, inside the fixed template", async () => {
@@ -247,11 +288,166 @@ describe("apps service: estado and pedir", () => {
 	});
 });
 
-describe("cheapestPaidModel (D6)", () => {
-	const m = (id: string, input: number, output: number) => ({ id, provider: "p", cost: { input, output } });
-	it("picks the cheapest paid model and never a free one", () => {
-		expect(cheapestPaidModel([m("free", 0, 0), m("big", 3, 15), m("small", 0.1, 0.4)])?.id).toBe("small");
-		expect(cheapestPaidModel([m("free", 0, 0)])).toBeUndefined();
+describe("apps service: explicar-error (T4)", () => {
+	const ask = (s: { port: number; key: string }, app = "hydra") =>
+		call(s.port, "/apps/v1/pedir", {
+			method: "POST",
+			headers: as(app, s.key),
+			body: { tarea: "explicar-error" },
+		});
+
+	it("lets the model read only the calling app's own read-only tools", async () => {
+		const inspected: unknown[][] = [];
+		const s = await paired({
+			inspect: async (...args) => {
+				inspected.push(args);
+				return { mensaje: "nothing to commit" };
+			},
+			complete: async (request) => {
+				expect(request.tools?.map((t) => t.name)).toEqual(["ultimo_error", "repo_activo", "log"]);
+				expect(request.sensitive).toBe(true);
+				const out = await request.runTool?.("ultimo_error", {});
+				expect(out).toContain("nothing to commit");
+				expect(await request.runTool?.("diff", {})).toMatch(/not available/);
+				await request.runTool?.("log", { n: 5 });
+				return { text: "Nothing is staged.", model: "sub/model" };
+			},
+		});
+		const res = await ask(s);
+		expect(res.status).toBe(200);
+		expect(res.body.texto).toBe("Nothing is staged.");
+		expect(inspected).toEqual([
+			["hydra", "ultimo_error", {}],
+			["hydra", "log", { n: "5" }],
+		]);
+	});
+
+	it("stops tool calls past the limit", async () => {
+		let calls = 0;
+		const s = await paired({
+			inspect: async () => {
+				calls++;
+				return {};
+			},
+			complete: async (request) => {
+				for (let i = 0; i < MAX_TOOL_CALLS + 3; i++) await request.runTool?.("ultimo_error", {});
+				return { text: "ok", model: "m" };
+			},
+		});
+		expect((await ask(s)).status).toBe(200);
+		expect(calls).toBe(MAX_TOOL_CALLS);
+	});
+
+	it("is only for Hydra, and needs inspection", async () => {
+		const wave = await paired({
+			app: "wave",
+			inspect: async () => ({}),
+			complete: async () => ({ text: "x", model: "m" }),
+		});
+		expect((await ask(wave, "wave")).body.code).toBe("unknown_task");
+		expect((await call(wave.port, "/apps/v1/estado", { headers: as("wave", wave.key) })).body.tareas).toEqual(
+			["mensaje-commit"],
+		);
+		const noInspect = await paired({ complete: async () => ({ text: "x", model: "m" }) });
+		expect((await ask(noInspect)).status).toBe(503);
+	});
+});
+
+describe("answerWithTools", () => {
+	type Step = Parameters<typeof answerWithTools>[0];
+	it("runs the tool calls and returns the final text", async () => {
+		const ran: string[] = [];
+		const replies = [
+			{
+				stopReason: "toolUse",
+				content: [{ type: "toolCall", id: "1", name: "ultimo_error", arguments: {} }],
+			},
+			{ stopReason: "stop", content: [{ type: "text", text: "Because." }] },
+		];
+		const seen: number[] = [];
+		const step: Step = async (context) => {
+			seen.push(context.messages.length);
+			return replies.shift() as never;
+		};
+		const text = await answerWithTools(step, {
+			system: "s",
+			user: "u",
+			tools: [{ name: "ultimo_error", description: "d", parameters: {} }],
+			runTool: async (name) => {
+				ran.push(name);
+				return "{}";
+			},
+		});
+		expect(text).toBe("Because.");
+		expect(ran).toEqual(["ultimo_error"]);
+		expect(seen).toEqual([1, 3]);
+	});
+
+	it("asks for a final answer without tools after too many rounds", async () => {
+		const withTools: boolean[] = [];
+		const step: Step = async (context) => {
+			withTools.push(context.tools !== undefined);
+			return context.tools
+				? ({
+						stopReason: "toolUse",
+						content: [{ type: "toolCall", id: "x", name: "t", arguments: {} }],
+					} as never)
+				: ({ stopReason: "stop", content: [{ type: "text", text: "done" }] } as never);
+		};
+		const text = await answerWithTools(step, {
+			system: "s",
+			user: "u",
+			tools: [{ name: "t", description: "d", parameters: {} }],
+			runTool: async () => "{}",
+		});
+		expect(text).toBe("done");
+		expect(withTools.at(-1)).toBe(false);
+		expect(withTools.length).toBe(MAX_TOOL_CALLS + 1);
+	});
+});
+
+describe("modelOrder (L18)", () => {
+	const m = (id: string, provider: string, input: number, output: number) => ({
+		id,
+		provider,
+		cost: { input, output },
+	});
+	const free = m("free", "openrouter", 0, 0);
+	const free2 = m("free2", "openrouter", 0, 0);
+	const token = m("small", "openrouter", 0.1, 0.4);
+	const copilot = m("haiku", "github-copilot", 1, 5);
+	const codex = m("mini", "openai-codex", 0.2, 1);
+	const subscriptions = new Set(["github-copilot", "openai-codex"]);
+	const ids = (list: { id: string }[]) => list.map((x) => x.id);
+
+	it("tries healthy free models first, then subscriptions, never pay-per-use", () => {
+		expect(ids(modelOrder([token, copilot, free, codex], { subscriptions }))).toEqual([
+			"free",
+			"mini",
+			"haiku",
+		]);
+		expect(ids(modelOrder([token], { subscriptions }))).toEqual([]);
+	});
+
+	it("leaves out free models set aside as unhealthy", () => {
+		const aside = new Set(["openrouter/free"]);
+		const order = modelOrder([free, free2, copilot], { subscriptions, setAside: (key) => aside.has(key) });
+		expect(ids(order)).toEqual(["free2", "haiku"]);
+	});
+
+	it("treats 0/0 as free unless the provider is a signed-in subscription", () => {
+		expect(ids(modelOrder([m("x", "github-copilot", 0, 0)], { subscriptions: new Set() }))).toEqual(["x"]);
+		expect(ids(modelOrder([m("x", "github-copilot", 0, 0), free], { subscriptions }))).toEqual(["free", "x"]);
+	});
+
+	it("sends sensitive data only to subscriptions that do not train on it", () => {
+		const noTraining = new Set(["openai-codex"]);
+		expect(
+			ids(modelOrder([free, copilot, codex, token], { subscriptions, sensitive: true, noTraining })),
+		).toEqual(["mini"]);
+		expect(
+			ids(modelOrder([free, copilot], { subscriptions, sensitive: true, noTraining: new Set() })),
+		).toEqual([]);
 	});
 });
 
