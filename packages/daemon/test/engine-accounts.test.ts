@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { cargarClave, guardarClave, loadSecret } from "@nexo/secretos";
 import { describe, expect, it } from "vitest";
 import { ACCOUNTS_SECRET, openEngineAccounts } from "../src/engine-accounts.ts";
-import { cargarClave, guardarClave, loadSecret } from "@nexo/secretos";
 import { tempDir } from "./helpers.ts";
 
 function place() {
@@ -82,7 +82,10 @@ describe("the engine's provider keys follow the shared Nexo keyring (@nexo/secre
 	it("gives the engine the shared key, over the one it had", () => {
 		const p = place();
 		guardarClave(p.dataDir, "openrouter", "comun", p.env);
-		writeFileSync(join(p.agentHome, "auth.json"), '{"openrouter":{"type":"api_key","key":"vieja"},"x":{"type":"oauth"}}');
+		writeFileSync(
+			join(p.agentHome, "auth.json"),
+			'{"openrouter":{"type":"api_key","key":"vieja"},"x":{"type":"oauth"}}',
+		);
 		openEngineAccounts(p);
 		expect(auth(p)).toEqual({ openrouter: { type: "api_key", key: "comun" }, x: { type: "oauth" } });
 	});

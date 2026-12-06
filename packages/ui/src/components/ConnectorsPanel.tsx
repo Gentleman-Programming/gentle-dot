@@ -185,8 +185,34 @@ export function ConnectorsPanel({
 								/>
 							))}
 					</ul>
+					<PairedApps apps={connectors.apps ?? []} revoke={(app) => send({ type: "app_revoke", app })} />
 				</>
 			)}
+		</section>
+	);
+}
+
+/** Nexo apps that use Dot in the background (nexo-core `odd/tasks/dot-asistente.md`), each revocable. */
+export function PairedApps({ apps, revoke }: { apps: string[]; revoke: (app: string) => void }) {
+	if (apps.length === 0) return null;
+	return (
+		<section className="paired-apps" aria-label="Nexo apps">
+			<h3>Nexo apps</h3>
+			<p className="muted">
+				These apps can ask Dot for quick answers. Revoking one stops its requests at once.
+			</p>
+			<ul className="providers">
+				{apps.map((app) => (
+					<li key={app} className="provider">
+						<div className="provider-name">Nexo {app}</div>
+						<div className="provider-actions">
+							<button type="button" onClick={() => revoke(app)} aria-label={`Revoke Nexo ${app}`}>
+								Revoke
+							</button>
+						</div>
+					</li>
+				))}
+			</ul>
 		</section>
 	);
 }

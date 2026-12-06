@@ -456,6 +456,12 @@ async function startClaimedDaemon(
 					},
 				})
 			: undefined;
+	if (appsService) {
+		bridge.useApps(appsService);
+		// nexo-apps (a stdio connector, which inherits this environment) reads the paired apps' keys from
+		// here to inspect them (nexo-core odd/tasks/dot-asistente.md, T3).
+		process.env.NEXO_DOT_DATA_DIR = options.dataDir;
+	}
 
 	const server = createServer((req, res) => {
 		const { pathname } = new URL(req.url ?? "/", "http://localhost");

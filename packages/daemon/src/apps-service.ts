@@ -7,18 +7,26 @@
  * - `POST /apps/v1/pedir` `{ "tarea": "mensaje-commit", "entrada": { … } }`: one stateless answer from a
  *   fixed template (D4: never a free prompt), no conversation, no tools.
  *
+ * - Each app may ask 10 times a minute (`429` with `Retry-After` in seconds past that), kept in memory.
+ * - Revoking an app (from Dot's UI) forgets its key and cuts its requests in flight (`409 revoked`).
+ *
  * Apps are local processes, not pages: any request with an `Origin` header is refused, so a web page
  * can never pair or ask. The UI's access key is never accepted here, and an app key never reaches
  * the UI's WebSocket.
  */
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import { readdirSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { join } from "node:path";
 import type { AppApproval } from "./app-channel.ts";
 import { deleteSecret, loadSecret, type SecretPlace, saveSecret } from "./nexo-secrets.ts";
 
 export const APPS_PREFIX = "/apps/v1/";
 const MAX_BODY = 256 * 1024;
 const APP_ID = /^[a-z][a-z0-9-]{1,30}$/;
+/** L7: requests per app per minute. */
+export const RATE_LIMIT = 10;
+const RATE_WINDOW_MS = 60_000;
 
 /** A stateless completion: the system prompt and the user's text, answered by a cheap model (D6). */
 export type Complete = (
@@ -62,6 +70,20 @@ const secretName = (app: string) => `app-${app}`;
 /** The key Dot gave `app`, if it is paired. */
 export function appKey(place: SecretPlace, app: string): string | undefined {
 	return APP_ID.test(app) ? loadSecret(secretName(app), place) : undefined;
+}
+
+/** The apps that have a key, from `@nexo/secretos`' folder. */
+export function pairedApps(place: SecretPlace): string[] {
+	let files: string[];
+	try {
+		files = readdirSync(join(place.dataDir, "secretos"));
+	} catch {
+		return [];
+	}
+	return files
+		.flatMap((file) => /^app-([a-z][a-z0-9-]{1,30})\.json$/.exec(file)?.[1] ?? [])
+		.filter((app) => appKey(place, app) !== undefined)
+		.sort();
 }
 
 /** Forgets `app`'s key: its next request is refused until it pairs again. */
@@ -118,8 +140,23 @@ export function createAppsService(options: AppsServiceOptions) {
 	let pairing = false;
 	let declinedAt = Number.NEGATIVE_INFINITY;
 	const now = options.now ?? Date.now;
+	const recent = new Map<string, number[]>();
+	const inFlight = new Map<string, Set<AbortController>>();
 
-	return async function handleApps(req: IncomingMessage, res: ServerResponse): Promise<void> {
+	/** Seconds until `app` may ask again, or 0 when it may ask now (and counts this request). */
+	const wait = (app: string): number => {
+		const t = now();
+		const times = (recent.get(app) ?? []).filter((at) => t - at < RATE_WINDOW_MS);
+		if (times.length >= RATE_LIMIT) {
+			recent.set(app, times);
+			return Math.max(1, Math.ceil(((times[0] ?? t) + RATE_WINDOW_MS - t) / 1000));
+		}
+		times.push(t);
+		recent.set(app, times);
+		return 0;
+	};
+
+	const handleApps = async function handleApps(req: IncomingMessage, res: ServerResponse): Promise<void> {
 		res.setHeader("X-Content-Type-Options", "nosniff");
 		res.setHeader("Cache-Control", "no-store");
 		const refuse = (status: number, code: string, message: string) => {
@@ -188,6 +225,9 @@ export function createAppsService(options: AppsServiceOptions) {
 			if (req.method !== "POST") return refuse(405, "method_not_allowed", "Use POST.");
 			const body = await readJson(req);
 			if (!body) return refuse(400, "bad_request", "Send a JSON object of at most 256 KB.");
+			// Revoked while the body was arriving: refused like any unpaired app.
+			if (caller(req, options.place) !== app)
+				return refuse(401, "unauthorized", "Pair this app with Dot first.");
 			const task = typeof body.tarea === "string" ? TASKS[body.tarea] : undefined;
 			if (!task || !Object.hasOwn(TASKS, String(body.tarea)))
 				return refuse(400, "unknown_task", `Known tasks: ${Object.keys(TASKS).join(", ")}.`);
@@ -195,21 +235,46 @@ export function createAppsService(options: AppsServiceOptions) {
 			const user = task.user(entrada as Record<string, unknown>);
 			if (user === undefined) return refuse(400, "bad_request", "The task's input is missing.");
 			if (!options.complete) return refuse(503, "unavailable", "Dot has no model to answer with.");
+			const retry = wait(app);
+			if (retry > 0) {
+				res.setHeader("Retry-After", String(retry));
+				return refuse(429, "too_many_requests", `Too many requests; try again in ${retry} s.`);
+			}
 			const started = Date.now();
-			// A paid call stops when the app hangs up.
+			// A paid call stops when the app hangs up or is revoked.
 			const abort = new AbortController();
 			res.on("close", () => abort.abort());
+			const mine = inFlight.get(app) ?? new Set<AbortController>();
+			inFlight.set(app, mine.add(abort));
 			try {
 				const answer = await options.complete({ system: task.system, user }, abort.signal);
 				return reply(res, 200, { texto: answer.text.trim(), modelo: answer.model, ms: Date.now() - started });
 			} catch (error) {
+				if (abort.signal.reason === REVOKED)
+					return reply(res, 409, { code: "revoked", message: "The user revoked this app in Dot." });
 				return reply(res, 502, { code: "model_failed", message: (error as Error).message });
+			} finally {
+				mine.delete(abort);
+				if (mine.size === 0) inFlight.delete(app);
 			}
 		}
 
 		return refuse(404, "not_found", "Unknown route.");
 	};
+
+	return Object.assign(handleApps, {
+		/** The paired apps, for Dot's UI. */
+		list: () => pairedApps(options.place),
+		/** Forgets `app`'s key and cuts its requests in flight. */
+		revoke(app: string): boolean {
+			for (const abort of inFlight.get(app) ?? []) abort.abort(REVOKED);
+			recent.delete(app);
+			return revokeApp(options.place, app);
+		},
+	});
 }
+
+const REVOKED = Symbol("revoked");
 
 interface PricedModel {
 	id: string;

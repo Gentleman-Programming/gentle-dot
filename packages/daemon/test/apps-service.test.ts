@@ -42,7 +42,7 @@ async function service(opts: { allow?: boolean | "closed"; complete?: Complete; 
 	const server = createServer((req, res) => void handle(req, res));
 	servers.push(server);
 	await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-	return { port: (server.address() as AddressInfo).port, place: where, asked };
+	return { port: (server.address() as AddressInfo).port, place: where, asked, handle };
 }
 
 function call(
@@ -59,6 +59,25 @@ function call(
 			let text = "";
 			res.on("data", (chunk) => (text += chunk));
 			res.on("end", () => resolve({ status: res.statusCode ?? 0, body: text ? JSON.parse(text) : {} }));
+		});
+		req.on("error", reject);
+		req.end(body === undefined ? undefined : JSON.stringify(body));
+	});
+}
+
+function callRaw(
+	port: number,
+	path: string,
+	{
+		method = "GET",
+		headers = {},
+		body,
+	}: { method?: string; headers?: Record<string, string>; body?: unknown } = {},
+): Promise<{ status: number; headers: Record<string, string | string[] | undefined> }> {
+	return new Promise((resolve, reject) => {
+		const req = request({ host: "127.0.0.1", port, path, method, headers }, (res) => {
+			res.resume();
+			res.on("end", () => resolve({ status: res.statusCode ?? 0, headers: res.headers }));
 		});
 		req.on("error", reject);
 		req.end(body === undefined ? undefined : JSON.stringify(body));
@@ -233,5 +252,56 @@ describe("cheapestPaidModel (D6)", () => {
 	it("picks the cheapest paid model and never a free one", () => {
 		expect(cheapestPaidModel([m("free", 0, 0), m("big", 3, 15), m("small", 0.1, 0.4)])?.id).toBe("small");
 		expect(cheapestPaidModel([m("free", 0, 0)])).toBeUndefined();
+	});
+});
+
+describe("apps service: limits and revocation (L7)", () => {
+	it("allows 10 requests a minute per app, then 429 with Retry-After", async () => {
+		let t = 5_000_000;
+		const s = await service({ complete: async () => ({ text: "x", model: "m" }), now: () => t });
+		const pair = await call(s.port, "/apps/v1/emparejar", { method: "POST", body: { app: "hydra" } });
+		const key = String(pair.body.clave);
+		const ask = () =>
+			callRaw(s.port, "/apps/v1/pedir", {
+				method: "POST",
+				headers: as("hydra", key),
+				body: { tarea: "mensaje-commit", entrada: { diff: "+a" } },
+			});
+		for (let i = 0; i < 10; i++) expect((await ask()).status).toBe(200);
+		t += 20_000;
+		const over = await ask();
+		expect(over.status).toBe(429);
+		expect(over.headers["retry-after"]).toBe("40");
+		t += 40_000;
+		expect((await ask()).status).toBe(200);
+	});
+
+	it("lists paired apps and revoking cuts the app's requests in flight", async () => {
+		let started!: () => void;
+		const running = new Promise<void>((r) => (started = r));
+		let aborted = false;
+		const s = await service({
+			complete: (_request, signal) =>
+				new Promise((_resolve, reject) => {
+					started();
+					signal?.addEventListener("abort", () => {
+						aborted = true;
+						reject(new Error("aborted"));
+					});
+				}),
+		});
+		const pair = await call(s.port, "/apps/v1/emparejar", { method: "POST", body: { app: "hydra" } });
+		expect(s.handle.list()).toEqual(["hydra"]);
+		const pending = call(s.port, "/apps/v1/pedir", {
+			method: "POST",
+			headers: as("hydra", String(pair.body.clave)),
+			body: { tarea: "mensaje-commit", entrada: { diff: "+a" } },
+		});
+		await running;
+		expect(s.handle.revoke("hydra")).toBe(true);
+		const res = await pending;
+		expect(aborted).toBe(true);
+		expect(res.body.code).toBe("revoked");
+		expect(s.handle.list()).toEqual([]);
 	});
 });

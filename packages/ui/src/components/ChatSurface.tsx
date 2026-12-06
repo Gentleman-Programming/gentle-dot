@@ -114,6 +114,7 @@ export function ChatSurface({
 	const openConnectors = () => {
 		setShowSettings(false);
 		send({ type: "connectors_list" });
+		send({ type: "apps_list" });
 		dispatch({ type: "connectors", open: true });
 	};
 	/** Settings is a screen like the others: opening it closes them, except a sign-in waiting for an answer. */

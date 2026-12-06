@@ -45,7 +45,7 @@ describe("connectors catalog", () => {
 		expect(entry).toMatchObject({
 			name: "Nexo Apps",
 			oauth: false,
-			readOnlyTools: ["list_apps", "running_apps"],
+			readOnlyTools: ["list_apps", "running_apps", "inspect_app"],
 		});
 		expect(entry?.server).toMatchObject({ command: "node" });
 		const args = entry && "args" in entry.server ? (entry.server.args ?? []) : [];

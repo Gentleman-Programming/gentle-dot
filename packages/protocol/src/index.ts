@@ -378,6 +378,13 @@ export type ClientMessage =
 	/** Switches the main assistant's model; during a reply it applies to the next message. */
 	| { type: "model_set"; provider: string; id: string; thinking?: ThinkingLevel }
 	| { type: "connectors_list" }
+	/**
+	 * Other Nexo apps paired with Dot's apps service (`/apps/v1/`, nexo-core `odd/tasks/dot-asistente.md`).
+	 * `app_revoke` forgets the app's key and cuts its requests in flight; both answer `apps`.
+	 * The service itself: 10 requests a minute per app, then `429` with `Retry-After` (seconds).
+	 */
+	| { type: "apps_list" }
+	| { type: "app_revoke"; app: string }
 	| {
 			type:
 				| "connector_connect"
@@ -477,6 +484,8 @@ export type ServerPayload =
 	  }
 	/** Connector sign-ins reuse `auth_event`, `auth_prompt`, and `auth_done`, with flow ids starting `connector-`. */
 	| { type: "connectors"; connectors: ConnectorInfo[]; open?: boolean }
+	/** The Nexo apps paired with Dot, by their `apps.json` id. */
+	| { type: "apps"; apps: string[] }
 	| { type: "connector_draft"; draft: ConnectorDraft }
 	| { type: "connector_draft_resolved"; draftId: string; approved: boolean }
 	| { type: "connector_imports"; found: ImportCandidate[] }
@@ -533,6 +542,7 @@ const isString = (value: unknown): value is string => typeof value === "string";
 const isOptional = (value: unknown, check: (v: unknown) => boolean) => value === undefined || check(value);
 const MAX_TEXT = 100_000;
 const CONNECTOR_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const NEXO_APP_ID = /^[a-z][a-z0-9-]{1,30}$/;
 const isConnectorId = (value: unknown): value is string => isString(value) && CONNECTOR_ID.test(value);
 const isShortString = (value: unknown): value is string => isString(value) && value.length <= 200;
 const isPin = (value: unknown): value is string => isString(value) && PIN_PATTERN.test(value);
@@ -680,6 +690,8 @@ export function parseClientMessage(raw: string): ClientMessage | undefined {
 		case "connector_disconnect":
 		case "connector_remove":
 			return isConnectorId(m.connectorId) ? { type: m.type, connectorId: m.connectorId } : undefined;
+		case "app_revoke":
+			return isString(m.app) && NEXO_APP_ID.test(m.app) ? { type: "app_revoke", app: m.app } : undefined;
 		case "connector_mode":
 			return isConnectorId(m.connectorId) && (m.mode === "read_only" || m.mode === "read_write")
 				? { type: "connector_mode", connectorId: m.connectorId, mode: m.mode }
@@ -720,6 +732,7 @@ export function parseClientMessage(raw: string): ClientMessage | undefined {
 				: undefined;
 		case "computer_unregister":
 		case "connectors_list":
+		case "apps_list":
 		case "connectors_scan":
 		case "profiles_list":
 		case "models_list":

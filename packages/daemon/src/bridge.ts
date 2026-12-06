@@ -604,6 +604,13 @@ export class DotBridge {
 			case "connectors_list":
 				this.deliver(client, { type: "connectors", connectors: this.requireConnectors().list() });
 				return;
+			case "apps_list":
+				this.deliver(client, { type: "apps", apps: this.apps?.list() ?? [] });
+				return;
+			case "app_revoke":
+				this.apps?.revoke(message.app);
+				this.broadcast({ type: "apps", apps: this.apps?.list() ?? [] });
+				return;
 			case "connector_connect":
 			case "connector_signin":
 			case "connector_setup":
@@ -785,6 +792,12 @@ export class DotBridge {
 	private async voiceCapability(): Promise<{ voice?: VoiceCapability }> {
 		const voice = this.options.voice;
 		return voice ? { voice: await voice.refresh() } : {};
+	}
+
+	/** Dot's service for other Nexo apps (desktop only), for listing and revoking them. */
+	private apps?: { list(): string[]; revoke(app: string): boolean };
+	useApps(apps: { list(): string[]; revoke(app: string): boolean }): void {
+		this.apps = apps;
 	}
 
 	private requireConnectors(): ConnectorManager {
