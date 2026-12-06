@@ -208,6 +208,29 @@ describe("the in-chat model picker (S32)", () => {
 		expect(big?.failedAt).toBeUndefined();
 	});
 
+	it("never falls back to a pay-per-use model (L18): only free models and subscriptions", async () => {
+		const { d, prompts } = await setup({
+			FAKE_AGENT_FAILING_MODELS: "fake-model",
+			FAKE_AGENT_PAID_MODELS: "fake-fast",
+		});
+		const client = await connect(d);
+		client.send({ type: "send", text: "hola" });
+		await client.find("message_done", (m) => m.text === "Echo: hola");
+		await client.find("models", (m) => m.current?.id === "big");
+		expect(prompts()).toHaveLength(2);
+	});
+
+	it("gives up instead of paying when only pay-per-use models are left", async () => {
+		const { d, prompts } = await setup({
+			FAKE_AGENT_FAILING_MODELS: "fake-model",
+			FAKE_AGENT_PAID_MODELS: "fake-fast,big",
+		});
+		const client = await connect(d);
+		client.send({ type: "send", text: "hola" });
+		await client.find("message_done", (m) => m.error !== undefined);
+		expect(prompts()).toHaveLength(1);
+	});
+
 	it("shows the error once every model has failed", async () => {
 		const { d } = await setup({ FAKE_AGENT_FAILING_MODELS: "fake-model,fake-fast,big" });
 		const client = await connect(d);

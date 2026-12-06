@@ -67,9 +67,20 @@ const MODELS: Rec[] = [
 		baseUrl: "https://internal.fake.example",
 		cost: { input: 1, output: 2 },
 	},
-	{ id: "fake-fast", name: "Fake Fast", provider: "fake", reasoning: false, input: ["text"] },
-	{ id: "big", name: "Other Big", provider: "other", reasoning: true },
+	{
+		id: "fake-fast",
+		name: "Fake Fast",
+		provider: "fake",
+		reasoning: false,
+		input: ["text"],
+		cost: { input: 0, output: 0 },
+	},
+	{ id: "big", name: "Other Big", provider: "other", reasoning: true, cost: { input: 0, output: 0 } },
 ];
+// FAKE_AGENT_PAID_MODELS: these ids cost money per use, like an API key's models.
+for (const m of MODELS)
+	if ((process.env.FAKE_AGENT_PAID_MODELS ?? "").split(",").includes(String(m.id)))
+		m.cost = { input: 3, output: 15 };
 let model = MODELS[0] as Rec;
 let thinkingLevel = "medium";
 

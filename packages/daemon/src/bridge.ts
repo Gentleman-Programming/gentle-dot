@@ -23,6 +23,7 @@ import {
 	type VoiceCapability,
 } from "@nexo-dot/protocol";
 import { APPROVAL_WAIT_MS, type AppApproval, type AppLink } from "./app-channel.ts";
+import { SUBSCRIPTION_PROVIDERS } from "./apps-service.ts";
 import type { AuthManager } from "./auth.ts";
 import type { ConnectorManager, ConnectorRefusal } from "./connectors.ts";
 import {
@@ -1098,7 +1099,10 @@ export class DotBridge {
 				this.modelHealth.failed(runningKey);
 			}
 			const available = await this.supervisor.request({ type: "get_available_models" });
-			const ordered = this.modelHealth.order(toModelChoices(available.data), runningKey);
+			const allowed = noPayPerUse(available.data);
+			const ordered = this.modelHealth
+				.order(toModelChoices(available.data), runningKey)
+				.filter((m) => allowed.has(`${m.provider}/${m.id}`));
 			const next = ordered.find((m) => !this.failedModels.has(`${m.provider}/${m.id}`));
 			if (!prompt || !next) return failAll();
 			this.broadcast({
@@ -1572,4 +1576,22 @@ function importApproval(chosen: { name: string; summary?: string }[]): AppApprov
 		summary: "They start read only, with all of their tools hidden.",
 		preview: chosen.map((c) => ({ name: c.name, value: c.summary ?? "" })),
 	};
+}
+
+/**
+ * L18: when a model does not answer, Dot only moves on to a free model or to a subscription, never to a
+ * pay-per-use API, whose credit it would spend without asking. A model with no known price is not free.
+ */
+function noPayPerUse(data: unknown): Set<string> {
+	const isRecord = (value: unknown): value is Record<string, unknown> =>
+		typeof value === "object" && value !== null && !Array.isArray(value);
+	const models = isRecord(data) && Array.isArray(data.models) ? data.models : [];
+	const allowed = new Set<string>();
+	for (const raw of models) {
+		if (!isRecord(raw) || typeof raw.provider !== "string" || typeof raw.id !== "string") continue;
+		const cost = isRecord(raw.cost) ? raw.cost : undefined;
+		const free = cost !== undefined && cost.input === 0 && cost.output === 0;
+		if (free || SUBSCRIPTION_PROVIDERS.has(raw.provider)) allowed.add(`${raw.provider}/${raw.id}`);
+	}
+	return allowed;
 }
