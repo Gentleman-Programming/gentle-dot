@@ -91,6 +91,11 @@ export interface McpProxyOptions {
 	 */
 	stdio?: { user: OsUser; home: string };
 	log?: (line: string) => void;
+	/**
+	 * Checked before any call is forwarded, reads included: a reason refuses it and is shown to the model
+	 * (L26: an app's private data only reaches a model of the user's own account).
+	 */
+	guard?(connectorId: string, tool: string, args: Record<string, unknown>): Promise<string | undefined>;
 }
 
 /** JSON-RPC errors the proxy answers with itself; `message` is safe to show and tells the model what to do. */
@@ -293,6 +298,8 @@ export class McpProxy {
 		if (!tool) tool = (await this.listTools(connector, signal)).find((t) => t.name === name);
 		if (!tool) throw new ProxyError(JSON_RPC_ERROR_CODES.invalidParams, `Unknown tool: ${name}`);
 		refuseHidden(connector, tool);
+		const refusal = await this.options.guard?.(connector.id, tool.name, args);
+		if (refusal) throw new ProxyError(REFUSED, refusal);
 		if (!isReadOnlyTool(tool.name, tool.annotations?.readOnlyHint, connector.readOnlyTools)) {
 			const preview: ApprovalPreview = {
 				connectorId: connector.id,

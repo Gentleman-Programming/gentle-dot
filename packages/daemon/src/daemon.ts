@@ -44,6 +44,7 @@ import {
 import { MCP_PREFIX, McpProxy, type ProxiedConnector, type UpstreamCredentials } from "./mcp-proxy.ts";
 import { NexoSecretSource } from "./nexo-secret-source.ts";
 import { writePrivateFile } from "./private-file.ts";
+import { privateReadRefusal } from "./private-reads.ts";
 import { defaultImportPath, ProfileStore } from "./profiles.ts";
 import { type RotationLimits, rotationLimits } from "./rotation.ts";
 import { FileSecretSource, SECRETS_FILE, SECRETS_KEY_VAR } from "./secret-file.ts";
@@ -299,6 +300,15 @@ async function startClaimedDaemon(
 				: connectorStore.proxyView(id),
 		prepare: (id) => connectorStore.prepare(id),
 		credentials: (id) => connectorStore.credentials(id),
+		// L26: Hydra's error, diff and log only reach a model of the user's own account.
+		guard: (connectorId, tool, args) =>
+			privateReadRefusal({
+				registro: () => leerRegistro(),
+				connectorId,
+				tool,
+				args,
+				provider: () => bridge.currentProvider(),
+			}),
 		// In the desktop app's native dialog, outside the agent's reach (S25.3).
 		approve: (preview, signal) =>
 			bridge.askInApp(

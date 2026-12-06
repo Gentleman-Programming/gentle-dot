@@ -1156,6 +1156,11 @@ export class DotBridge {
 		return route;
 	}
 
+	/** The provider of the chat's current model (L26: private app readings need a subscription). */
+	async currentProvider(): Promise<string | undefined> {
+		return (await this.runningModel())?.provider;
+	}
+
 	private async runningModel(): Promise<{ provider: string; id: string; thinking?: unknown } | undefined> {
 		const response = await this.supervisor.request({ type: "get_state" });
 		const state = response.data as { model?: { provider?: unknown; id?: unknown }; thinkingLevel?: unknown };

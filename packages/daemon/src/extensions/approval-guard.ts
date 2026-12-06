@@ -441,6 +441,16 @@ function fileId(path: string): string | undefined {
 	}
 }
 
+/**
+ * L26: app data (Hydra's error, diff, log) only reaches the chat's own model, which the daemon's proxy
+ * checks is of the user's account. A subagent may run on another model the proxy cannot see, so it never
+ * reads an app.
+ */
+const APP_READ_TOOL = toolId("nexo-apps", "inspect_app");
+const SUBAGENT_APP_READ =
+	"Subagents cannot read Nexo apps: only the main assistant can, with a model of the user's own account. " +
+	"Nothing was read. Return to the main assistant and let it read the app.";
+
 /** `subagent`: loaded into a subagent's child engine by the daemon's file for it (`child-guard.ts`). */
 export default function approvalGuard(pi: ExtensionAPI, options: { subagent?: boolean } = {}): void {
 	const parsed = parsePolicy(process.env[POLICY_ENV]);
@@ -466,6 +476,8 @@ export default function approvalGuard(pi: ExtensionAPI, options: { subagent?: bo
 	pi.on("context", (event) => ({ messages: pruneScreenshots(event.messages) }));
 
 	pi.on("tool_call", async (event, ctx) => {
+		if (options.subagent && event.toolName === APP_READ_TOOL)
+			return { block: true, reason: SUBAGENT_APP_READ };
 		const annotations = event.toolName.startsWith("mcp__")
 			? pi.getAllTools().find((tool) => tool.name === event.toolName)?.annotations
 			: undefined;

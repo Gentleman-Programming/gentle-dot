@@ -373,6 +373,51 @@ describe("approval guard extension", () => {
 		return handlers[0] as Handler;
 	}
 
+	it("never lets a subagent read app data through nexo-apps, which only the chat's own model may (L26)", async () => {
+		const { pi, handlers } = fakePi([
+			{ name: "mcp__nexo_apps__inspect_app", annotations: { readOnlyHint: true } },
+			{ name: "mcp__nexo_apps__list_apps", annotations: { readOnlyHint: true } },
+		]);
+		const saved = process.env[POLICY_ENV];
+		process.env[POLICY_ENV] = JSON.stringify(policy());
+		try {
+			approvalGuard(pi as never, { subagent: true });
+		} finally {
+			if (saved === undefined) delete process.env[POLICY_ENV];
+			else process.env[POLICY_ENV] = saved;
+		}
+		const handler = handlers[0] as Handler;
+		const { ctx } = fakeCtx(true, true);
+		const read = await handler(
+			{
+				type: "tool_call",
+				toolName: "mcp__nexo_apps__inspect_app",
+				toolCallId: "t1",
+				input: { id: "hydra", herramienta: "diff" },
+			},
+			ctx,
+		);
+		expect(read).toMatchObject({ block: true, reason: expect.stringMatching(/subagent/i) });
+		const list = await handler(
+			{ type: "tool_call", toolName: "mcp__nexo_apps__list_apps", toolCallId: "t2", input: {} },
+			ctx,
+		);
+		expect(list).not.toMatchObject({ reason: expect.stringMatching(/subagent/i) });
+		// The chat's own engine (not a subagent) is not blocked here: the proxy decides by its model.
+		const main = load({ [POLICY_ENV]: JSON.stringify(policy()) });
+		expect(
+			await main(
+				{
+					type: "tool_call",
+					toolName: "mcp__nexo_apps__inspect_app",
+					toolCallId: "t3",
+					input: { id: "wave" },
+				},
+				ctx,
+			),
+		).not.toMatchObject({ block: true, reason: expect.stringMatching(/subagent/i) });
+	});
+
 	it("reads the policy from its own environment and passes read-only tools without asking", async () => {
 		const handler = load({ [POLICY_ENV]: JSON.stringify(policy()) });
 		const { ctx, asked } = fakeCtx(true);

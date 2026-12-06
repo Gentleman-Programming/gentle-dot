@@ -19,6 +19,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
 	type ApprovalPreview,
 	McpProxy,
+	type McpProxyOptions,
 	type ProxiedConnector,
 	type UpstreamCredentials,
 } from "../src/mcp-proxy.ts";
@@ -136,6 +137,7 @@ async function setup(
 		credentials?: (id: string) => Promise<UpstreamCredentials>;
 		upstream?: ReturnType<typeof memoryUpstream>;
 		inMemory?: boolean;
+		guard?: McpProxyOptions["guard"];
 	} = {},
 ) {
 	const views = new Map((options.connectors ?? [connector()]).map((c) => [c.id, c]));
@@ -153,6 +155,7 @@ async function setup(
 		env: process.env,
 		cwd: tempDir(),
 		log: (line) => logs.push(line),
+		...(options.guard ? { guard: options.guard } : {}),
 	});
 	proxies.push(proxy);
 	const base = await listen((req, res) => proxy.handle(req, res));
@@ -284,6 +287,29 @@ describe("MCP proxy: policy from the live connector state", () => {
 		});
 		expect(upstream.called()).toEqual(["search"]);
 		expect(previews).toEqual([]);
+	});
+
+	it("lets the daemon refuse a read with its reason, forwarding nothing (L26)", async () => {
+		const seen: unknown[] = [];
+		const { open, upstream } = await setup({
+			guard: async (connectorId, tool, args) => {
+				seen.push([connectorId, tool, args]);
+				return tool === "search" && args.q === "secret"
+					? "Private: switch to a model of your own account."
+					: undefined;
+			},
+		});
+		const client = await open();
+		const error = await rpcError(client.callTool("search", { q: "secret" }));
+		expect(error.message).toContain("Private: switch to a model of your own account.");
+		expect(upstream.called()).toEqual([]);
+		expect(await client.callTool("search", { q: "x" })).toEqual({
+			content: [{ type: "text", text: "ran search" }],
+		});
+		expect(seen).toEqual([
+			["notes", "search", { q: "secret" }],
+			["notes", "search", { q: "x" }],
+		]);
 	});
 
 	it("asks once with the full preview before a sending action, and forwards nothing when declined", async () => {
