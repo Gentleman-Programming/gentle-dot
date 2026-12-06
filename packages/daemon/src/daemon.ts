@@ -415,6 +415,9 @@ async function startClaimedDaemon(
 		rotation: options.rotation ?? rotationLimits(process.env),
 		...(Number.isInteger(historyPage) && historyPage > 0 ? { historyPage } : {}),
 	});
+	// L24: renew in the background the free OpenRouter models that use tools (at most once a day). Not
+	// in tests: they must not reach the network.
+	if (!process.env.VITEST) void bridge.toolModels.refresh();
 
 	// connectors.json as read at start is checked against its signature before anything rewrites it,
 	// watches it, or starts the engine (S25.6).
@@ -461,12 +464,12 @@ async function startClaimedDaemon(
 						return runtime.ready ? runtime.ready(sensitive) : runtime.complete !== undefined;
 					},
 					// T4: the same read-only inspection as nexo-apps' inspect_app, with the app's paired key.
-					inspect: (app, tool, params) =>
+					inspect: (app, tool, params, signal) =>
 						crearHerramientas({
 							registro: () => leerRegistro(),
 							abiertas: () => [],
 							claveDeApp: (id) => appKey({ dataDir: options.dataDir }, id),
-						}).inspectApp({ id: app, herramienta: tool, params }),
+						}).inspectApp({ id: app, herramienta: tool, params, ...(signal ? { signal } : {}) }),
 				})
 			: undefined;
 	if (appsService) {

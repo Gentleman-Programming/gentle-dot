@@ -66,7 +66,12 @@ export interface AppsServiceOptions {
 	/** Whether a model may answer now, for sensitive data or not (L18); unknown counts as ready. */
 	ready?: (sensitive: boolean) => Promise<boolean>;
 	/** Reads one inspection tool of an open app (T4): nexo-apps' inspect_app, with the app's key. */
-	inspect?: (app: string, tool: string, params: Record<string, string>) => Promise<unknown>;
+	inspect?: (
+		app: string,
+		tool: string,
+		params: Record<string, string>,
+		signal?: AbortSignal,
+	) => Promise<unknown>;
 	/** For tests: the clock of the pairing cooldown. */
 	now?: () => number;
 }
@@ -390,7 +395,7 @@ export function createAppsService(options: AppsServiceOptions) {
 						),
 					);
 					try {
-						return JSON.stringify(await inspect(app, name, params)).slice(0, 20_000);
+						return JSON.stringify(await inspect(app, name, params, abort.signal)).slice(0, 20_000);
 					} catch (error) {
 						return `Error: ${(error as Error).message}`;
 					}

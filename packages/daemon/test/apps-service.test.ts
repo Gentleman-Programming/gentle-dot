@@ -316,10 +316,29 @@ describe("apps service: explicar-error (T4)", () => {
 		const res = await ask(s);
 		expect(res.status).toBe(200);
 		expect(res.body.texto).toBe("Nothing is staged.");
-		expect(inspected).toEqual([
+		expect(inspected.map((args) => args.slice(0, 3))).toEqual([
 			["hydra", "ultimo_error", {}],
 			["hydra", "log", { n: "5" }],
 		]);
+	});
+
+	it("cancels the app's reading with the task: the same signal as the model's call", async () => {
+		let toApp: unknown;
+		let toModel: unknown;
+		const s = await paired({
+			inspect: async (_app, _tool, _params, signal) => {
+				toApp = signal;
+				return {};
+			},
+			complete: async (request, signal) => {
+				toModel = signal;
+				await request.runTool?.("ultimo_error", {});
+				return { text: "ok", model: "m" };
+			},
+		});
+		expect((await ask(s)).status).toBe(200);
+		expect(toApp).toBeInstanceOf(AbortSignal);
+		expect(toApp).toBe(toModel);
 	});
 
 	it("stops tool calls past the limit", async () => {

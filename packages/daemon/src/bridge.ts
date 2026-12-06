@@ -49,6 +49,7 @@ import {
 } from "./profiles.ts";
 import { DEFAULT_ROTATION, type RotationLimits, SessionRotator } from "./rotation.ts";
 import type { AgentRecord, AgentSupervisor, SupervisorEvent } from "./supervisor.ts";
+import { ToolModels, withTools } from "./tool-models.ts";
 import { composePrompt, type StoredFile, splitAttachments, type UploadStore } from "./uploads.ts";
 import type { VoiceService } from "./voice.ts";
 import type { PinGate } from "./web-pin.ts";
@@ -160,6 +161,8 @@ export class DotBridge {
 	private lastPrompt: Record<string, unknown> | undefined;
 	/** Models that failed the current message ("provider/id"). */
 	private readonly failedModels = new Set<string>();
+	/** Free OpenRouter models that use tools: the only OpenRouter ones the chat falls back to (L24). */
+	readonly toolModels: ToolModels;
 	private fallbackPending = false;
 	private readonly modelHealth: ModelHealth;
 	/** The engine echoes a retried message; the chat already shows it. */
@@ -182,6 +185,7 @@ export class DotBridge {
 		this.liveSwitch = new LiveModelSwitch(supervisor, (line) => this.log(line));
 		this.sessionDir = join(options.dataDir, "sessions");
 		this.modelHealth = new ModelHealth(join(options.dataDir, "model-health.json"));
+		this.toolModels = new ToolModels(options.dataDir);
 		this.features = options.features ?? { conversations: false };
 		this.rotator = new SessionRotator(supervisor, {
 			limits: options.rotation ?? DEFAULT_ROTATION,
@@ -1100,9 +1104,10 @@ export class DotBridge {
 			}
 			const available = await this.supervisor.request({ type: "get_available_models" });
 			const allowed = noPayPerUse(available.data);
-			const ordered = this.modelHealth
-				.order(toModelChoices(available.data), runningKey)
-				.filter((m) => allowed.has(`${m.provider}/${m.id}`));
+			const ordered = withTools(
+				this.modelHealth.order(toModelChoices(available.data), runningKey),
+				this.toolModels.known(),
+			).filter((m) => allowed.has(`${m.provider}/${m.id}`));
 			const next = ordered.find((m) => !this.failedModels.has(`${m.provider}/${m.id}`));
 			if (!prompt || !next) return failAll();
 			this.broadcast({
