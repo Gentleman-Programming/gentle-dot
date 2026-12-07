@@ -5,6 +5,7 @@ import {
 	insideOut,
 	isMachO,
 	keepsOwnSignature,
+	LOCAL_IDENTITY,
 	modeDifferences,
 	parseMacArgs,
 	tauriReleaseConfig,
@@ -25,6 +26,14 @@ describe("parseMacArgs", () => {
 		expect(
 			parseMacArgs(["--", "--sign", "Gentle Dot Local"], { GENTLE_DOT_SIGN_IDENTITY: "Other" }).identity,
 		).toBe("Gentle Dot Local");
+	});
+
+	it("falls back to the local identity when the keychain has it, unless an identity is given", () => {
+		expect(parseMacArgs([], {}, LOCAL_IDENTITY).identity).toBe(LOCAL_IDENTITY);
+		expect(parseMacArgs([], { GENTLE_DOT_SIGN_IDENTITY: "Other" }, LOCAL_IDENTITY).identity).toBe("Other");
+		expect(parseMacArgs(["--sign", "Other"], {}, LOCAL_IDENTITY).identity).toBe("Other");
+		expect(parseMacArgs(["--sign", AD_HOC], {}, LOCAL_IDENTITY).identity).toBe(AD_HOC);
+		expect(parseMacArgs([], {}, null).identity).toBe(AD_HOC);
 	});
 
 	it("reads the switches and the DMG to check", () => {

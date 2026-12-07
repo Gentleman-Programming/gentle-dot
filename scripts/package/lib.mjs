@@ -360,11 +360,15 @@ export const MAC_USAGE =
 /** The ad hoc signing identity: no certificate, and no identity that survives a rebuild. */
 export const AD_HOC = "-";
 
+/** The self-signed identity `create-signing-identity.sh` creates by default. */
+export const LOCAL_IDENTITY = "Gentle Dot Local Signing";
+
 /**
- * Parses package-mac's command line. The signing identity is `--sign`, else
- * `GENTLE_DOT_SIGN_IDENTITY`, else ad hoc.
+ * Parses package-mac's command line. The signing identity is `--sign` (`--sign -`
+ * forces ad hoc), else `GENTLE_DOT_SIGN_IDENTITY`, else `localIdentity` (the
+ * `LOCAL_IDENTITY` when the keychain has it), else ad hoc.
  */
-export function parseMacArgs(argv, env = process.env) {
+export function parseMacArgs(argv, env = process.env, localIdentity = null) {
 	const args = argv.filter((arg) => arg !== "--");
 	const options = { skipStage: false, check: false, finderLayout: false };
 	const switches = { "--skip-stage": "skipStage", "--check": "check", "--finder-layout": "finderLayout" };
@@ -381,7 +385,7 @@ export function parseMacArgs(argv, env = process.env) {
 		options[name] = value;
 		i++;
 	}
-	const identity = options.sign ?? (env.GENTLE_DOT_SIGN_IDENTITY || AD_HOC);
+	const identity = options.sign ?? (env.GENTLE_DOT_SIGN_IDENTITY || localIdentity || AD_HOC);
 	delete options.sign;
 	return { ...options, identity };
 }
