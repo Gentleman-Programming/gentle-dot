@@ -1,9 +1,10 @@
+import { EventEmitter } from "node:events";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import type { ServerPayload } from "@gentle-dot/protocol";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	bundledMcpCli,
 	CATALOG,
@@ -245,6 +246,29 @@ describe("connector store", () => {
 		});
 		await new Promise((resolve) => setTimeout(resolve, 200));
 		expect(reverted).toBe(before);
+	});
+
+	it("keeps polling when a primary folder watcher reports EMFILE", async () => {
+		const { dataDir, agentHome, workspace, logs } = store();
+		const watchers: Array<EventEmitter & { close: ReturnType<typeof vi.fn> }> = [];
+		const s = new ConnectorStore({
+			dataDir,
+			agentHome,
+			workspace,
+			log: (line) => logs.push(line),
+			watch: () => {
+				const watcher = Object.assign(new EventEmitter(), { close: vi.fn() });
+				watchers.push(watcher);
+				return watcher as never;
+			},
+		});
+		s.watch();
+		watchers[0]?.emit("error", Object.assign(new Error("too many open files"), { code: "EMFILE" }));
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(watchers[0]?.close).toHaveBeenCalledOnce();
+		expect(logs).toContain(`could not watch connector files in ${dataDir}: EMFILE`);
+		s.close();
+		expect(watchers[0]?.close).toHaveBeenCalledOnce();
 	});
 
 	it("gives the guard the curated lists, modes, and the files it must protect", () => {

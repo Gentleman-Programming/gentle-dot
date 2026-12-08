@@ -637,6 +637,8 @@ export interface ConnectorStoreOptions {
 	 * `.pi`, the engine's old `mcp-auth.json`); in server mode as the engine's user (S25.8, B1).
 	 */
 	engineAccess?: EngineAccess;
+	/** Creates folder watchers; injectable for tests. */
+	watch?: typeof watch;
 	log?: (line: string) => void;
 }
 
@@ -1112,7 +1114,7 @@ export class ConnectorStore {
 		for (const folder of folders) {
 			if (!folder) continue;
 			this.io(folder)(() => mkdirSync(folder, { recursive: true, mode: 0o700 }));
-			this.watchers.push(watch(folder, check));
+			this.watchFolder(folder, check);
 		}
 		this.check = check;
 		this.watchProjectConfig();
@@ -1125,6 +1127,34 @@ export class ConnectorStore {
 		for (const watcher of this.watchers.splice(0)) watcher.close();
 		this.projectWatcher?.close();
 		this.projectWatcher = undefined;
+	}
+
+	/** Keeps file-integrity polling available when an optional folder watcher cannot be maintained. */
+	private watchFolder(folder: string, check: () => void): void {
+		try {
+			const watcher = (this.options.watch ?? watch)(folder, check);
+			this.watchers.push(watcher);
+			watcher.on("error", (error) => {
+				watcher.close();
+				const index = this.watchers.indexOf(watcher);
+				if (index !== -1) this.watchers.splice(index, 1);
+				const code =
+					typeof error === "object" && error !== null && "code" in error
+						? String(error.code)
+						: error instanceof Error
+							? error.message
+							: String(error);
+				this.log(`could not watch connector files in ${folder}: ${code}`);
+			});
+		} catch (error) {
+			const code =
+				typeof error === "object" && error !== null && "code" in error
+					? String(error.code)
+					: error instanceof Error
+						? error.message
+						: String(error);
+			this.log(`could not watch connector files in ${folder}: ${code}`);
+		}
 	}
 
 	/**
