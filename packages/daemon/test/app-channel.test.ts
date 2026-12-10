@@ -113,6 +113,8 @@ function privileged(draftId: string, importId: string): object[] {
 	return [
 		{ type: "connector_mode", connectorId: "notion", mode: "read_write" },
 		{ type: "connector_mode", connectorId: "notion", mode: "read_only" },
+		{ type: "connector_read_tools", connectorId: "notion", tools: ["notion-fetch"] },
+		{ type: "connector_tools_inspect", connectorId: "notion" },
 		{ type: "connector_connect", connectorId: "linear" },
 		{ type: "connector_signin", connectorId: "notion" },
 		{ type: "connector_setup", connectorId: "slack" },

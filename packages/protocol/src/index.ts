@@ -188,7 +188,7 @@ export interface ConnectorInfo {
 	/** Steps shown before "Connect", for connectors set up with the user's own app or bot. */
 	guide?: ConnectorGuide;
 	/** A server the user added from the assistant's draft or an import; it has no curated read-only list. */
-	custom?: { origin: string; summary: string };
+	custom?: { origin: string; summary: string; readOnlyTools?: string[] };
 	/** It has no sign-in of its own (it uses a token, or none). */
 	noSignIn?: true;
 	/**
@@ -395,6 +395,13 @@ export type ClientMessage =
 			connectorId: string;
 	  }
 	| { type: "connector_mode"; connectorId: string; mode: ConnectorMode }
+	/**
+	 * The read tools the user approves for a server of their own in "Read only" (a tool shows only if
+	 * the server also says it reads). Replaces the list; app-only like every connector change.
+	 */
+	| { type: "connector_read_tools"; connectorId: string; tools: string[] }
+	/** Asks a server of the user's own which tools it has and which say they only read; answers `connector_tools`. */
+	| { type: "connector_tools_inspect"; connectorId: string }
 	| { type: "connector_draft_reply"; draftId: string; approve: boolean }
 	| { type: "connectors_scan" }
 	| { type: "connector_import"; ids: string[] }
@@ -484,6 +491,13 @@ export type ServerPayload =
 	  }
 	/** Connector sign-ins reuse `auth_event`, `auth_prompt`, and `auth_done`, with flow ids starting `connector-`. */
 	| { type: "connectors"; connectors: ConnectorInfo[]; open?: boolean }
+	/** A server's tools for the user to pick from; `readOnlyHint` is what the server itself declares. */
+	| {
+			type: "connector_tools";
+			connectorId: string;
+			tools: { name: string; readOnlyHint: boolean }[];
+			error?: string;
+	  }
 	/** The Nexo apps paired with Dot, by their `apps.json` id. */
 	| { type: "apps"; apps: string[] }
 	| { type: "connector_draft"; draft: ConnectorDraft }
@@ -511,6 +525,8 @@ export const APP_COMMANDS = [
 	"connector_disconnect",
 	"connector_remove",
 	"connector_mode",
+	"connector_read_tools",
+	"connector_tools_inspect",
 	"connector_draft_reply",
 	"connector_import",
 	"computer_register",
@@ -689,12 +705,20 @@ export function parseClientMessage(raw: string): ClientMessage | undefined {
 		case "connector_setup":
 		case "connector_disconnect":
 		case "connector_remove":
+		case "connector_tools_inspect":
 			return isConnectorId(m.connectorId) ? { type: m.type, connectorId: m.connectorId } : undefined;
 		case "app_revoke":
 			return isString(m.app) && NEXO_APP_ID.test(m.app) ? { type: "app_revoke", app: m.app } : undefined;
 		case "connector_mode":
 			return isConnectorId(m.connectorId) && (m.mode === "read_only" || m.mode === "read_write")
 				? { type: "connector_mode", connectorId: m.connectorId, mode: m.mode }
+				: undefined;
+		case "connector_read_tools":
+			return isConnectorId(m.connectorId) &&
+				Array.isArray(m.tools) &&
+				m.tools.length <= 500 &&
+				m.tools.every((t) => typeof t === "string" && t.length > 0 && t.length <= 200)
+				? { type: "connector_read_tools", connectorId: m.connectorId, tools: m.tools as string[] }
 				: undefined;
 		case "connector_draft_reply":
 			return isShortString(m.draftId) && typeof m.approve === "boolean"

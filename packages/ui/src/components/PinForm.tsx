@@ -69,6 +69,8 @@ export function describePinCommand(message: ClientMessage, connectors: Connector
 	switch (message.type) {
 		case "connector_mode":
 			return `Switch ${name(message.connectorId)} to ${message.mode === "read_write" ? "read and send" : "read only"}?`;
+		case "connector_read_tools":
+			return `Set the read tools of ${name(message.connectorId)}?`;
 		case "connector_connect":
 		case "connector_signin":
 		case "connector_setup":

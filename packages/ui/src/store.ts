@@ -66,6 +66,8 @@ export interface ConnectorsState {
 	imports?: ImportCandidate[];
 	/** Nexo apps paired with Dot's apps service (`/apps/v1/`); undefined until listed. */
 	apps?: string[];
+	/** The tools a server of the user's own reported when asked, by connector id (read-tools picker). */
+	tools?: Record<string, { tools: { name: string; readOnlyHint: boolean }[]; error?: string }>;
 }
 
 /** The chat's model picker (S32). */
@@ -343,6 +345,14 @@ function reduceServer(state: DotState, message: ServerMessage): DotState {
 		}
 		case "apps":
 			return { ...state, connectors: { ...state.connectors, apps: message.apps } };
+		case "connector_tools": {
+			const { connectorId, tools, error } = message;
+			const entry = { tools, ...(error ? { error } : {}) };
+			return {
+				...state,
+				connectors: { ...state.connectors, tools: { ...state.connectors.tools, [connectorId]: entry } },
+			};
+		}
 		case "connector_draft": {
 			const drafts = state.connectors.drafts ?? [];
 			if (drafts.some((d) => d.draftId === message.draft.draftId)) return state;

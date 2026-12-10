@@ -68,6 +68,8 @@ export interface BridgeOptions {
 	auth?: AuthManager;
 	profiles?: ProfileStore;
 	connectors?: ConnectorManager;
+	/** The tools of a connector's server with their own `readOnlyHint`, for the app's read-tools picker. */
+	inspectTools?: (id: string, signal: AbortSignal) => Promise<{ name: string; readOnlyHint: boolean }[]>;
 	/** Speech to text and text to speech with an OpenAI API key (S30.2). */
 	voice?: VoiceService;
 	/** Files the user uploaded for their messages (S31). */
@@ -624,9 +626,23 @@ export class DotBridge {
 			case "connector_setup":
 			case "connector_disconnect":
 			case "connector_mode":
+			case "connector_read_tools":
 			case "connector_remove":
 				await this.connectorCommand(client, message);
 				return;
+			case "connector_tools_inspect": {
+				const { connectorId } = message;
+				const inspect = this.options.inspectTools;
+				const result = inspect
+					? await inspect(connectorId, AbortSignal.timeout(30_000)).then(
+							(tools) => ({ tools }),
+							(error: Error) => ({ tools: [], error: error.message }),
+						)
+					: { tools: [], error: "Tools cannot be listed right now." };
+				// Names and hints only; the app channel and the window are different clients.
+				this.broadcast({ type: "connector_tools", connectorId, ...result });
+				return;
+			}
 			case "connector_draft_reply": {
 				const emit = (payload: ServerPayload) => this.deliver(client, payload);
 				const { draftId, approve } = message;
@@ -838,6 +854,9 @@ export class DotBridge {
 				break;
 			case "connector_mode":
 				refused = connectors.setMode(message.connectorId, message.mode);
+				break;
+			case "connector_read_tools":
+				refused = connectors.setReadOnlyTools(message.connectorId, message.tools);
 				break;
 			case "connector_remove":
 				refused = await connectors.remove(message.connectorId);

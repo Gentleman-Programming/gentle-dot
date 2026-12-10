@@ -174,6 +174,7 @@ export function ConnectorsPanel({
 								<ConnectorRow
 									key={connector.id}
 									connector={connector}
+									reported={connectors.tools?.[connector.id]}
 									{...(appSend ? { appSend } : {})}
 									connect={() =>
 										connector.guide && !connector.added
@@ -396,12 +397,87 @@ interface ConnectorRowProps {
 	connector: ConnectorInfo;
 	/** Missing outside the desktop app: every control is disabled. */
 	appSend?: Send;
+	/** What the server reported when asked for its tools. */
+	reported?: NonNullable<ConnectorsState["tools"]>[string] | undefined;
 	connect: () => void;
 	signIn: () => void;
 	setUp: () => void;
 }
 
-function ConnectorRow({ connector: c, appSend, connect, signIn, setUp }: ConnectorRowProps) {
+/**
+ * The read tools the user approves for a server of their own. A tool is offered only when the server
+ * says it reads; the daemon enforces the same rule (the server's hint AND this list).
+ */
+function ReadToolsPicker({
+	connector: c,
+	appSend,
+	reported,
+}: {
+	connector: ConnectorInfo;
+	appSend: Send | undefined;
+	reported: ConnectorRowProps["reported"];
+}) {
+	const saved = c.custom?.readOnlyTools ?? [];
+	const [chosen, setChosen] = useState<string[]>(saved);
+	const locked = !appSend;
+	const offered = (reported?.tools ?? []).filter((t) => t.readOnlyHint);
+	return (
+		<fieldset className="connector-read-tools">
+			<legend>Read tools for read only</legend>
+			<p className="connector-note">
+				{saved.length > 0
+					? `${saved.length} approved. Only tools the server says just read are used, and only these.`
+					: "None approved: in read only, this server shows no tools."}
+			</p>
+			<button
+				type="button"
+				aria-label={`Load the tools of ${c.name}`}
+				disabled={locked}
+				onClick={() => appSend?.({ type: "connector_tools_inspect", connectorId: c.id })}
+			>
+				Load tools
+			</button>
+			{reported?.error ? <p role="alert">{reported.error}</p> : null}
+			{reported && !reported.error && offered.length === 0 ? (
+				<p className="connector-note">This server does not mark any tool as read only.</p>
+			) : null}
+			{offered.map((tool) => (
+				<label key={tool.name}>
+					<input
+						type="checkbox"
+						checked={chosen.includes(tool.name)}
+						disabled={locked}
+						onChange={(event) =>
+							setChosen((now) =>
+								event.target.checked ? [...now, tool.name] : now.filter((n) => n !== tool.name),
+							)
+						}
+					/>
+					{tool.name}
+				</label>
+			))}
+			{offered.length > 0 ? (
+				<button
+					type="button"
+					className="primary"
+					aria-label={`Save read tools of ${c.name}`}
+					disabled={locked}
+					onClick={() =>
+						appSend?.({
+							type: "connector_read_tools",
+							connectorId: c.id,
+							tools: chosen.filter((n) => offered.some((t) => t.name === n)),
+						})
+					}
+				>
+					Save
+				</button>
+			) : null}
+		</fieldset>
+	);
+}
+
+function ConnectorRow({ connector: c, appSend, reported, connect, signIn, setUp }: ConnectorRowProps) {
 	const locked = !appSend;
 	const nameId = `connector-${c.id}`;
 	const readOnlyNote = c.custom
@@ -445,6 +521,7 @@ function ConnectorRow({ connector: c, appSend, connect, signIn, setUp }: Connect
 					))}
 				</fieldset>
 			) : null}
+			{c.enabled && c.custom ? <ReadToolsPicker connector={c} appSend={appSend} reported={reported} /> : null}
 			<div className="provider-actions">
 				{c.enabled ? null : (
 					<button

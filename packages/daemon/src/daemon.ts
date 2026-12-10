@@ -417,6 +417,7 @@ async function startClaimedDaemon(
 		auth,
 		profiles,
 		connectors,
+		inspectTools: (id, signal) => proxy.inspectTools(id, signal),
 		voice,
 		uploads,
 		...(app ? { app } : {}),

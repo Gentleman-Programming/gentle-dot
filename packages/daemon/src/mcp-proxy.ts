@@ -150,6 +150,20 @@ export class McpProxy {
 		});
 	}
 
+	/**
+	 * The tools of a connector's own server with what the server says about each, for the app's
+	 * "choose read tools" list. It never reaches the assistant, and it does not change what the
+	 * assistant sees: that stays decided by the mode, the server's hint, and the user's saved list.
+	 */
+	async inspectTools(id: string, signal: AbortSignal): Promise<{ name: string; readOnlyHint: boolean }[]> {
+		await this.options.prepare?.(id);
+		const connector = this.options.connector(id);
+		if (!connector?.enabled) throw new Error("That connector is not running.");
+		if (connector.unavailable) throw new Error(connector.unavailable);
+		const tools = await this.listTools(connector, signal);
+		return tools.map((t) => ({ name: t.name, readOnlyHint: t.annotations?.readOnlyHint === true }));
+	}
+
 	/** Closes the connection of every connector that is gone, turned off, or whose server changed. */
 	sync(): void {
 		for (const [id, upstream] of this.upstreams) {

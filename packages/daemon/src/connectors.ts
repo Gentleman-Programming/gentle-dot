@@ -391,6 +391,11 @@ export interface CustomConnector {
 	server: ServerTemplate;
 	fields: SetupField[];
 	oauth: boolean;
+	/**
+	 * The read tools the user approved for "Read only" (a tool still needs the server's own
+	 * `readOnlyHint`). Set only by the user from the app; saved inside the MAC-covered file.
+	 */
+	readOnlyTools?: string[];
 }
 
 export interface SavedConnector {
@@ -432,7 +437,7 @@ function specOf(id: string, saved: SavedConnector | undefined): ConnectorSpec | 
 		name: custom.name,
 		reads: custom.description || "Uses the tools of this server.",
 		sends: "Uses every tool of this server, after you approve each action.",
-		readOnlyTools: [],
+		readOnlyTools: custom.readOnlyTools ?? [],
 		server: custom.server,
 		fields: custom.fields,
 		oauth: custom.oauth,
@@ -1671,6 +1676,13 @@ function stringRecord(value: unknown): Record<string, string> | undefined {
 	return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
+/** Tool names as the user's list keeps them: strings only, trimmed, no blanks, no repeats. */
+function cleanToolNames(value: unknown): string[] {
+	if (!Array.isArray(value)) return [];
+	const names = value.filter((t): t is string => typeof t === "string").map((t) => t.trim());
+	return [...new Set(names.filter((t) => t.length > 0))];
+}
+
 /** A saved server of the user's own, or undefined when anything is malformed. */
 function parseCustom(value: unknown): CustomConnector | undefined {
 	if (typeof value !== "object" || value === null) return undefined;
@@ -1681,6 +1693,7 @@ function parseCustom(value: unknown): CustomConnector | undefined {
 	const fields = Array.isArray(custom.fields)
 		? custom.fields.filter((f): f is SetupField => typeof f?.key === "string" && typeof f.label === "string")
 		: [];
+	const readOnlyTools = cleanToolNames(custom.readOnlyTools);
 	return {
 		name: custom.name,
 		description: typeof custom.description === "string" ? custom.description : "",
@@ -1688,6 +1701,7 @@ function parseCustom(value: unknown): CustomConnector | undefined {
 		server: server as ServerTemplate,
 		fields,
 		oauth: custom.oauth === true,
+		...(readOnlyTools.length > 0 ? { readOnlyTools } : {}),
 	};
 }
 
@@ -1766,6 +1780,7 @@ export type ConnectorRefusal = {
 		| "connector_not_added"
 		| "connector_no_setup"
 		| "connector_no_signin"
+		| "connector_no_custom"
 		| "draft_not_found";
 	message: string;
 };
@@ -1776,6 +1791,10 @@ const REFUSALS = {
 	notAdded: { code: "connector_not_added", message: "Connect that service first." },
 	noSetup: { code: "connector_no_setup", message: "That connector has nothing to set up." },
 	noSignin: { code: "connector_no_signin", message: "That connector does not use a sign-in." },
+	noCustom: {
+		code: "connector_no_custom",
+		message: "Only a server you added yourself has a list of read tools.",
+	},
 	noDraft: { code: "draft_not_found", message: "That draft is no longer waiting." },
 } as const satisfies Record<string, ConnectorRefusal>;
 
@@ -1899,7 +1918,12 @@ export class ConnectorManager {
 			};
 			if (!spec.oauth) info.noSignIn = true;
 			if (spec.guide) info.guide = spec.guide;
-			if (spec.custom) info.custom = { origin: spec.custom.origin, summary: summarize(spec.custom.server) };
+			if (spec.custom)
+				info.custom = {
+					origin: spec.custom.origin,
+					summary: summarize(spec.custom.server),
+					readOnlyTools: [...spec.readOnlyTools],
+				};
 			return [info];
 		});
 		if (this.options.store.computerUrl() === undefined) return infos;
@@ -2089,6 +2113,23 @@ export class ConnectorManager {
 
 	setMode(id: string, mode: ConnectorMode): ConnectorRefusal | undefined {
 		return this.change(id, (saved) => ({ ...saved, mode }));
+	}
+
+	/**
+	 * Replaces the read tools the user approves for a server of their own in "Read only". Reached only
+	 * by the app's private channel (`connector_read_tools`), never by the assistant or the server.
+	 */
+	setReadOnlyTools(id: string, tools: readonly string[]): ConnectorRefusal | undefined {
+		const saved = this.options.store.state().connectors[id];
+		if (!specOf(id, saved)) return REFUSALS.unknown;
+		if (!saved) return REFUSALS.notAdded;
+		if (!saved.custom) return REFUSALS.noCustom;
+		const names = cleanToolNames(tools);
+		return this.change(id, (current) => {
+			if (!current.custom) return current;
+			const { readOnlyTools: _old, ...rest } = current.custom;
+			return { ...current, custom: names.length > 0 ? { ...rest, readOnlyTools: names } : rest };
+		});
 	}
 
 	/** Forgets the connector and its secrets (its sign-in, tokens, and typed values) in the app's store. */
