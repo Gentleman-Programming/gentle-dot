@@ -406,7 +406,11 @@ export class McpProxy {
 			});
 		const stdio = this.options.stdio;
 		const cwd = stdio?.home ?? this.options.cwd ?? process.cwd();
-		const launch = stdioCommand(stdio?.user, expandHome(server.command), (server.args ?? []).map(expandHome));
+		const launch = stdioCommand(
+			stdio?.user,
+			expandHome(server.command),
+			shimSafeArgs((server.args ?? []).map(expandHome)),
+		);
 		const home: Record<string, string> = stdio
 			? {
 					HOME: stdio.home,
@@ -550,6 +554,20 @@ function stringEnv(env: NodeJS.ProcessEnv): Record<string, string> {
 	return Object.fromEntries(
 		Object.entries(env).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
 	);
+}
+
+/** `~` and `~/…` name the home folder, as the engine reads a server's command. */
+/**
+ * On Windows `npx` and the like are `.cmd` shims, and through cmd.exe every backslash of an absolute
+ * path argument is lost (`D:\NexoWorld\proyectos` arrives as `D:NexoWorldproyectos`), so the server
+ * finds no folder. Windows accepts forward slashes in those paths, so they are handed over that way.
+ */
+export function shimSafeArgs(
+	args: readonly string[],
+	platform: NodeJS.Platform = process.platform,
+): string[] {
+	if (platform !== "win32") return [...args];
+	return args.map((arg) => (/^(?:[^=\s]*=)?(?:[A-Za-z]:\\|\\\\)/.test(arg) ? arg.replace(/\\/g, "/") : arg));
 }
 
 /** `~` and `~/…` name the home folder, as the engine reads a server's command. */
