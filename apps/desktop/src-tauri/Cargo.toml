@@ -30,7 +30,7 @@ image = { version = "0.25", default-features = false, features = ["jpeg"] }
 # build script downloads the prebuilt static libraries from the sherpa-onnx GitHub release unless
 # SHERPA_ONNX_LIB_DIR or SHERPA_ONNX_ARCHIVE_DIR points at a local copy). The model itself is
 # downloaded only when the user asks, over HTTPS, checked against a pinned SHA-256, and unpacked.
-sherpa-onnx = "1.13.8"
+sherpa-onnx = "2.0.4"
 ureq = { version = "2.12", default-features = false, features = ["tls", "proxy-from-env"] }
 sha2 = "0.10"
 tar = { version = "0.4", default-features = false }
