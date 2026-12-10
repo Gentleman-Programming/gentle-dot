@@ -60,6 +60,8 @@ pub const PANEL_COMMANDS: &[&str] = &[
     "connector_disconnect",
     "connector_remove",
     "connector_mode",
+    "connector_read_tools",
+    "connector_tools_inspect",
     "connector_draft_reply",
     "connector_import",
 ];
