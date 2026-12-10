@@ -1,6 +1,6 @@
 # Gentle Shell profile compatibility
 
-Gentle Dot preserves Gentle Shell 4.7 profile workflow metadata when managing model profiles. This is format compatibility, not a new UI control or permission to enable a delegation mode.
+Gentle Dot preserves Gentle Shell 5.2 profile workflow metadata when managing model profiles. This is format compatibility, not a new UI control or permission to enable a delegation mode.
 
 ## Stored profiles
 
@@ -9,14 +9,15 @@ Gentle Shell keeps its version-1 profile format and may add:
 ```json
 {
   "workflow": {
-    "delegated": { "orchestratorMode": "full-delegation" }
+    "delegated": { "orchestratorMode": "full-delegation" },
+    "flagged": { "orchestratorMode": "organic", "controlledEngineering": true }
   }
 }
 ```
 
-The name must identify a stored profile. Like the engine, Dot omits the default `organic` mode, invalid modes, and orphan workflow entries. Existing organic-only stores retain their previous shape.
+The name must identify a stored profile. Like the engine, Dot omits entries that change nothing (the default `organic` mode with Controlled Engineering off), invalid modes, and orphan workflow entries, and it keeps `controlledEngineering` only while it is exactly `true`. Existing organic-only stores retain their previous shape.
 
-Saving routes or applying another profile preserves existing workflow entries. Renaming or duplicating a profile carries its workflow metadata; deleting it removes that profile's entry. An import with identical routes but a different workflow mode is not an identical profile: it receives the normal collision suffix. Repeating that import does not duplicate it again or alter the source store.
+Saving routes or applying another profile preserves existing workflow entries. Renaming or duplicating a profile carries its workflow metadata; deleting it removes that profile's entry. An import with identical routes but a different workflow mode or Controlled Engineering setting is not an identical profile: it receives the normal collision suffix. Repeating that import does not duplicate it again or alter the source store.
 
 ## Verification boundaries
 

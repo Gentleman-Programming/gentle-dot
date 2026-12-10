@@ -48,6 +48,8 @@ const LOCK_ATTEMPTS = 250;
 
 export interface ProfileWorkflow {
 	orchestratorMode: "organic" | "full-delegation";
+	/** Gentle Shell 5.2's Controlled Engineering rules for this profile; absent while off. */
+	controlledEngineering?: boolean;
 }
 
 export interface ProfilesFile {
@@ -130,14 +132,16 @@ function normalizeWorkflow(
 	if (!isRecord(value)) return undefined;
 	const workflow: Record<string, ProfileWorkflow> = {};
 	for (const [name, entry] of Object.entries(value)) {
-		if (
-			Object.hasOwn(profiles, name) &&
-			isValidProfileName(name) &&
-			isRecord(entry) &&
-			entry.orchestratorMode === "full-delegation"
-		) {
-			workflow[name] = { orchestratorMode: "full-delegation" };
-		}
+		if (!Object.hasOwn(profiles, name) || !isValidProfileName(name) || !isRecord(entry)) continue;
+		const mode = entry.orchestratorMode;
+		if (mode !== "organic" && mode !== "full-delegation") continue;
+		// Only exactly `true` turns Controlled Engineering on, and an entry that changes
+		// nothing stays omitted: both are the shapes the engine reads and writes.
+		const controlledEngineering = entry.controlledEngineering === true;
+		if (mode === "organic" && !controlledEngineering) continue;
+		workflow[name] = controlledEngineering
+			? { orchestratorMode: mode, controlledEngineering: true }
+			: { orchestratorMode: mode };
 	}
 	return Object.keys(workflow).length > 0 ? workflow : undefined;
 }
@@ -603,9 +607,11 @@ function importName(
 	roles: ProfileRoles,
 	workflow?: ProfileWorkflow,
 ): string | undefined {
+	const sameWorkflow = (other?: ProfileWorkflow) =>
+		(other?.orchestratorMode ?? "organic") === (workflow?.orchestratorMode ?? "organic") &&
+		(other?.controlledEngineering === true) === (workflow?.controlledEngineering === true);
 	const same = (other: string) =>
-		JSON.stringify(file.profiles[other]) === JSON.stringify(roles) &&
-		(file.workflow?.[other]?.orchestratorMode ?? "organic") === (workflow?.orchestratorMode ?? "organic");
+		JSON.stringify(file.profiles[other]) === JSON.stringify(roles) && sameWorkflow(file.workflow?.[other]);
 	for (let n = 0; ; n++) {
 		const suffix = n === 0 ? "" : n === 1 ? "-imported" : `-imported-${n}`;
 		const candidate = `${name.slice(0, 64 - suffix.length)}${suffix}`;
