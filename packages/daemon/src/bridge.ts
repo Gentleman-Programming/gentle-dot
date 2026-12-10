@@ -36,6 +36,7 @@ import {
 } from "./conversations.ts";
 import { directAccess, type EngineAccess } from "./engine-access.ts";
 import { DRAFT_STATUS_KEY } from "./extensions/approval-guard.ts";
+import { caraDeEstado, type MascotaSink } from "./mascota.ts";
 import { ModelHealth } from "./model-health.ts";
 import { describeTool, textOf } from "./presentation.ts";
 import {
@@ -61,6 +62,8 @@ export interface BridgeClient {
 
 export interface BridgeOptions {
 	dataDir: string;
+	/** The Mascota (S6): gets Dot's notices and face changes. Without it nothing is sent. */
+	mascota?: MascotaSink;
 	log?: (line: string) => void;
 	auth?: AuthManager;
 	profiles?: ProfileStore;
@@ -1490,6 +1493,8 @@ export class DotBridge {
 		if (next === this.state) return;
 		this.state = next;
 		this.broadcast({ type: "agent_state", state: next });
+		const cara = caraDeEstado(next);
+		if (cara) this.toMascota((m) => m.cara(cara));
 	}
 
 	private alreadySeen(requestId: string): boolean {
@@ -1499,7 +1504,17 @@ export class DotBridge {
 		return false;
 	}
 
+	private toMascota(send: (m: MascotaSink) => void): void {
+		try {
+			if (this.options.mascota) send(this.options.mascota);
+		} catch {}
+	}
+
 	private broadcast(payload: ServerPayload): void {
+		if (payload.type === "toast" && payload.level !== "info") {
+			const { level, message } = payload;
+			this.toMascota((m) => m.aviso(message, level === "error" ? "neutro" : "sorpresa"));
+		}
 		for (const client of this.clients) this.deliver(client, payload);
 	}
 

@@ -50,6 +50,9 @@ importers:
       '@nexo/apps':
         specifier: link:../../../nexo-core/paquetes/apps
         version: link:../../../nexo-core/paquetes/apps
+      '@nexo/mascota-cliente':
+        specifier: link:../../../nexo-core/paquetes/mascota-cliente
+        version: link:../../../nexo-core/paquetes/mascota-cliente
       '@nexo/mcp-apps':
         specifier: link:../../../nexo-core/paquetes/mcp-apps
         version: link:../../../nexo-core/paquetes/mcp-apps

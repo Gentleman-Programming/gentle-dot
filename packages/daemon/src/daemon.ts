@@ -41,6 +41,7 @@ import {
 	isolatedAgentEnv,
 	privateMemory,
 } from "./isolation.ts";
+import { mascotaReal } from "./mascota.ts";
 import { MCP_PREFIX, McpProxy, type ProxiedConnector, type UpstreamCredentials } from "./mcp-proxy.ts";
 import { NexoSecretSource } from "./nexo-secret-source.ts";
 import { writePrivateFile } from "./private-file.ts";
@@ -412,6 +413,7 @@ async function startClaimedDaemon(
 	const bridge = new DotBridge(supervisor, {
 		dataDir: options.dataDir,
 		log,
+		mascota: mascotaReal(),
 		auth,
 		profiles,
 		connectors,
