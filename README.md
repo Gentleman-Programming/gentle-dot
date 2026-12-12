@@ -111,7 +111,9 @@ There are no published releases yet: build the installer for your system. You ne
 ```sh
 pnpm install
 
-# macOS (Apple Silicon): writes a DMG
+# macOS (Apple Silicon): writes a DMG. Create the signing identity once first,
+# or macOS drops the computer-control permissions on every rebuild
+scripts/package/create-signing-identity.sh
 pnpm package:mac
 
 # Linux: a .deb (amd64 also builds the Arch package)

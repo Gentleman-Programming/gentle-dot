@@ -39,7 +39,14 @@ Computer control needs two macOS permissions. Open **Connectors → Computer** i
 
 Restart Gentle Dot after granting Screen Recording.
 
-macOS ties these grants to the app's signature. A DMG signed with a stable identity (see below) keeps them across updates. A build signed ad hoc (the default) gets a new signature on every build, so after an update the old entries stop working: remove Gentle Dot from both lists with the minus button and grant again.
+macOS ties these grants to the app's signature. A DMG signed with a stable identity (see [Build the DMG from source](#build-the-dmg-from-source)) keeps them across updates. A build signed ad hoc gets a new signature on every build, so after an update Gentle Dot still appears in both lists, switched on, but **Connectors → Computer** shows **Not allowed**. Reset both grants, then open Gentle Dot and grant them again:
+
+```sh
+tccutil reset Accessibility dev.gentleman.gentle-dot
+tccutil reset ScreenCapture dev.gentleman.gentle-dot
+```
+
+Do the same once when you move from an ad hoc build to one signed with a stable identity: the old entries still point at the ad hoc signature.
 
 ### Where data lives
 
@@ -71,12 +78,23 @@ On an Apple Silicon Mac with Node 24, pnpm, Rust (`rustc` on `PATH`), and Xcode 
 
 ```sh
 pnpm install
-pnpm package:mac                 # signs ad hoc
-pnpm package:mac --sign "<identity>"   # or GENTLE_DOT_SIGN_IDENTITY="<identity>"
+scripts/package/create-signing-identity.sh   # once per Mac: a stable signing identity
+pnpm package:mac                 # writes the DMG
 pnpm package:mac --check         # also mounts the DMG and smoke-tests the copied app's daemon
 ```
 
-To keep permissions across updates, sign every release with the same identity. `scripts/package/create-signing-identity.sh` creates a self-signed one named "Gentle Dot Local Signing" in the login keychain (no trust setting or password needed); its designated requirement pins the certificate (`certificate leaf = H"…"`), so it stays the same across builds. Keep that keychain entry: a new certificate means everyone grants the permissions once more. The first signed build asks once per signed file to use the key; choose **Always Allow** on the first prompt.
+**Sign with a stable identity, or the permissions do not survive a rebuild.** `create-signing-identity.sh` creates a self-signed identity named "Gentle Dot Local Signing" in the login keychain (no trust setting or password needed). Its designated requirement pins the certificate (`certificate leaf = H"…"`), so every build signed with it looks like the same app to macOS, and the Accessibility and Screen Recording grants stay. It does not replace notarization.
+
+Which identity `pnpm package:mac` signs with:
+
+1. `--sign "<identity>"`, if given (`--sign -` forces ad hoc);
+2. else `GENTLE_DOT_SIGN_IDENTITY`, if set;
+3. else "Gentle Dot Local Signing", if it is in the keychain;
+4. else ad hoc, and the command ends with a warning that the grants will not survive the next build.
+
+Check what an installed app was signed with: `codesign -d -r- "/Applications/Gentle Dot.app"` prints `certificate leaf = H"…"` for a stable identity and `cdhash H"…"` for ad hoc.
+
+Keep the keychain entry: a new certificate means granting the permissions once more. The first signed build asks once per signed file to use the key; choose **Always Allow** on the first prompt. If you installed an ad hoc build before, reset the grants once after installing the first signed one (see [Permissions for computer control](#permissions-for-computer-control)).
 
 The command stages the runtime (`build/runtime/darwin-arm64`), signs the runtime's binaries, builds the release app, and writes the DMG to `apps/desktop/src-tauri/target/release/bundle/dmg/`. `--skip-stage` reuses a runtime staged earlier; `--check-dmg <dmg>` checks an existing DMG without building.
 

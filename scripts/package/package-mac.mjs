@@ -2,6 +2,8 @@
 // Builds the macOS installer (S29.2): stages the runtime, signs its nested code,
 // builds the release app and DMG with Tauri, and verifies the result:
 // `node scripts/package/package-mac.mjs [--sign <identity>] [--skip-stage] [--check]`.
+// Without --sign or GENTLE_DOT_SIGN_IDENTITY it signs with "Gentle Dot Local Signing"
+// when the keychain has it (create-signing-identity.sh), else ad hoc, with a warning.
 // `--check-dmg <dmg>` only checks a built DMG: it mounts it read-only, copies the
 // app to a temporary folder, and starts the copy's daemon on a clean HOME.
 import { spawnSync } from "node:child_process";
@@ -31,6 +33,7 @@ import {
 	insideOut,
 	isMachO,
 	keepsOwnSignature,
+	LOCAL_IDENTITY,
 	modeDifferences,
 	parseMacArgs,
 	sha256File,
@@ -89,6 +92,24 @@ function machOFiles(dir) {
 			closeSync(fd);
 		}
 	});
+}
+
+/** `LOCAL_IDENTITY` when the keychains hold it as a code-signing identity, else null. */
+function localIdentity() {
+	const result = spawnSync("security", ["find-identity", "-p", "codesigning"], { encoding: "utf8" });
+	return result.status === 0 && result.stdout.includes(`"${LOCAL_IDENTITY}"`) ? LOCAL_IDENTITY : null;
+}
+
+/** Ad hoc builds get a new designated requirement each time, so macOS drops the TCC grants. */
+function warnAdHoc() {
+	say(
+		[
+			"WARNING: signed ad hoc. Accessibility and Screen Recording grants will not survive the next build.",
+			"  To keep them, create a stable identity once and build again:",
+			"    scripts/package/create-signing-identity.sh",
+			`  package:mac then signs with "${LOCAL_IDENTITY}" on its own. See docs/install.md.`,
+		].join("\n"),
+	);
 }
 
 const identityName = (identity) => (identity === AD_HOC ? "ad hoc" : `"${identity}"`);
@@ -176,7 +197,7 @@ function checkDmg(dmg) {
 }
 
 async function main() {
-	const options = parseMacArgs(process.argv.slice(2));
+	const options = parseMacArgs(process.argv.slice(2), process.env, localIdentity());
 	assertHostTarget(TARGET);
 	if (options.checkDmg) {
 		checkDmg(resolve(process.env.INIT_CWD ?? process.cwd(), options.checkDmg));
@@ -196,6 +217,7 @@ async function main() {
 		say(`Using the staged runtime in ${runtime}`);
 	} else run(process.execPath, [join(HERE, "stage-runtime.mjs"), "--target", TARGET, "--out", runtime]);
 
+	if (options.identity === AD_HOC) warnAdHoc();
 	const nested = signRuntime(runtime, options.identity);
 
 	// Tauri copies the signed runtime into the app, signs the app, and builds the DMG from it.
@@ -232,6 +254,7 @@ async function main() {
 	say(`App: ${app}`);
 	say(`DMG: ${dmg}: ${formatSize(size)} (${size} bytes), signed ${identityName(options.identity)}`);
 	if (options.check) checkDmg(dmg);
+	if (options.identity === AD_HOC) warnAdHoc();
 }
 
 main().catch((error) => {
